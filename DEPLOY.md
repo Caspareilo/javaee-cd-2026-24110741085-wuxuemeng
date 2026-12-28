@@ -6,7 +6,7 @@
 
 本文档对应课程仓库根目录。
 
-**本项目用于完成教学课程要求，采用 Java EE 8、Struts 2.5.33、JSP、Servlet、JDBC 和 MySQL 8，不使用 Spring Boot 和 Vue。项目严格使用 `javax.servlet` 命名空间，必须部署到 Tomcat 9，不能部署到 Tomcat 10/11。**
+**本项目用于完成教学课程要求，采用 Java EE 8、Struts 6.13.0、JSP、Servlet、JDBC 和 MySQL 8，不使用 Spring Boot 和 Vue。项目严格使用 `javax.servlet` 命名空间，必须部署到 Tomcat 9，不能部署到 Tomcat 10/11。**
 
 本文档提供两种部署方式：
 
@@ -28,14 +28,14 @@
 | Docker 构建 JDK | Eclipse Temurin | 11 |
 | Docker 运行 JDK | Eclipse Temurin | 11 |
 | Web 容器 | Apache Tomcat | 9.0.123 |
-| Web 控制器 | Apache Struts | 2.5.33 |
+| Web 控制器 | Apache Struts | 6.13.0 |
 | Servlet API | `javax.servlet-api` | 4.0.1 |
 | JSP API | `javax.servlet.jsp-api` | 2.3.3 |
 | JSTL | JSTL | 1.2 |
 | 视图 | JSP 2.3 + JSTL + EL | 服务端渲染 |
 | 数据访问 | JDBC + PreparedStatement + 手写 DAO | 不使用 ORM/MyBatis |
 | 数据库 | MySQL | 8.0.46（Docker 镜像 `mysql:8.0.46`） |
-| JDBC 驱动 | MySQL Connector/J | 8.0.33 |
+| JDBC 驱动 | MySQL Connector/J | 8.2.0 |
 | 连接池 | HikariCP | 4.0.3 |
 | 密码摘要 | jBCrypt | 0.4 |
 | JSON | Gson | 2.11.0 |
@@ -64,7 +64,7 @@
 
 - 传统版没有使用 Spring Boot、Vue、React、MyBatis、Hibernate 或 JPA。
 - 所有 Java Web API 使用 `javax.servlet`，不使用 Jakarta EE 9+ 命名空间。
-- 控制层使用兼容 Servlet 4.0 的 Struts 2.5.33。
+- 控制层使用兼容 Servlet 4.0 的 Struts 6.13.0。
 - `web.xml` 部署描述符版本为 Java EE 8 / Servlet 4.0。
 - 业务地址统一使用 `.action` 后缀，由 `struts.xml` 映射。
 
