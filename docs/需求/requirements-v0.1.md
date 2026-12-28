@@ -24,7 +24,8 @@
 
 - 不连接真实税务机关、电子税局、银行或电子签名系统。
 - 不处理真实纳税人身份、真实税款缴纳、发票、退款或完税证明。
-- 不提供公开 REST API、消息队列、邮件/短信通知、单点登录或移动端应用。
+- 不提供公开或独立的 REST API，不引入 OpenAPI/Swagger；浏览器业务入口仅为 `struts.xml` 定义的 `.action` 路由，由 JSP 返回页面或执行 Post/Redirect/Get，详见[路由与接口清单](../设计/api-route-list.md)。
+- 不接入 RabbitMQ、Kafka、RocketMQ 等消息队列，也不接入 SMTP 邮件服务、短信通知平台、OAuth/SSO 单点登录服务或独立移动端应用。
 - 不提供多租户、跨组织租户隔离或生产级高可用部署方案。
 
 所有演示纳税人、账号、金额和审核意见均为虚构数据，只能用于课程演示。
@@ -45,25 +46,30 @@
 
 ## 3. 用例模型
 
-```mermaid
-flowchart LR
-    Anonymous[匿名访问者] --> Login[登录]
-    Anonymous --> Register[注册只读账号]
-    Clerk[申报经办员] --> Taxpayer[查询纳税人]
-    Clerk --> Declaration[填写/提交/撤回申报]
-    Reviewer[申报审核员] --> Review[审核通过或退回]
-    Analyst[统计分析员] --> Statistics[查看统计]
-    Analyst --> SearchExport[综合查询与导出]
-    Viewer[只读访客] --> Dashboard[查看工作台]
-    Admin[系统管理员] --> AdminData[用户/角色/字典管理]
-    Admin --> Template[表单模板与版本管理]
-    Admin --> Audit[查看操作日志]
-    Admin --> Taxpayer
-    Admin --> Statistics
-    Login --> Permission[加载角色与权限]
-    Declaration --> Snapshot[保存模板与金额快照]
-    Review --> History[写审核历史]
-    Register --> Viewer
+```text
+匿名访问者
+  → 登录 → 加载角色与权限
+  → 注册只读账号 → 固定绑定 VIEWER
+
+申报经办员
+  → 查询纳税人
+  → 填写、提交或撤回申报 → 保存模板与金额快照
+
+申报审核员
+  → 审核通过或退回 → 写审核历史
+
+统计分析员
+  → 查看统计
+  → 综合查询与导出
+
+只读访客
+  → 查看工作台
+
+系统管理员
+  → 用户、角色与字典管理
+  → 表单模板与版本管理
+  → 查看操作日志
+  → 纳税人、统计
 ```
 
 ### 3.1 主要用例描述

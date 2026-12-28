@@ -15,7 +15,8 @@
 | 材料 | 位置 |
 | --- | --- |
 | 需求规格说明 | [docs/需求/requirements-v0.1.md](docs/需求/requirements-v0.1.md) |
-| 架构设计与 ADR | [docs/设计/architecture-v0.2.md](docs/设计/architecture-v0.2.md) |
+| 架构设计 | [docs/设计/architecture-v0.2.md](docs/设计/architecture-v0.2.md) |
+| 架构决策记录（ADR） | [docs/设计/adr.md](docs/设计/adr.md)（ADR-001 至 ADR-007） |
 | 数据库设计 | [docs/设计/database-design.md](docs/设计/database-design.md) |
 | 路由与接口清单 | [docs/设计/api-route-list.md](docs/设计/api-route-list.md) |
 | 测试计划与结果 | [docs/测试/test-plan.md](docs/测试/test-plan.md) |
@@ -29,7 +30,11 @@
 
 ### AI 工具使用声明
 
-本项目在统计数据库聚合、可访问表单错误、并发注册和浏览器自动化等实际开发环节使用 Codex 辅助。日期、目标、用户授权、失败修正、产出与验证证据见 [AI_LOG.md](AI_LOG.md)。AI 生成内容均以仓库差异和真实执行记录为准，不替代开发过程证据。
+本项目在实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex）辅助架构与代码草案审查、统计聚合、可访问表单错误、并发注册、依赖整改、浏览器自动化与文档整理。实质性协作的提示要点、产出、人工修改、未采纳建议及验证证据见 [AI_LOG.md](AI_LOG.md)；代码补全、语法查询、报错解释等 L1 自由使用不逐条登记。AI 生成内容均以仓库差异和真实执行记录为准，不替代开发过程证据。
+
+### 变更与 Pull Request 流程
+
+后续功能开发使用“Issue/需求条目 → 特性分支 → 小步提交 → Pull Request → 自审清单与测试证据 → 合并到 `main`”的流程；PR 描述使用仓库中的 [Pull Request 模板](.github/pull_request_template.md)。历史提交不重写，也不补造未实际发生的 PR 或审查记录。
 
 ## 最新界面
 
@@ -283,7 +288,8 @@ Servlet API 边界说明：本项目源码、`web.xml`、Tomcat 和 Servlet/JSP 
 ## 9. 文档索引
 
 - [需求规格说明 V0.1](docs/需求/requirements-v0.1.md)
-- [架构设计 V0.2 与 ADR](docs/设计/architecture-v0.2.md)
+- [架构设计 V0.2](docs/设计/architecture-v0.2.md)
+- [架构决策记录（ADR-001 至 ADR-007）](docs/设计/adr.md)
 - [开发文档 V1.0](docs/设计/development-document-v1.0.md)
 - [数据库设计](docs/设计/database-design.md)
 - [路由与接口清单](docs/设计/api-route-list.md)

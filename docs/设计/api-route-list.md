@@ -1,6 +1,6 @@
 # 路由与接口清单
 
-本项目是传统 Java EE 服务端渲染应用，没有独立 REST API，路由和结果由 `struts.xml` 定义。下表中的“接口”指 Struts Action 路由（.action）：GET 返回 HTML 页面，POST 处理表单并重定向（Post/Redirect/Get）。
+本项目是传统 Java EE 服务端渲染应用，不提供公开或独立的 REST API，也不维护 OpenAPI/Swagger 契约；路由和结果由 `struts.xml` 定义。下表中的“接口”统一指 Struts Action 路由（`.action`）：GET 返回 HTML 页面，POST 处理表单并重定向（Post/Redirect/Get）。该边界与[需求规格说明](../需求/requirements-v0.1.md#12-范围外)一致。
 
 - 应用上下文：`ctx`（WAR 名为 `tax-business-system.war` 时通常为 `/tax-business-system`；部署为 `ROOT.war` 时为空）
 - 所有 POST 请求必须携带 `csrfToken`（登录页由服务端在会话中生成并写入隐藏域）
