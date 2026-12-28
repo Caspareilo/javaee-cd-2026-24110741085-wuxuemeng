@@ -115,7 +115,7 @@ public class AuthService {
                 user.setPasswordHash(PasswordUtil.hash(password));
                 try {
                     long userId = userDao.insert(connection, user);
-                    userDao.replaceRoles(connection, userId, List.of(viewerRole.getId()));
+                    userDao.addRole(connection, userId, viewerRole.getId());
                     auditService.record(connection, null, "USER_REGISTER", "USER",
                             String.valueOf(userId), true,
                             "自助注册只读账号 " + cleanUsername, traceId);

@@ -137,6 +137,11 @@ public class UserDao {
         }
     }
 
+    public void addRole(Connection connection, long userId, long roleId) throws SQLException {
+        Jdbc.update(connection, "INSERT INTO sys_user_role (user_id, role_id) VALUES (?, ?)",
+                userId, roleId);
+    }
+
     public List<Role> listRoles(Connection connection, long userId) throws SQLException {
         return new RoleDao().listByUserId(connection, userId);
     }
