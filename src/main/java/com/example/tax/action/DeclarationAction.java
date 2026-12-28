@@ -89,7 +89,7 @@ public class DeclarationAction extends BaseAction {
         } catch (ValidationException e) {
             Long id = WebUtil.optionalLong(request, "id");
             if (id != null && "submit".equals(path)) {
-                WebUtil.flashError(request, joinValidationMessages(e));
+                WebUtil.flashFormErrors(request, e.getMessage(), e.getFieldErrors());
                 WebUtil.redirect(request, response, "/declarations/edit.action?id=" + id);
             } else if ("/save".equals(path)) {
                 try {
@@ -101,7 +101,14 @@ public class DeclarationAction extends BaseAction {
                 handleAppException(request, response, e, "/declarations.action");
             }
         } catch (BusinessException e) {
-            if ("/submit".equals(path) || "/withdraw".equals(path)) {
+            if ("/submit".equals(path)
+                    && e.getMessage() != null && e.getMessage().contains("不能重复提交")) {
+                Long id = WebUtil.optionalLong(request, "id");
+                WebUtil.flashFormErrors(request, "申报期间冲突",
+                        Map.of("periodEnd", e.getMessage()));
+                WebUtil.redirect(request, response, id == null
+                        ? "/declarations.action" : "/declarations/edit.action?id=" + id);
+            } else if ("/submit".equals(path) || "/withdraw".equals(path)) {
                 Long id = WebUtil.optionalLong(request, "id");
                 WebUtil.flashError(request, e.getMessage());
                 WebUtil.redirect(request, response,
@@ -156,6 +163,7 @@ public class DeclarationAction extends BaseAction {
                               SessionUser user) throws SQLException, ServletException, IOException {
         long id = WebUtil.longParam(request, "id", 0);
         TaxDeclaration declaration = declarationService.findForEdit(id, user);
+        WebUtil.consumeFormErrors(request);
         DeclarationForm form = new DeclarationForm();
         form.setId(declaration.getId());
         form.setTaxpayerId(declaration.getTaxpayerId());
@@ -228,10 +236,15 @@ public class DeclarationAction extends BaseAction {
                 WebUtil.redirectWithSuccess(request, response,
                         "/declarations/detail.action?id=" + savedId, "申报已提交，等待审核");
             } catch (ValidationException e) {
-                WebUtil.flashError(request, joinValidationMessages(e));
+                WebUtil.flashFormErrors(request, e.getMessage(), e.getFieldErrors());
                 WebUtil.redirect(request, response, "/declarations/edit.action?id=" + savedId);
             } catch (BusinessException e) {
-                WebUtil.flashError(request, e.getMessage());
+                if (e.getMessage() != null && e.getMessage().contains("不能重复提交")) {
+                    WebUtil.flashFormErrors(request, "申报期间冲突",
+                            Map.of("periodEnd", e.getMessage()));
+                } else {
+                    WebUtil.flashError(request, e.getMessage());
+                }
                 WebUtil.redirect(request, response, "/declarations/edit.action?id=" + savedId);
             }
         } else {
@@ -325,11 +338,4 @@ public class DeclarationAction extends BaseAction {
         return values;
     }
 
-    private String joinValidationMessages(ValidationException exception) {
-        StringBuilder message = new StringBuilder(exception.getMessage());
-        for (String fieldMessage : exception.getFieldErrors().values()) {
-            message.append("；").append(fieldMessage);
-        }
-        return message.toString();
-    }
 }

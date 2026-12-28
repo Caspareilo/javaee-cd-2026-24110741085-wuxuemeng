@@ -91,6 +91,37 @@ public final class WebUtil {
         request.getSession().setAttribute("flashError", message);
     }
 
+    /**
+     * Carries field errors across a redirect after a draft has already been saved.
+     * Values are re-read from that saved draft, so no sensitive form data is placed
+     * in the session.
+     */
+    public static void flashFormErrors(HttpServletRequest request, String message,
+                                       Map<String, String> fieldErrors) {
+        HttpSession session = request.getSession();
+        session.setAttribute("flashFormError", message);
+        session.setAttribute("flashFieldErrors", new LinkedHashMap<>(fieldErrors));
+    }
+
+    public static boolean consumeFormErrors(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return false;
+        }
+        Object errors = session.getAttribute("flashFieldErrors");
+        if (!(errors instanceof Map<?, ?>)) {
+            return false;
+        }
+        request.setAttribute("fieldErrors", errors);
+        Object message = session.getAttribute("flashFormError");
+        if (message != null) {
+            request.setAttribute("errorMessage", message.toString());
+        }
+        session.removeAttribute("flashFieldErrors");
+        session.removeAttribute("flashFormError");
+        return true;
+    }
+
     public static void redirect(HttpServletRequest request, HttpServletResponse response, String path)
             throws IOException {
         response.sendRedirect(request.getContextPath() + path);

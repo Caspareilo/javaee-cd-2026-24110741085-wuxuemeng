@@ -39,7 +39,9 @@
             <div class="form-field">
                 <label class="form-label" for="taxpayerId">纳税人 <span class="required-mark">*</span></label>
                 <select class="form-select ${not empty fieldErrors.taxpayerId ? 'is-invalid' : ''}"
-                        id="taxpayerId" name="taxpayerId">
+                        id="taxpayerId" name="taxpayerId"
+                        aria-invalid="${not empty fieldErrors.taxpayerId ? 'true' : 'false'}"
+                        aria-describedby="${not empty fieldErrors.taxpayerId ? 'error_taxpayerId' : ''}">
                     <option value="">请选择纳税人</option>
                     <c:forEach var="taxpayer" items="${taxpayers}">
                         <option value="${taxpayer.id}" ${form.taxpayerId == taxpayer.id ? 'selected' : ''}>
@@ -48,7 +50,7 @@
                     </c:forEach>
                 </select>
                 <c:if test="${not empty fieldErrors.taxpayerId}">
-                    <div class="field-error"><c:out value="${fieldErrors.taxpayerId}"/></div>
+                    <div class="field-error" id="error_taxpayerId"><c:out value="${fieldErrors.taxpayerId}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
@@ -57,12 +59,16 @@
                     <c:when test="${isEdit}">
                         <input type="hidden" name="declarationTypeId" value="${form.declarationTypeId}">
                         <input class="form-control" id="declarationTypeId" type="text" disabled
+                               aria-invalid="${not empty fieldErrors.declarationTypeId ? 'true' : 'false'}"
+                               aria-describedby="${not empty fieldErrors.declarationTypeId ? 'error_declarationTypeId' : ''}"
                                value="<c:out value='${declaration.declarationTypeSnapshot}'/>">
                         <div class="field-hint">申报类型在保存后不可修改。</div>
                     </c:when>
                     <c:otherwise>
                         <select class="form-select ${not empty fieldErrors.declarationTypeId ? 'is-invalid' : ''}"
                                 id="declarationTypeId" name="declarationTypeId"
+                                aria-invalid="${not empty fieldErrors.declarationTypeId ? 'true' : 'false'}"
+                                aria-describedby="${not empty fieldErrors.declarationTypeId ? 'error_declarationTypeId' : ''}"
                                 data-reload-on-change="${ctx}/declarations/create.action">
                             <option value="">请选择申报类型</option>
                             <c:forEach var="type" items="${types}">
@@ -76,23 +82,27 @@
                     </c:otherwise>
                 </c:choose>
                 <c:if test="${not empty fieldErrors.declarationTypeId}">
-                    <div class="field-error"><c:out value="${fieldErrors.declarationTypeId}"/></div>
+                    <div class="field-error" id="error_declarationTypeId"><c:out value="${fieldErrors.declarationTypeId}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="periodStart">期间开始 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.periodStart ? 'is-invalid' : ''}"
-                       id="periodStart" name="periodStart" type="date" value="${form.periodStart}">
+                       id="periodStart" name="periodStart" type="date" value="${form.periodStart}"
+                       aria-invalid="${not empty fieldErrors.periodStart ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.periodStart ? 'error_periodStart' : ''}">
                 <c:if test="${not empty fieldErrors.periodStart}">
-                    <div class="field-error"><c:out value="${fieldErrors.periodStart}"/></div>
+                    <div class="field-error" id="error_periodStart"><c:out value="${fieldErrors.periodStart}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="periodEnd">期间结束 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.periodEnd ? 'is-invalid' : ''}"
-                       id="periodEnd" name="periodEnd" type="date" value="${form.periodEnd}">
+                       id="periodEnd" name="periodEnd" type="date" value="${form.periodEnd}"
+                       aria-invalid="${not empty fieldErrors.periodEnd ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.periodEnd ? 'error_periodEnd' : ''}">
                 <c:if test="${not empty fieldErrors.periodEnd}">
-                    <div class="field-error"><c:out value="${fieldErrors.periodEnd}"/></div>
+                    <div class="field-error" id="error_periodEnd"><c:out value="${fieldErrors.periodEnd}"/></div>
                 </c:if>
             </div>
         </div>
@@ -125,26 +135,40 @@
                                     <c:when test="${field.fieldType == 'TEXT'}">
                                         <textarea class="form-control ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
                                                   id="field_${field.fieldCode}" name="field_${field.fieldCode}"
+                                                  aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
+                                                  aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
                                                   rows="3" maxlength="${empty field.maxLength ? 2000 : field.maxLength}"
                                                   placeholder="<c:out value='${field.helpText}'/>"><c:out value="${value}"/></textarea>
                                     </c:when>
                                     <c:when test="${field.fieldType == 'INTEGER'}">
                                         <input class="form-control ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
                                                id="field_${field.fieldCode}" name="field_${field.fieldCode}"
-                                               type="number" step="1" value="<c:out value='${value}'/>">
+                                               aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
+                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
+                                               type="${empty fieldErrors[field.fieldCode] ? 'number' : 'text'}"
+                                               step="1" value="<c:out value='${value}'/>">
                                     </c:when>
                                     <c:when test="${field.fieldType == 'AMOUNT'}">
                                         <input class="form-control ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
                                                id="field_${field.fieldCode}" name="field_${field.fieldCode}"
-                                               type="number" step="0.01" min="0" value="<c:out value='${value}'/>">
+                                               aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
+                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
+                                               type="${empty fieldErrors[field.fieldCode] ? 'number' : 'text'}"
+                                               step="0.01" min="0" value="<c:out value='${value}'/>">
                                     </c:when>
                                     <c:when test="${field.fieldType == 'DATE'}">
                                         <input class="form-control ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
                                                id="field_${field.fieldCode}" name="field_${field.fieldCode}"
+                                               aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
+                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
                                                type="date" value="<c:out value='${value}'/>">
                                     </c:when>
                                     <c:when test="${field.fieldType == 'RADIO'}">
-                                        <div class="option-group">
+                                        <div class="option-group ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
+                                             id="field_${field.fieldCode}" tabindex="-1" role="radiogroup"
+                                             aria-label="<c:out value='${field.fieldLabel}'/>"
+                                             aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
+                                             aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}">
                                             <c:forEach var="option" items="${field.optionList}">
                                                 <label class="form-check form-check-inline">
                                                     <input class="form-check-input" type="radio"
@@ -158,7 +182,11 @@
                                     </c:when>
                                     <c:when test="${field.fieldType == 'MULTI'}">
                                         <c:set var="selectedRaw" value=",${value},"/>
-                                        <div class="option-group">
+                                        <div class="option-group ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
+                                             id="field_${field.fieldCode}" tabindex="-1" role="group"
+                                             aria-label="<c:out value='${field.fieldLabel}'/>"
+                                             aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
+                                             aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}">
                                             <c:forEach var="option" items="${field.optionList}">
                                                 <c:set var="optionToken" value=",${option},"/>
                                                 <label class="form-check form-check-inline">
@@ -176,6 +204,8 @@
                                             <input class="form-check-input" type="checkbox"
                                                    id="field_${field.fieldCode}"
                                                    name="field_${field.fieldCode}" value="true"
+                                                   aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
+                                                   aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
                                                    ${value == 'true' ? 'checked' : ''}>
                                             <span class="form-check-label">是</span>
                                         </label>
@@ -183,6 +213,8 @@
                                     <c:otherwise>
                                         <input class="form-control" id="field_${field.fieldCode}"
                                                name="field_${field.fieldCode}" type="text"
+                                               aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
+                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
                                                value="<c:out value='${value}'/>">
                                     </c:otherwise>
                                 </c:choose>
@@ -198,7 +230,7 @@
                                     </div>
                                 </c:if>
                                 <c:if test="${not empty fieldErrors[field.fieldCode]}">
-                                    <div class="field-error"><c:out value="${fieldErrors[field.fieldCode]}"/></div>
+                                    <div class="field-error" id="error_${field.fieldCode}"><c:out value="${fieldErrors[field.fieldCode]}"/></div>
                                 </c:if>
                             </div>
                         </c:if>

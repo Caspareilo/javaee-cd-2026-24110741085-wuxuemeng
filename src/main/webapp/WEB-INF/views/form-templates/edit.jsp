@@ -25,17 +25,6 @@
     </div>
 </div>
 
-<c:if test="${not empty fieldErrors}">
-    <div class="alert alert-danger" role="alert">
-        <div><c:out value="${errorMessage}"/></div>
-        <ul class="mb-0 mt-1">
-            <c:forEach var="entry" items="${fieldErrors}">
-                <li><c:out value="${entry.value}"/></li>
-            </c:forEach>
-        </ul>
-    </div>
-</c:if>
-
 <form method="post" action="${ctx}/form-templates/save.action" novalidate>
     <input type="hidden" name="csrfToken" value="${csrfToken}">
     <c:if test="${not isNew}">
@@ -51,7 +40,10 @@
                 <c:when test="${isNew}">
                     <div class="form-field">
                         <label class="form-label" for="typeId">申报类型 <span class="required-mark">*</span></label>
-                        <select class="form-select" id="typeId" name="typeId">
+                        <select class="form-select ${not empty fieldErrors.typeId ? 'is-invalid' : ''}"
+                                id="typeId" name="typeId"
+                                aria-invalid="${not empty fieldErrors.typeId ? 'true' : 'false'}"
+                                aria-describedby="${not empty fieldErrors.typeId ? 'error_typeId' : ''}">
                             <option value="">请选择申报类型</option>
                             <c:forEach var="type" items="${types}">
                                 <option value="${type.id}" ${template.declarationTypeId == type.id ? 'selected' : ''}>
@@ -59,12 +51,21 @@
                                 </option>
                             </c:forEach>
                         </select>
+                        <c:if test="${not empty fieldErrors.typeId}">
+                            <div class="field-error" id="error_typeId"><c:out value="${fieldErrors.typeId}"/></div>
+                        </c:if>
                     </div>
                     <div class="form-field">
                         <label class="form-label" for="templateCode">模板编码 <span class="required-mark">*</span></label>
-                        <input class="form-control" id="templateCode" name="templateCode" type="text"
+                        <input class="form-control ${not empty fieldErrors.templateCode ? 'is-invalid' : ''}"
+                               id="templateCode" name="templateCode" type="text"
+                               aria-invalid="${not empty fieldErrors.templateCode ? 'true' : 'false'}"
+                               aria-describedby="${not empty fieldErrors.templateCode ? 'error_templateCode' : ''}"
                                maxlength="40" value="<c:out value='${template.templateCode}'/>">
                         <div class="field-hint">新建模板从 V1 开始，示例：VAT_GENERAL_FORM。</div>
+                        <c:if test="${not empty fieldErrors.templateCode}">
+                            <div class="field-error" id="error_templateCode"><c:out value="${fieldErrors.templateCode}"/></div>
+                        </c:if>
                     </div>
                 </c:when>
                 <c:otherwise>
@@ -82,8 +83,14 @@
             </c:choose>
             <div class="form-field">
                 <label class="form-label" for="templateName">模板名称 <span class="required-mark">*</span></label>
-                <input class="form-control" id="templateName" name="templateName" type="text"
+                <input class="form-control ${not empty fieldErrors.templateName ? 'is-invalid' : ''}"
+                       id="templateName" name="templateName" type="text"
+                       aria-invalid="${not empty fieldErrors.templateName ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.templateName ? 'error_templateName' : ''}"
                        maxlength="150" value="<c:out value='${template.templateName}'/>">
+                <c:if test="${not empty fieldErrors.templateName}">
+                    <div class="field-error" id="error_templateName"><c:out value="${fieldErrors.templateName}"/></div>
+                </c:if>
             </div>
         </div>
     </section>
@@ -159,22 +166,38 @@
                 </c:when>
                 <c:otherwise>
                     <c:forEach var="field" items="${template.fields}" varStatus="status">
+                        <c:set var="fieldPrefix" value="fields[${status.index}]."/>
                         <div class="field-row">
                             <div class="field-row-number">${status.index + 1}</div>
                             <div class="field-row-grid">
                                 <div>
-                                    <label class="form-label">字段编码 <span class="required-mark">*</span></label>
-                                    <input class="form-control" name="fieldCode" type="text" maxlength="64"
+                                    <label class="form-label" for="field_${fieldPrefix}fieldCode">字段编码 <span class="required-mark">*</span></label>
+                                    <input class="form-control ${not empty fieldErrors[fieldPrefix.concat('fieldCode')] ? 'is-invalid' : ''}"
+                                           id="field_${fieldPrefix}fieldCode" name="fieldCode" type="text" maxlength="64"
+                                           aria-invalid="${not empty fieldErrors[fieldPrefix.concat('fieldCode')] ? 'true' : 'false'}"
+                                           aria-describedby="${not empty fieldErrors[fieldPrefix.concat('fieldCode')] ? 'error_'.concat(fieldPrefix).concat('fieldCode') : ''}"
                                            value="<c:out value='${field.fieldCode}'/>">
+                                    <c:if test="${not empty fieldErrors[fieldPrefix.concat('fieldCode')]}">
+                                        <div class="field-error" id="error_${fieldPrefix}fieldCode"><c:out value="${fieldErrors[fieldPrefix.concat('fieldCode')]}"/></div>
+                                    </c:if>
                                 </div>
                                 <div>
-                                    <label class="form-label">字段名称 <span class="required-mark">*</span></label>
-                                    <input class="form-control" name="fieldLabel" type="text" maxlength="150"
+                                    <label class="form-label" for="field_${fieldPrefix}fieldLabel">字段名称 <span class="required-mark">*</span></label>
+                                    <input class="form-control ${not empty fieldErrors[fieldPrefix.concat('fieldLabel')] ? 'is-invalid' : ''}"
+                                           id="field_${fieldPrefix}fieldLabel" name="fieldLabel" type="text" maxlength="150"
+                                           aria-invalid="${not empty fieldErrors[fieldPrefix.concat('fieldLabel')] ? 'true' : 'false'}"
+                                           aria-describedby="${not empty fieldErrors[fieldPrefix.concat('fieldLabel')] ? 'error_'.concat(fieldPrefix).concat('fieldLabel') : ''}"
                                            value="<c:out value='${field.fieldLabel}'/>">
+                                    <c:if test="${not empty fieldErrors[fieldPrefix.concat('fieldLabel')]}">
+                                        <div class="field-error" id="error_${fieldPrefix}fieldLabel"><c:out value="${fieldErrors[fieldPrefix.concat('fieldLabel')]}"/></div>
+                                    </c:if>
                                 </div>
                                 <div>
-                                    <label class="form-label">字段类型</label>
-                                    <select class="form-select js-field-type" name="fieldType">
+                                    <label class="form-label" for="field_${fieldPrefix}fieldType">字段类型</label>
+                                    <select class="form-select js-field-type ${not empty fieldErrors[fieldPrefix.concat('fieldType')] ? 'is-invalid' : ''}"
+                                            id="field_${fieldPrefix}fieldType" name="fieldType"
+                                            aria-invalid="${not empty fieldErrors[fieldPrefix.concat('fieldType')] ? 'true' : 'false'}"
+                                            aria-describedby="${not empty fieldErrors[fieldPrefix.concat('fieldType')] ? 'error_'.concat(fieldPrefix).concat('fieldType') : ''}">
                                         <option value="TEXT" ${field.fieldType == 'TEXT' ? 'selected' : ''}>文本</option>
                                         <option value="INTEGER" ${field.fieldType == 'INTEGER' ? 'selected' : ''}>整数</option>
                                         <option value="AMOUNT" ${field.fieldType == 'AMOUNT' ? 'selected' : ''}>金额</option>
@@ -183,6 +206,9 @@
                                         <option value="MULTI" ${field.fieldType == 'MULTI' ? 'selected' : ''}>多选</option>
                                         <option value="BOOLEAN" ${field.fieldType == 'BOOLEAN' ? 'selected' : ''}>是否</option>
                                     </select>
+                                    <c:if test="${not empty fieldErrors[fieldPrefix.concat('fieldType')]}">
+                                        <div class="field-error" id="error_${fieldPrefix}fieldType"><c:out value="${fieldErrors[fieldPrefix.concat('fieldType')]}"/></div>
+                                    </c:if>
                                 </div>
                                 <div class="field-row-check">
                                     <label class="form-check">
@@ -194,27 +220,51 @@
                             </div>
                             <div class="field-row-extra">
                                 <div class="js-text-fields" ${field.fieldType == 'TEXT' ? '' : 'hidden'}>
-                                    <label class="form-label">最大长度</label>
-                                    <input class="form-control" name="maxLength" type="number" min="1" max="2000"
+                                    <label class="form-label" for="field_${fieldPrefix}maxLength">最大长度</label>
+                                    <input class="form-control ${not empty fieldErrors[fieldPrefix.concat('maxLength')] ? 'is-invalid' : ''}"
+                                           id="field_${fieldPrefix}maxLength" name="maxLength" type="text" inputmode="numeric"
+                                           aria-invalid="${not empty fieldErrors[fieldPrefix.concat('maxLength')] ? 'true' : 'false'}"
+                                           aria-describedby="${not empty fieldErrors[fieldPrefix.concat('maxLength')] ? 'error_'.concat(fieldPrefix).concat('maxLength') : ''}"
                                            value="${field.maxLength}">
+                                    <c:if test="${not empty fieldErrors[fieldPrefix.concat('maxLength')]}">
+                                        <div class="field-error" id="error_${fieldPrefix}maxLength"><c:out value="${fieldErrors[fieldPrefix.concat('maxLength')]}"/></div>
+                                    </c:if>
                                 </div>
                                 <div class="js-numeric-fields"
                                      ${field.fieldType == 'INTEGER' || field.fieldType == 'AMOUNT' ? '' : 'hidden'}>
-                                    <label class="form-label">最小值</label>
-                                    <input class="form-control" name="minValue" type="text" maxlength="20"
+                                    <label class="form-label" for="field_${fieldPrefix}minValue">最小值</label>
+                                    <input class="form-control ${not empty fieldErrors[fieldPrefix.concat('minValue')] ? 'is-invalid' : ''}"
+                                           id="field_${fieldPrefix}minValue" name="minValue" type="text" maxlength="20"
+                                           aria-invalid="${not empty fieldErrors[fieldPrefix.concat('minValue')] ? 'true' : 'false'}"
+                                           aria-describedby="${not empty fieldErrors[fieldPrefix.concat('minValue')] ? 'error_'.concat(fieldPrefix).concat('minValue') : ''}"
                                            value="${field.minValue}">
+                                    <c:if test="${not empty fieldErrors[fieldPrefix.concat('minValue')]}">
+                                        <div class="field-error" id="error_${fieldPrefix}minValue"><c:out value="${fieldErrors[fieldPrefix.concat('minValue')]}"/></div>
+                                    </c:if>
                                 </div>
                                 <div class="js-numeric-fields"
                                      ${field.fieldType == 'INTEGER' || field.fieldType == 'AMOUNT' ? '' : 'hidden'}>
-                                    <label class="form-label">最大值</label>
-                                    <input class="form-control" name="maxValue" type="text" maxlength="20"
+                                    <label class="form-label" for="field_${fieldPrefix}maxValue">最大值</label>
+                                    <input class="form-control ${not empty fieldErrors[fieldPrefix.concat('maxValue')] ? 'is-invalid' : ''}"
+                                           id="field_${fieldPrefix}maxValue" name="maxValue" type="text" maxlength="20"
+                                           aria-invalid="${not empty fieldErrors[fieldPrefix.concat('maxValue')] ? 'true' : 'false'}"
+                                           aria-describedby="${not empty fieldErrors[fieldPrefix.concat('maxValue')] ? 'error_'.concat(fieldPrefix).concat('maxValue') : ''}"
                                            value="${field.maxValue}">
+                                    <c:if test="${not empty fieldErrors[fieldPrefix.concat('maxValue')]}">
+                                        <div class="field-error" id="error_${fieldPrefix}maxValue"><c:out value="${fieldErrors[fieldPrefix.concat('maxValue')]}"/></div>
+                                    </c:if>
                                 </div>
                                 <div class="js-options-fields"
                                      ${field.fieldType == 'RADIO' || field.fieldType == 'MULTI' ? '' : 'hidden'}>
-                                    <label class="form-label">选项（逗号分隔，至少 2 项）</label>
-                                    <input class="form-control" name="options" type="text" maxlength="1000"
+                                    <label class="form-label" for="field_${fieldPrefix}options">选项（逗号分隔，至少 2 项）</label>
+                                    <input class="form-control ${not empty fieldErrors[fieldPrefix.concat('options')] ? 'is-invalid' : ''}"
+                                           id="field_${fieldPrefix}options" name="options" type="text" maxlength="1000"
+                                           aria-invalid="${not empty fieldErrors[fieldPrefix.concat('options')] ? 'true' : 'false'}"
+                                           aria-describedby="${not empty fieldErrors[fieldPrefix.concat('options')] ? 'error_'.concat(fieldPrefix).concat('options') : ''}"
                                            value="<c:out value='${field.optionsText}'/>">
+                                    <c:if test="${not empty fieldErrors[fieldPrefix.concat('options')]}">
+                                        <div class="field-error" id="error_${fieldPrefix}options"><c:out value="${fieldErrors[fieldPrefix.concat('options')]}"/></div>
+                                    </c:if>
                                 </div>
                                 <div>
                                     <label class="form-label">帮助提示</label>

@@ -28,38 +28,46 @@
                 <label class="form-label" for="typeCode">类型编码 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.typeCode ? 'is-invalid' : ''}"
                        id="typeCode" name="typeCode" type="text" maxlength="40"
+                       aria-invalid="${not empty fieldErrors.typeCode ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.typeCode ? 'error_typeCode' : ''}"
                        value="<c:out value='${formType.typeCode}'/>" ${isNew ? '' : 'readonly'}>
                 <div class="field-hint">大写字母、数字与下划线，示例：VAT_GENERAL。</div>
                 <c:if test="${not empty fieldErrors.typeCode}">
-                    <div class="field-error"><c:out value="${fieldErrors.typeCode}"/></div>
+                    <div class="field-error" id="error_typeCode"><c:out value="${fieldErrors.typeCode}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="typeName">类型名称 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.typeName ? 'is-invalid' : ''}"
                        id="typeName" name="typeName" type="text" maxlength="100"
+                       aria-invalid="${not empty fieldErrors.typeName ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.typeName ? 'error_typeName' : ''}"
                        value="<c:out value='${formType.typeName}'/>">
                 <c:if test="${not empty fieldErrors.typeName}">
-                    <div class="field-error"><c:out value="${fieldErrors.typeName}"/></div>
+                    <div class="field-error" id="error_typeName"><c:out value="${fieldErrors.typeName}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="deadlineDay">模拟申报期限（日） <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.deadlineDay ? 'is-invalid' : ''}"
                        id="deadlineDay" name="deadlineDay" type="number" min="1" max="28"
+                       aria-invalid="${not empty fieldErrors.deadlineDay ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.deadlineDay ? 'error_deadlineDay' : ''}"
                        value="${formType.deadlineDay}">
                 <div class="field-hint">1-28 之间的整数，仅用于演示提醒文案。</div>
                 <c:if test="${not empty fieldErrors.deadlineDay}">
-                    <div class="field-error"><c:out value="${fieldErrors.deadlineDay}"/></div>
+                    <div class="field-error" id="error_deadlineDay"><c:out value="${fieldErrors.deadlineDay}"/></div>
                 </c:if>
             </div>
             <div class="form-field form-field-wide">
                 <label class="form-label" for="description">说明</label>
                 <textarea class="form-control ${not empty fieldErrors.description ? 'is-invalid' : ''}"
                           id="description" name="description" rows="4"
+                          aria-invalid="${not empty fieldErrors.description ? 'true' : 'false'}"
+                          aria-describedby="${not empty fieldErrors.description ? 'error_description' : ''}"
                           maxlength="500"><c:out value="${formType.description}"/></textarea>
                 <c:if test="${not empty fieldErrors.description}">
-                    <div class="field-error"><c:out value="${fieldErrors.description}"/></div>
+                    <div class="field-error" id="error_description"><c:out value="${fieldErrors.description}"/></div>
                 </c:if>
             </div>
         </div>

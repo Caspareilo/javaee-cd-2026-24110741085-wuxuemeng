@@ -152,4 +152,29 @@
             alert.classList.add("d-none");
         }, 8000);
     });
+
+    var errorSummary = document.querySelector("[data-error-summary]");
+    if (errorSummary) {
+        window.requestAnimationFrame(function () {
+            errorSummary.focus();
+        });
+    }
+
+    document.querySelectorAll("[data-error-link]").forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            var specification = link.getAttribute("data-error-link") || "";
+            var targetId = specification.indexOf("target:") === 0
+                ? specification.substring("target:".length) : "";
+            var target = targetId ? document.getElementById(targetId) : null;
+            if (!target) {
+                return;
+            }
+            event.preventDefault();
+            if (!target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: "center" });
+        });
+    });
 })();

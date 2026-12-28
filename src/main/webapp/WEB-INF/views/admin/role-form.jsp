@@ -28,40 +28,48 @@
                 <label class="form-label" for="roleCode">角色编码 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.roleCode ? 'is-invalid' : ''}"
                        id="roleCode" name="roleCode" type="text" maxlength="40"
+                       aria-invalid="${not empty fieldErrors.roleCode ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.roleCode ? 'error_roleCode' : ''}"
                        value="<c:out value='${formRole.roleCode}'/>" ${isNew ? '' : 'readonly'}>
                 <div class="field-hint">大写字母、数字与下划线，示例：QUALITY_INSPECTOR。</div>
                 <c:if test="${not empty fieldErrors.roleCode}">
-                    <div class="field-error"><c:out value="${fieldErrors.roleCode}"/></div>
+                    <div class="field-error" id="error_roleCode"><c:out value="${fieldErrors.roleCode}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="roleName">角色名称 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.roleName ? 'is-invalid' : ''}"
                        id="roleName" name="roleName" type="text" maxlength="100"
+                       aria-invalid="${not empty fieldErrors.roleName ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.roleName ? 'error_roleName' : ''}"
                        value="<c:out value='${formRole.roleName}'/>">
                 <c:if test="${not empty fieldErrors.roleName}">
-                    <div class="field-error"><c:out value="${fieldErrors.roleName}"/></div>
+                    <div class="field-error" id="error_roleName"><c:out value="${fieldErrors.roleName}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="status">状态</label>
                 <select class="form-select ${not empty fieldErrors.status ? 'is-invalid' : ''}"
-                        id="status" name="status">
+                        id="status" name="status"
+                        aria-invalid="${not empty fieldErrors.status ? 'true' : 'false'}"
+                        aria-describedby="${not empty fieldErrors.status ? 'error_status' : ''}">
                     <option value="ACTIVE" ${formRole.status == 'ACTIVE' ? 'selected' : ''}>正常</option>
                     <option value="DISABLED" ${formRole.status == 'DISABLED' ? 'selected' : ''}>停用</option>
                 </select>
                 <div class="field-hint">系统管理员角色不能停用。</div>
                 <c:if test="${not empty fieldErrors.status}">
-                    <div class="field-error"><c:out value="${fieldErrors.status}"/></div>
+                    <div class="field-error" id="error_status"><c:out value="${fieldErrors.status}"/></div>
                 </c:if>
             </div>
             <div class="form-field form-field-wide">
                 <label class="form-label" for="description">说明</label>
                 <textarea class="form-control ${not empty fieldErrors.description ? 'is-invalid' : ''}"
                           id="description" name="description" rows="3"
+                          aria-invalid="${not empty fieldErrors.description ? 'true' : 'false'}"
+                          aria-describedby="${not empty fieldErrors.description ? 'error_description' : ''}"
                           maxlength="255"><c:out value="${formRole.description}"/></textarea>
                 <c:if test="${not empty fieldErrors.description}">
-                    <div class="field-error"><c:out value="${fieldErrors.description}"/></div>
+                    <div class="field-error" id="error_description"><c:out value="${fieldErrors.description}"/></div>
                 </c:if>
             </div>
         </div>

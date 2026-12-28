@@ -28,70 +28,84 @@
                 <label class="form-label" for="taxpayerCode">纳税人编号 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.taxpayerCode ? 'is-invalid' : ''}"
                        id="taxpayerCode" name="taxpayerCode" type="text" maxlength="40"
+                       aria-invalid="${not empty fieldErrors.taxpayerCode ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.taxpayerCode ? 'error_taxpayerCode' : 'hint_taxpayerCode'}"
                        value="<c:out value='${formTaxpayer.taxpayerCode}'/>"
                        ${isNew ? '' : 'readonly'}>
-                <div class="field-hint">示例：DEMO-COMP-001。编号创建后不可修改。</div>
+                <div class="field-hint" id="hint_taxpayerCode">示例：DEMO-COMP-001。编号创建后不可修改。</div>
                 <c:if test="${not empty fieldErrors.taxpayerCode}">
-                    <div class="field-error"><c:out value="${fieldErrors.taxpayerCode}"/></div>
+                    <div class="field-error" id="error_taxpayerCode"><c:out value="${fieldErrors.taxpayerCode}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="taxpayerName">纳税人名称 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.taxpayerName ? 'is-invalid' : ''}"
                        id="taxpayerName" name="taxpayerName" type="text" maxlength="200"
+                       aria-invalid="${not empty fieldErrors.taxpayerName ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.taxpayerName ? 'error_taxpayerName' : ''}"
                        value="<c:out value='${formTaxpayer.taxpayerName}'/>">
                 <c:if test="${not empty fieldErrors.taxpayerName}">
-                    <div class="field-error"><c:out value="${fieldErrors.taxpayerName}"/></div>
+                    <div class="field-error" id="error_taxpayerName"><c:out value="${fieldErrors.taxpayerName}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="taxpayerType">主体类型 <span class="required-mark">*</span></label>
                 <select class="form-select ${not empty fieldErrors.taxpayerType ? 'is-invalid' : ''}"
-                        id="taxpayerType" name="taxpayerType">
+                        id="taxpayerType" name="taxpayerType"
+                        aria-invalid="${not empty fieldErrors.taxpayerType ? 'true' : 'false'}"
+                        aria-describedby="${not empty fieldErrors.taxpayerType ? 'error_taxpayerType' : ''}">
                     <option value="COMPANY" ${formTaxpayer.taxpayerType == 'COMPANY' ? 'selected' : ''}>企业</option>
                     <option value="INDIVIDUAL" ${formTaxpayer.taxpayerType == 'INDIVIDUAL' ? 'selected' : ''}>个体工商户</option>
                     <option value="INSTITUTION" ${formTaxpayer.taxpayerType == 'INSTITUTION' ? 'selected' : ''}>事业单位</option>
                 </select>
                 <c:if test="${not empty fieldErrors.taxpayerType}">
-                    <div class="field-error"><c:out value="${fieldErrors.taxpayerType}"/></div>
+                    <div class="field-error" id="error_taxpayerType"><c:out value="${fieldErrors.taxpayerType}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="registrationStatus">登记状态 <span class="required-mark">*</span></label>
                 <select class="form-select ${not empty fieldErrors.registrationStatus ? 'is-invalid' : ''}"
-                        id="registrationStatus" name="registrationStatus">
+                        id="registrationStatus" name="registrationStatus"
+                        aria-invalid="${not empty fieldErrors.registrationStatus ? 'true' : 'false'}"
+                        aria-describedby="${not empty fieldErrors.registrationStatus ? 'error_registrationStatus' : ''}">
                     <option value="ACTIVE" ${formTaxpayer.registrationStatus == 'ACTIVE' ? 'selected' : ''}>正常</option>
                     <option value="DISABLED" ${formTaxpayer.registrationStatus == 'DISABLED' ? 'selected' : ''}>停用</option>
                 </select>
                 <c:if test="${not empty fieldErrors.registrationStatus}">
-                    <div class="field-error"><c:out value="${fieldErrors.registrationStatus}"/></div>
+                    <div class="field-error" id="error_registrationStatus"><c:out value="${fieldErrors.registrationStatus}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="contactName">联系人</label>
                 <input class="form-control ${not empty fieldErrors.contactName ? 'is-invalid' : ''}"
                        id="contactName" name="contactName" type="text" maxlength="100"
+                       aria-invalid="${not empty fieldErrors.contactName ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.contactName ? 'error_contactName' : ''}"
                        value="<c:out value='${formTaxpayer.contactName}'/>">
                 <c:if test="${not empty fieldErrors.contactName}">
-                    <div class="field-error"><c:out value="${fieldErrors.contactName}"/></div>
+                    <div class="field-error" id="error_contactName"><c:out value="${fieldErrors.contactName}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="contactPhone">联系电话</label>
                 <input class="form-control ${not empty fieldErrors.contactPhone ? 'is-invalid' : ''}"
                        id="contactPhone" name="contactPhone" type="text" maxlength="40"
+                       aria-invalid="${not empty fieldErrors.contactPhone ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.contactPhone ? 'error_contactPhone' : 'hint_contactPhone'}"
                        value="<c:out value='${formTaxpayer.contactPhone}'/>">
-                <div class="field-hint">演示数据请使用 000 开头的虚构号码。</div>
+                <div class="field-hint" id="hint_contactPhone">演示数据请使用 000 开头的虚构号码。</div>
                 <c:if test="${not empty fieldErrors.contactPhone}">
-                    <div class="field-error"><c:out value="${fieldErrors.contactPhone}"/></div>
+                    <div class="field-error" id="error_contactPhone"><c:out value="${fieldErrors.contactPhone}"/></div>
                 </c:if>
             </div>
             <div class="form-field form-field-wide">
                 <label class="form-label" for="remark">备注</label>
                 <textarea class="form-control ${not empty fieldErrors.remark ? 'is-invalid' : ''}"
-                          id="remark" name="remark" rows="3" maxlength="500"><c:out value="${formTaxpayer.remark}"/></textarea>
+                          id="remark" name="remark" rows="3" maxlength="500"
+                          aria-invalid="${not empty fieldErrors.remark ? 'true' : 'false'}"
+                          aria-describedby="${not empty fieldErrors.remark ? 'error_remark' : ''}"><c:out value="${formTaxpayer.remark}"/></textarea>
                 <c:if test="${not empty fieldErrors.remark}">
-                    <div class="field-error"><c:out value="${fieldErrors.remark}"/></div>
+                    <div class="field-error" id="error_remark"><c:out value="${fieldErrors.remark}"/></div>
                 </c:if>
             </div>
         </div>

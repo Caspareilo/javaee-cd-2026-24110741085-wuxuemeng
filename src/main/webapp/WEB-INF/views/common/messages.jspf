@@ -7,8 +7,63 @@
     <div class="alert alert-danger app-flash" role="alert"><c:out value="${sessionScope.flashError}"/></div>
     <c:remove var="flashError" scope="session"/>
 </c:if>
+<c:if test="${not empty fieldErrors}">
+    <section class="alert alert-danger error-summary app-error-summary" id="error-summary"
+             data-error-summary tabindex="-1" role="alert" aria-labelledby="error-summary-title">
+        <h2 class="error-summary-title h5" id="error-summary-title">
+            <c:out value="${empty errorMessage ? '请检查以下字段' : errorMessage}"/>
+        </h2>
+        <p class="error-summary-intro">请修正下列问题。选择链接可定位到对应字段。</p>
+        <ul class="error-summary-list">
+            <c:forEach var="entry" items="${fieldErrors}">
+                <li>
+                    <c:choose>
+                        <c:when test="${entry.key == 'taxpayerId'
+                                || entry.key == 'declarationTypeId'
+                                || entry.key == 'periodStart'
+                                || entry.key == 'periodEnd'
+                                || entry.key == 'taxpayerCode'
+                                || entry.key == 'taxpayerName'
+                                || entry.key == 'taxpayerType'
+                                || entry.key == 'registrationStatus'
+                                || entry.key == 'contactName'
+                                || entry.key == 'contactPhone'
+                                || entry.key == 'remark'
+                                || entry.key == 'username'
+                                || entry.key == 'displayName'
+                                || entry.key == 'password'
+                                || entry.key == 'status'
+                                || entry.key == 'roleCode'
+                                || entry.key == 'roleName'
+                                || entry.key == 'description'
+                                || entry.key == 'typeCode'
+                                || entry.key == 'typeName'
+                                || entry.key == 'deadlineDay'
+                                || entry.key == 'typeId'
+                                || entry.key == 'templateCode'
+                                || entry.key == 'templateName'
+                                || entry.key == 'fields'
+                                || entry.key == 'approveComment'
+                                || entry.key == 'returnComment'}">
+                            <a href="#${entry.key}" data-error-link="target:${entry.key}">
+                                <c:out value="${entry.value}"/>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <a href="#field_${entry.key}" data-error-link="target:field_${entry.key}">
+                                <c:out value="${entry.value}"/>
+                            </a>
+                        </c:otherwise>
+                    </c:choose>
+                </li>
+            </c:forEach>
+        </ul>
+    </section>
+</c:if>
 <c:if test="${not empty errorMessage}">
-    <div class="alert alert-danger" role="alert"><c:out value="${errorMessage}"/></div>
+    <c:if test="${empty fieldErrors}">
+        <div class="alert alert-danger" role="alert"><c:out value="${errorMessage}"/></div>
+    </c:if>
 </c:if>
 <c:if test="${not empty infoMessage}">
     <div class="alert alert-info" role="status"><c:out value="${infoMessage}"/></div>

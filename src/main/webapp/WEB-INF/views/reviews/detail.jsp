@@ -70,25 +70,35 @@
         </div>
         <c:choose>
             <c:when test="${declaration.pending && not isSelf}">
-                <form method="post" action="${ctx}/reviews/approve.action" class="mb-4"
+                <form method="post" action="${ctx}/reviews/approve.action" class="mb-4" novalidate
                       data-confirm="确认审核通过该申报？">
                     <input type="hidden" name="csrfToken" value="${csrfToken}">
                     <input type="hidden" name="id" value="${declaration.id}">
                     <div class="mb-2">
                         <label class="form-label" for="approveComment">审核意见（通过时可选）</label>
                         <textarea class="form-control" id="approveComment" name="comment" rows="3"
-                                  maxlength="1000" placeholder="例如：资料齐全，金额核对无误。"></textarea>
+                                  maxlength="1000" placeholder="例如：资料齐全，金额核对无误。"
+                                  aria-invalid="${not empty fieldErrors.approveComment ? 'true' : 'false'}"
+                                  aria-describedby="${not empty fieldErrors.approveComment ? 'error_approveComment' : ''}"><c:out value="${approveComment}"/></textarea>
+                        <c:if test="${not empty fieldErrors.approveComment}">
+                            <div class="field-error" id="error_approveComment"><c:out value="${fieldErrors.approveComment}"/></div>
+                        </c:if>
                     </div>
                     <button class="btn btn-success" type="submit">审核通过</button>
                 </form>
-                <form method="post" action="${ctx}/reviews/return.action"
+                <form method="post" action="${ctx}/reviews/return.action" novalidate
                       data-confirm="确认退回该申报？退回后经办人可修改并重新提交。">
                     <input type="hidden" name="csrfToken" value="${csrfToken}">
                     <input type="hidden" name="id" value="${declaration.id}">
                     <div class="mb-2">
                         <label class="form-label" for="returnComment">退回意见 <span class="required-mark">*</span></label>
                         <textarea class="form-control" id="returnComment" name="comment" rows="3"
-                                  maxlength="1000" required placeholder="请说明需要补充或更正的内容"></textarea>
+                                  maxlength="1000" required placeholder="请说明需要补充或更正的内容"
+                                  aria-invalid="${not empty fieldErrors.returnComment ? 'true' : 'false'}"
+                                  aria-describedby="${not empty fieldErrors.returnComment ? 'error_returnComment' : ''}"><c:out value="${returnComment}"/></textarea>
+                        <c:if test="${not empty fieldErrors.returnComment}">
+                            <div class="field-error" id="error_returnComment"><c:out value="${fieldErrors.returnComment}"/></div>
+                        </c:if>
                     </div>
                     <button class="btn btn-outline-danger" type="submit">退回修改</button>
                 </form>

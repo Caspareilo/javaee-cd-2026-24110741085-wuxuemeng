@@ -7,6 +7,7 @@ import com.example.tax.dto.Page;
 import com.example.tax.exception.BusinessException;
 import com.example.tax.exception.ForbiddenException;
 import com.example.tax.exception.NotFoundException;
+import com.example.tax.exception.ValidationException;
 import com.example.tax.model.DeclarationReview;
 import com.example.tax.model.FormField;
 import com.example.tax.model.TaxDeclaration;
@@ -18,6 +19,7 @@ import com.example.tax.util.JsonUtil;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 public class ReviewService {
 
@@ -69,7 +71,8 @@ public class ReviewService {
     public void returnForRevision(SessionUser reviewer, long id, String comment, String traceId)
             throws SQLException {
         if (comment == null || comment.trim().isEmpty()) {
-            throw new BusinessException("退回时必须填写审核意见");
+            throw new ValidationException("退回时必须填写审核意见",
+                    Map.of("returnComment", "退回时必须填写审核意见"));
         }
         review(reviewer, id, DeclarationReview.ACTION_RETURN, comment, traceId);
     }
@@ -79,7 +82,10 @@ public class ReviewService {
         requireReviewPermission(reviewer);
         String safeComment = comment == null ? "" : comment.trim();
         if (safeComment.length() > 1000) {
-            throw new BusinessException("审核意见不能超过 1000 个字符");
+            throw new ValidationException("审核意见过长", Map.of(
+                    DeclarationReview.ACTION_APPROVE.equals(action)
+                            ? "approveComment" : "returnComment",
+                    "审核意见不能超过 1000 个字符"));
         }
         try (Connection connection = Db.getConnection()) {
             connection.setAutoCommit(false);

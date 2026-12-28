@@ -2,6 +2,7 @@ package com.example.tax.action;
 
 import com.example.tax.dto.Page;
 import com.example.tax.exception.AppException;
+import com.example.tax.exception.ValidationException;
 import com.example.tax.model.TaxDeclaration;
 import com.example.tax.security.SessionUser;
 import com.example.tax.service.ReviewService;
@@ -63,6 +64,24 @@ public class ReviewAction extends BaseAction {
                         "申报已退回修改");
             } else {
                 renderNotFound(request, response, "页面不存在");
+            }
+        } catch (ValidationException e) {
+            try {
+                request.setAttribute("declaration", reviewService.findForReview(user, id));
+                request.setAttribute("pageTitle", "审核详情");
+                if ("/approve".equals(path)) {
+                    request.setAttribute("approveComment", comment);
+                } else {
+                    request.setAttribute("returnComment", comment);
+                }
+                request.setAttribute("fieldErrors", e.getFieldErrors());
+                request.setAttribute("errorMessage", e.getMessage());
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                forward(request, response, "reviews/detail.jsp");
+            } catch (AppException inner) {
+                handleAppException(request, response, inner, "/reviews/pending.action");
+            } catch (SQLException inner) {
+                renderServerError(request, response, inner);
             }
         } catch (AppException e) {
             String target = id > 0 ? "/reviews/detail.action?id=" + id : "/reviews/pending.action";

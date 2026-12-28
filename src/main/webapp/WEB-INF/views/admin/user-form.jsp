@@ -28,20 +28,24 @@
                 <label class="form-label" for="username">登录账号 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.username ? 'is-invalid' : ''}"
                        id="username" name="username" type="text" maxlength="50"
+                       aria-invalid="${not empty fieldErrors.username ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.username ? 'error_username' : 'hint_username'}"
                        autocomplete="off" value="<c:out value='${formUser.username}'/>"
                        ${isNew ? '' : 'readonly'}>
-                <div class="field-hint">4-50 位字母、数字或下划线，创建后不可修改。</div>
+                <div class="field-hint" id="hint_username">4-50 位字母、数字或下划线，创建后不可修改。</div>
                 <c:if test="${not empty fieldErrors.username}">
-                    <div class="field-error"><c:out value="${fieldErrors.username}"/></div>
+                    <div class="field-error" id="error_username"><c:out value="${fieldErrors.username}"/></div>
                 </c:if>
             </div>
             <div class="form-field">
                 <label class="form-label" for="displayName">显示名称 <span class="required-mark">*</span></label>
                 <input class="form-control ${not empty fieldErrors.displayName ? 'is-invalid' : ''}"
                        id="displayName" name="displayName" type="text" maxlength="100"
+                       aria-invalid="${not empty fieldErrors.displayName ? 'true' : 'false'}"
+                       aria-describedby="${not empty fieldErrors.displayName ? 'error_displayName' : ''}"
                        value="<c:out value='${formUser.displayName}'/>">
                 <c:if test="${not empty fieldErrors.displayName}">
-                    <div class="field-error"><c:out value="${fieldErrors.displayName}"/></div>
+                    <div class="field-error" id="error_displayName"><c:out value="${fieldErrors.displayName}"/></div>
                 </c:if>
             </div>
             <c:if test="${isNew}">
@@ -49,10 +53,12 @@
                     <label class="form-label" for="password">初始密码 <span class="required-mark">*</span></label>
                     <input class="form-control ${not empty fieldErrors.password ? 'is-invalid' : ''}"
                            id="password" name="password" type="password" maxlength="100"
+                           aria-invalid="${not empty fieldErrors.password ? 'true' : 'false'}"
+                           aria-describedby="${not empty fieldErrors.password ? 'error_password' : 'hint_password'}"
                            autocomplete="new-password">
-                    <div class="field-hint">至少 8 位，且同时包含字母和数字。请通过安全渠道告知使用人。</div>
+                    <div class="field-hint" id="hint_password">至少 8 位，且同时包含字母和数字。请通过安全渠道告知使用人。</div>
                     <c:if test="${not empty fieldErrors.password}">
-                        <div class="field-error"><c:out value="${fieldErrors.password}"/></div>
+                        <div class="field-error" id="error_password"><c:out value="${fieldErrors.password}"/></div>
                     </c:if>
                 </div>
             </c:if>
@@ -60,13 +66,15 @@
                 <div class="form-field">
                     <label class="form-label" for="status">账号状态</label>
                     <select class="form-select ${not empty fieldErrors.status ? 'is-invalid' : ''}"
-                            id="status" name="status">
+                            id="status" name="status"
+                            aria-invalid="${not empty fieldErrors.status ? 'true' : 'false'}"
+                            aria-describedby="${not empty fieldErrors.status ? 'error_status' : 'hint_status'}">
                         <option value="ACTIVE" ${formUser.status == 'ACTIVE' ? 'selected' : ''}>正常</option>
                         <option value="DISABLED" ${formUser.status == 'DISABLED' ? 'selected' : ''}>停用</option>
                     </select>
-                    <div class="field-hint">不能停用当前登录账号。</div>
+                    <div class="field-hint" id="hint_status">不能停用当前登录账号。</div>
                     <c:if test="${not empty fieldErrors.status}">
-                        <div class="field-error"><c:out value="${fieldErrors.status}"/></div>
+                        <div class="field-error" id="error_status"><c:out value="${fieldErrors.status}"/></div>
                     </c:if>
                 </div>
             </c:if>
@@ -77,10 +85,10 @@
         <div class="panel-header">
             <h2 class="panel-title">角色分配 <span class="required-mark">*</span></h2>
         </div>
-        <c:if test="${not empty fieldErrors.roleIds}">
-            <div class="field-error mb-2"><c:out value="${fieldErrors.roleIds}"/></div>
-        </c:if>
-        <div class="role-choice-grid">
+        <div class="role-choice-grid ${not empty fieldErrors.roleIds ? 'is-invalid' : ''}"
+             id="field_roleIds" tabindex="-1" role="group" aria-label="角色分配"
+             aria-invalid="${not empty fieldErrors.roleIds ? 'true' : 'false'}"
+             aria-describedby="${not empty fieldErrors.roleIds ? 'error_roleIds' : ''}">
             <c:forEach var="role" items="${allRoles}">
                 <label class="role-choice">
                     <input class="form-check-input" type="checkbox" name="roleIds" value="${role.id}"
@@ -93,6 +101,9 @@
                 </label>
             </c:forEach>
         </div>
+        <c:if test="${not empty fieldErrors.roleIds}">
+            <div class="field-error" id="error_roleIds"><c:out value="${fieldErrors.roleIds}"/></div>
+        </c:if>
         <p class="field-hint mt-2">至少选择一个角色。管理员默认不拥有审核权限，避免“默认代审”。</p>
     </section>
 

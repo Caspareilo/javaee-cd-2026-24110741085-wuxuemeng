@@ -1148,3 +1148,30 @@ textarea:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+.app-error-summary {
+    border-left-width: 0.4rem;
+}
+
+.app-error-summary:focus {
+    outline: 3px solid rgba(13, 110, 253, 0.35);
+    outline-offset: 3px;
+}
+
+.error-summary-title {
+    margin-bottom: 0.35rem;
+}
+
+.error-summary-intro {
+    margin-bottom: 0.5rem;
+}
+
+.error-summary-list {
+    margin-bottom: 0;
+    padding-left: 1.25rem;
+}
+
+.error-summary-list a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration-thickness: 0.12em;
+}

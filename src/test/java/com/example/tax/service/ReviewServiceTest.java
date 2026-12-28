@@ -1,6 +1,7 @@
 package com.example.tax.service;
 
 import com.example.tax.exception.BusinessException;
+import com.example.tax.exception.ValidationException;
 import com.example.tax.model.DeclarationReview;
 import com.example.tax.model.TaxDeclaration;
 import com.example.tax.security.SessionUser;
@@ -39,9 +40,10 @@ class ReviewServiceTest extends DatabaseTestBase {
         ReviewService service = new ReviewService();
         SessionUser reviewer = reviewer();
 
-        BusinessException exception = assertThrows(BusinessException.class,
+        ValidationException exception = assertThrows(ValidationException.class,
                 () -> service.returnForRevision(reviewer, 2L, "   ", "test-trace"));
         assertEquals("退回时必须填写审核意见", exception.getMessage());
+        assertEquals("退回时必须填写审核意见", exception.getFieldErrors().get("returnComment"));
         assertEquals(TaxDeclaration.STATUS_PENDING,
                 service.findForReview(reviewer, 2L).getStatus());
     }
