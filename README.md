@@ -1,6 +1,6 @@
 # 税务业务管理系统（传统 Java EE 版）
 
-基于 **Java EE 8 + Struts 2.5.33 + JSP/JSTL + JDBC + MySQL 8** 的课程设计项目，部署于 Apache Tomcat 9。系统覆盖纳税人管理、动态表单模板、申报流转、审核、统计、综合查询与操作审计，全部业务数据均为虚构演示数据。
+基于 **Java EE 8 + Struts 6.13.0 + JSP/JSTL + JDBC + MySQL 8** 的课程设计项目，部署于 Apache Tomcat 9。系统覆盖纳税人管理、动态表单模板、申报流转、审核、统计、综合查询与操作审计，全部业务数据均为虚构演示数据。
 
 > 作者：24 软工 2 班 吴学孟（24110741085）
 >
@@ -20,12 +20,16 @@
 | 路由与接口清单 | [docs/设计/api-route-list.md](docs/设计/api-route-list.md) |
 | 测试计划与结果 | [docs/测试/test-plan.md](docs/测试/test-plan.md) |
 | 缺陷与回归记录 | [docs/测试/defects-regression.md](docs/测试/defects-regression.md) |
+| 跨浏览器与响应式视口报告 | [docs/测试/cross-browser-mobile-report.md](docs/测试/cross-browser-mobile-report.md) |
+| MySQL 原生验证报告 | [docs/测试/mysql-native-verification.md](docs/测试/mysql-native-verification.md) |
+| MySQL 性能报告 | [docs/测试/mysql-performance-report.md](docs/测试/mysql-performance-report.md) |
+| 安全测试报告 | [docs/测试/security-test-report.md](docs/测试/security-test-report.md) |
 | AI 协作记录 | [AI_LOG.md](AI_LOG.md) |
 | 课程八次实验报告 | [实验报告/](实验报告/) |
 
 ### AI 工具使用声明
 
-本项目使用 AI 编程和文档辅助工具进行仓库规范核对、结构化整理、文档初稿和验证检查。可以在仓库中核实日期、工具、目的、提示要点及人工采纳情况的实质性协作记录见 [AI_LOG.md](AI_LOG.md)。代码和文档在提交前通过构建、自动化测试及内容复核；AI 输出不作为运行结果或课程过程证据的替代品。
+本项目在统计数据库聚合、可访问表单错误、并发注册和浏览器自动化等实际开发环节使用 Codex 辅助。日期、目标、用户授权、失败修正、产出与验证证据见 [AI_LOG.md](AI_LOG.md)。AI 生成内容均以仓库差异和真实执行记录为准，不替代开发过程证据。
 
 ## 最新界面
 
@@ -38,20 +42,20 @@
 | 层次 | 技术 | 版本/约束 |
 | --- | --- | --- |
 | Web 容器 | Apache Tomcat | 9.0.123 |
-| Web MVC | Apache Struts | 2.5.33，基于 `javax.servlet` |
+| Web MVC | Apache Struts | 6.13.0，仍基于 `javax.servlet` |
 | Servlet/JSP | `javax.servlet` / JSP | Servlet 4.0 / JSP 2.3 |
 | 视图 | JSP + JSTL 1.2 + EL | 仅展示，无 SQL、无 Java 脚本片段 |
 | 控制器 | Struts Action + Filter | `ActionSupport`、XML 路由、全局 JSP Result |
 | 业务 | Java Service | 事务、权限、状态机 |
 | 持久层 | JDBC + PreparedStatement | 无 ORM、无 MyBatis |
-| 数据库 | MySQL | 8.0.46，InnoDB，utf8mb4 |
+| 数据库 | MySQL | 要求 MySQL 8；本轮实测 8.0.46，InnoDB，utf8mb4 |
 | 连接池 | HikariCP | 4.0.3 |
 | 密码 | BCrypt（jbcrypt） | cost 10 |
 | JSON | Gson | 动态表单与图表数据 |
 | 前端 | Bootstrap 5.3 + 原生 JS + Chart.js | 静态资源本地化 |
 | 构建 | JDK 11 + Maven WAR | `maven.compiler.release=11` |
 | 容器运行时 | Eclipse Temurin 11 JRE | Docker 应用镜像 |
-| 测试 | JUnit 5 + H2 | H2 2.2.224 MySQL 模式 |
+| 测试 | JUnit 5 + H2 + Playwright | H2 2.2.224 MySQL 模式；Playwright 1.66.1 |
 
 禁止项确认：课程交付未使用 Spring Boot、Vue、React、MyBatis、Hibernate 或 JPA，未混用两套 Servlet 命名空间，未使用 Tomcat 10+。
 
@@ -109,8 +113,8 @@ docker compose up -d --build
 
 - JDK 11
 - Maven 3.8+
-- MySQL 8.0.46
-- Apache Tomcat 9.0.123
+- MySQL 8（本轮验证版本 8.0.46）
+- Apache Tomcat 9（本轮验证版本 9.0.123）
 
 > 不要把项目部署到 Tomcat 10/11：本项目依赖 Tomcat 9 提供的 Servlet 4.0 / JSP 2.3 API。
 
@@ -204,6 +208,10 @@ tax-business-system/
 │   ├── assets/                 # 本地 Bootstrap/Chart.js/CSS/JS
 │   └── WEB-INF/views/          # JSP（外部不可直接访问）
 ├── src/test/                   # JUnit 5 + H2
+├── e2e/                        # Playwright 三浏览器 × 三视口回归
+├── scripts/run-e2e.ps1         # 隔离 MySQL/Tomcat 浏览器验证
+├── scripts/verify-mysql.ps1    # 原生 MySQL 配置与集成验证
+├── scripts/run-mysql-performance.ps1
 ├── Dockerfile                  # Maven 多阶段构建 + Tomcat 9
 ├── compose.yaml                # Tomcat 9 + MySQL 8
 ├── START.bat                   # Windows 一键启动
@@ -244,11 +252,13 @@ mvn clean package
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-baseline.ps1
 ```
 
-实际结果：**30 个 Service/Util 测试全部通过，0 失败、0 错误、0 跳过**。
+历史完整 Java 测试基线为 30 个 Service/Util 用例全部通过；本轮又增加了统计聚合边界、审核错误和并发注册等测试代码。测试使用 H2 内存库的 MySQL 兼容模式，每个测试重建 schema 与种子数据，覆盖登录、权限、纳税人、申报状态机、审核、统计、查询、审计和 CSV 转义。详见 [测试计划与结果](docs/测试/test-plan.md)。
 
-测试使用 H2 内存库的 MySQL 兼容模式，每个测试重建 schema 与种子数据，覆盖登录、权限、纳税人、申报状态机、审核、统计、查询、审计、CSV 转义。详见 [测试计划与结果](docs/测试/test-plan.md)。
+Playwright 1.66.1 在 Chromium、Firefox、WebKit 与 390×844、768×900、1440×900 三个视口上形成 9 个项目，已有一次 **9/9 通过、0 失败**的完整记录。测试实际启动隔离 MySQL/Tomcat，覆盖登录、注册、权限、申报流转、审核、统计、CSV、CSRF、XSS、SQL 注入特征、错误摘要与聚焦、横向溢出和侧栏抽屉。详见 [跨浏览器与响应式视口报告](docs/测试/cross-browser-mobile-report.md)。
 
-Docker 冒烟验证已经覆盖：MySQL 8.0.46 自动建表/种子数据、Eclipse Temurin 11 运行、Tomcat 9.0.123 部署、`/hello` 返回 HTTP 200、五个角色登录、23 个主要业务页面、CSV 导出，以及运行依赖中没有 Jakarta Servlet/JSP API JAR。
+原生 MySQL 验证脚本已覆盖 MySQL 8.0.46、`schema.sql`、`seed-demo.sql`、`db.properties`、`TAX_DB_*`、JVM 系统属性优先级以及真实登录/查询/统计。性能验证在 100,006 个纳税人和 500,012 张申报单上比较索引前后执行表现。结果与证据边界分别见 [MySQL 原生验证报告](docs/测试/mysql-native-verification.md) 和 [MySQL 性能报告](docs/测试/mysql-performance-report.md)。
+
+依赖扫描使用 OSV 对 18 个 Maven 运行时依赖和 3 个锁定 npm 包按精确版本查询。首次真实发现 22 个 Maven 漏洞记录；已将 Struts 升至 6.13.0、MySQL Connector/J 升至 8.2.0，并将 Protobuf 固定到 3.25.5。最终依赖升级后完成编译，但按用户要求停止重复测试，未把旧测试或修复前扫描冒充最终复测，详见 [安全测试报告](docs/测试/security-test-report.md)。
 
 Servlet API 边界说明：本项目源码、`web.xml`、Tomcat 和 Servlet/JSP API 均使用 `javax.*`；依赖树保持 Java EE 8 兼容，不升级到 Tomcat 10+。
 
@@ -265,10 +275,10 @@ Servlet API 边界说明：本项目源码、`web.xml`、Tomcat 和 Servlet/JSP 
 
 ## 8. 已知限制
 
-1. 未做多浏览器、移动端真机、性能压测与专业渗透测试。
-2. 未接入真实税务接口、邮件/短信、单点登录。
-3. 表单错误提示为顶部提示 + 字段内联，未实现 GOV.UK 式错误摘要锚点跳转与自动聚焦。
-4. 统计在应用层按当前数据范围计算，数据量大时应改为数据库聚合与缓存。
+1. 未执行物理手机/平板真机测试；390×844 与 768×900 是浏览器视口。
+2. 未在真实 Safari 上测试；Playwright WebKit 不能替代真实 Safari。
+3. 未执行正式第三方渗透测试或生产环境安全认证。
+4. 未接入真实税务机关、海外税务接口、真实支付、电子签章、邮件/短信或单点登录。
 
 ## 9. 文档索引
 
@@ -281,6 +291,10 @@ Servlet API 边界说明：本项目源码、`web.xml`、Tomcat 和 Servlet/JSP 
 - [UI 优化记录](docs/设计/ui-redesign-v1.1.md)
 - [测试计划与结果](docs/测试/test-plan.md)
 - [缺陷与回归记录](docs/测试/defects-regression.md)
+- [跨浏览器与响应式视口报告](docs/测试/cross-browser-mobile-report.md)
+- [MySQL 原生验证报告](docs/测试/mysql-native-verification.md)
+- [MySQL 性能报告](docs/测试/mysql-performance-report.md)
+- [安全测试报告](docs/测试/security-test-report.md)
 - [变更记录](docs/测试/changelog.md)
 - [Java EE 8 技术基线与验证](docs/设计/version-baseline.md)
 - [AI 协作记录](AI_LOG.md)

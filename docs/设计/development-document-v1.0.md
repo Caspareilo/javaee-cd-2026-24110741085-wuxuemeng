@@ -1,10 +1,12 @@
-# 税务业务管理系统开发文档 V1.0（实现版）
+# 税务业务管理系统开发文档（V1.0 历史基线，2026-12-28 V1.1 修订）
 
-- 版本：V1.0
-- 日期：2026-10-29
-- 架构：Servlet + JSP + JDBC + MySQL，Maven WAR，Tomcat 9
+- 版本：文档文件名沿用 V1.0；本文已补充 2026-12-28 课程整改修订
+- 初始日期：2026-10-29；修订日期：2026-12-28
+- 架构：Struts 6.13.0 + JSP + JDBC + MySQL 8，Maven WAR，Tomcat 9
 - 代码基线：`javax.servlet` 4.0 / JSP 2.3 / Java 11 字节码
 - 业务声明：仅用于课程教学，全部纳税人、金额、申报数据均为虚构，不连接真实税务机关，不构成税务法律意见。
+
+> 修订优先规则：下文保留初版实现记录；凡与 2026-12-28 修订冲突处，以本说明和 [架构设计 V0.2](architecture-v0.2.md) 为准。当前请求入口是 Struts Action，不再是独立 Servlet；统计由 `StatisticsDao` 在数据库聚合；表单错误摘要、原生 MySQL、性能和跨浏览器验证均已增加对应实现与报告。
 
 ## 1. 项目概述
 
@@ -23,8 +25,8 @@
 | --- | --- |
 | 功能 | 工作台、用户/角色/权限、纳税人、申报类型、表单模板与版本、申报流转、审核、统计、综合查询、CSV 导出、审计、字典、个人中心 |
 | 数据 | 13 张表、索引、外键、演示数据 |
-| 代码 | 16 个 Servlet 类（含 `BaseServlet`）、11 个 Service、11 个 DAO、2 个 Filter、JSP 视图与本地静态资源 |
-| 测试 | 11 个 JUnit 测试类、30 个用例；Tomcat 9 部署验证；23 张界面与部署截图 |
+| 代码 | Struts Action（含 `BaseAction`）、Service、DAO、2 个 Filter、JSP 视图与本地静态资源 |
+| 测试 | JUnit 5 + H2、原生 MySQL 集成、统计边界、Playwright 三浏览器三视口与安全依赖查询 |
 | 文档 | 开发文档、UI 调研、数据库设计、路由清单、测试计划、变更记录、README |
 
 不在范围内：真实税务接口、缴税/支付、电子签章、CA、发票、真实企业数据、微服务、Spring Boot、Vue/React、工作流引擎。
@@ -33,12 +35,12 @@
 
 | 标准 | 状态 |
 | --- | --- |
-| 本地 Tomcat 9 启动，按 README 初始化数据库 | 已用 H2 验证部署；MySQL 实库待凭据 |
+| 本地 Tomcat 9 启动，按 README 初始化数据库 | WAR 部署及原生 MySQL 8 验证均有真实执行记录 |
 | 完成“登录—填报—提交—审核—统计查询”闭环 | 已通过自动化与页面验证 |
 | 未授权 URL/POST 被服务端拒绝 | 已通过 403/401 验证 |
 | 业务规则在 Service/数据库校验，不只靠 JS | 已实现 |
-| 页面无死链、核心按钮有效、统计来自数据库 | 已验证主要页面与按钮 |
-| 核心功能有可重复测试、使用虚构数据 | 30 个自动化用例 + 手工用例 |
+| 页面无死链、核心按钮有效、统计来自数据库 | 统计由数据库聚合；浏览器流程和核心页面由 Playwright 验证 |
+| 核心功能有可重复测试、使用虚构数据 | JUnit、原生 MySQL、性能与 Playwright 脚本均可重复执行 |
 
 ## 2. 技术基线与兼容策略
 
@@ -52,8 +54,9 @@
 | JSTL | 1.2 | 运行期打包 |
 | Tomcat | 9.0.123 | 验证实例；生产需 9.0.x |
 | MySQL | 8.0 | 由 Docker Compose 自动初始化和持久化 |
+| Struts | 6.13.0 | Java EE 8 / `javax.servlet` 兼容；安全依赖整改版本 |
 | HikariCP | 4.0.3 | 连接池 |
-| MySQL Connector/J | 8.0.33 | JDBC 驱动 |
+| MySQL Connector/J | 8.2.0 | JDBC 驱动；安全整改版本 |
 | jBCrypt | 0.4 | 密码哈希 |
 | Gson | 2.11.0 | JSON |
 | Bootstrap | 5.3 | 本地静态资源 |
@@ -66,7 +69,7 @@
 - 只使用 `javax.servlet.*`，依赖树保持 Java EE 8 兼容。
 - 不使用 Tomcat 10/11 部署本项目。
 - 不混用 Spring/MyBatis/Hibernate/JPA。
-- Maven 打包为 WAR，`failOnMissingWebXml=false`，使用注解式 Servlet/Filter。
+- Maven 打包为 WAR，`failOnMissingWebXml=false`；Filter 与 Struts 入口由 `web.xml` 配置。
 - 金额统一 `BigDecimal` + `DECIMAL(18,2)`，禁止 `double`。
 
 ### 2.3 依赖选择理由
@@ -86,7 +89,8 @@
 flowchart LR
     B[Browser] --> EF[EncodingFilter]
     EF --> AF[AuthFilter]
-    AF --> S[Servlet 控制器]
+    AF --> ST[StrutsPrepareAndExecuteFilter]
+    ST --> S[Action 控制器]
     S --> SV[Service 业务层]
     SV --> D[DAO / JDBC]
     D --> DB[(MySQL)]
@@ -97,7 +101,7 @@ flowchart LR
 | 层 | 职责 | 禁止 |
 | --- | --- | --- |
 | Filter | 编码、TraceId、安全响应头、登录态、URL 权限、CSRF | 业务查询 |
-| Servlet | 参数解析、调用 Service、设置 attribute、forward/redirect | 写 SQL、写业务规则 |
+| Action | 参数解析、调用 Service、选择 JSP Result 或 PRG 重定向 | 写 SQL、写业务规则、信任客户端视图路径 |
 | Service | 权限、校验、事务、状态机、审计 | 直接输出 HTML |
 | DAO | PreparedStatement、行映射、聚合查询 | 业务判断 |
 | JSP | 只读展示、JSTL 循环/条件、EL 取值 | JDBC、scriptlet、SQL |
@@ -123,7 +127,7 @@ com.example.tax
 │                 DeclarationTypeService, FormTemplateService,
 │                 DeclarationService, ReviewService, StatisticsService,
 │                 SystemService, AuditService
-├── servlet/      BaseServlet + 15 个业务 Servlet
+├── action/       BaseAction 与各业务 Struts Action
 └── util/         Db, WebUtil, CsvUtil, DateUtil, JsonUtil, ValidationUtil
 ```
 
@@ -133,7 +137,7 @@ com.example.tax
 
 1. `EncodingFilter` 最先执行：设置 UTF-8、生成 16 位 TraceId、写入安全响应头。
 2. `AuthFilter` 判断静态资源、登录页、会话、权限、CSRF。
-3. Servlet 只做参数转换与流程编排，业务异常统一交给 `BaseServlet` 处理。
+3. Struts Action 只做参数转换与流程编排，业务异常统一交给 `BaseAction` 处理。
 4. 成功写操作使用 `WebUtil.redirectWithSuccess` → 302 → 目标页显示 flash。
 5. JSP 通过 `head.jspf` / `sidebar.jspf` / `topbar.jspf` / `footer.jspf` 组合布局。
 6. 所有 JSP 位于 `WEB-INF/views`，外部无法直接请求。
@@ -259,7 +263,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 
 ### 5.5 错误与日志
 
-- `BaseServlet` 统一捕获：
+- `BaseAction` 统一捕获：
   - `ValidationException` → 表单回显 + 字段错误（400/200）
   - `ForbiddenException` → 403 页面
   - `NotFoundException` → 404 页面
@@ -280,7 +284,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 
 ### 6.1 工作台
 
-- 控制器：`DashboardServlet`。
+- 控制器：`DashboardAction`。
 - 数据：`StatisticsService.summary(user, 6)` + `DeclarationService.list(user, filter, 1, 6)`。
 - KPI：总数、待审核、通过数、金额合计、我的草稿、我的退回、撤回、退回总数。
 - 图表：近 6 个月趋势、状态环图、按类型金额；Chart.js 本地加载。
@@ -289,8 +293,8 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 
 ### 6.2 用户、角色与权限
 
-- `UserServlet`：列表、编辑、保存、启停、重置密码。
-- `RoleServlet`：角色列表、权限勾选、保存、启停。
+- `UserAction`：列表、编辑、保存、启停、重置密码。
+- `RoleAction`：角色列表、权限勾选、保存、启停。
 - 用户名校验唯一；停用用户不能登录；不能停用自己。
 - 角色权限保存使用事务：先删旧关联再批量插入。
 - 角色权限编辑页按 `group_name` 分组展示，避免一长串复选框。
@@ -298,20 +302,20 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 
 ### 6.3 纳税人
 
-- `TaxpayerServlet`：列表、创建、编辑、详情、保存、启停。
+- `TaxpayerAction`：列表、创建、编辑、详情、保存、启停。
 - 字段校验：编号必填/唯一、名称必填、类型枚举、登记状态枚举、联系方式长度。
 - 停用后 `DeclarationService` 在保存草稿时拒绝。
 - 详情页展示该纳税人最近申报，便于追溯。
 
 ### 6.4 申报类型
 
-- `DeclarationTypeServlet`：列表、编辑、保存、启停。
+- `DeclarationTypeAction`：列表、编辑、保存、启停。
 - 编码唯一；停用类型不能用于新建申报。
 - 类型改名不影响历史申报，因为申报单保存 `declaration_type_snapshot`。
 
 ### 6.5 表单模板与版本
 
-- `FormTemplateServlet`：列表、编辑、预览、版本历史、保存、发布、停用、新建版本。
+- `FormTemplateAction`：列表、编辑、预览、版本历史、保存、发布、停用、新建版本。
 - 字段类型：TEXT / INTEGER / AMOUNT / DATE / RADIO / MULTI / BOOLEAN。
 - 字段校验规则在 `FormTemplateService.validateInputs`：
   - 编码格式与唯一性
@@ -324,7 +328,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 
 ### 6.6 申报
 
-- `DeclarationServlet`：列表、新建、编辑、详情、保存、提交、撤回。
+- `DeclarationAction`：列表、新建、编辑、详情、保存、提交、撤回。
 - 新建流程：
   1. 选择纳税人、类型、期间；切换类型时页面重载已发布模板。
   2. 服务端按模板渲染字段；字段名 `field_<code>`。
@@ -333,11 +337,11 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 - 提交：仅 DRAFT/RETURNED；事务内再次检查重复；写 `submitted_at`，`version+1`。
 - 撤回：仅 PENDING_REVIEW；状态改为 WITHDRAWN。
 - 已通过/已撤回不可编辑；详情页按状态隐藏编辑/提交按钮。
-- 表单校验失败时回显输入，字段级错误显示在字段下方。
+- 表单校验失败时通过顶部错误摘要和字段级错误回显；摘要自动聚焦，链接可跳转到字段，字段提供 `aria-invalid` 与 `aria-describedby`。非法整数/金额文本在错误页使用文本输入原样回显。
 
 ### 6.7 审核
 
-- `ReviewServlet`：待审核列表、详情、通过、退回。
+- `ReviewAction`：待审核列表、详情、通过、退回。
 - 详情页展示：申报摘要、动态表单内容、审核历史时间线。
 - 通过：可选意见；退回：意见必填。
 - 审核人不能审核自己创建的申报。
@@ -358,10 +362,10 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 
 ### 6.9 综合查询、导出、审计
 
-- `SearchServlet` 支持：关键字（申报编号/纳税人编号/名称）、纳税人、类型、状态、期间、经办人、提交日期范围、分页。
+- `SearchAction` 支持：关键字（申报编号/纳税人编号/名称）、纳税人、类型、状态、期间、经办人、提交日期范围、分页。
 - 数据范围：CLERK 只看本人；REVIEWER/ANALYST/ADMIN 看全量。
 - CSV 导出使用同一筛选条件；权限与行数限制；审计留痕。
-- `AuditLogServlet` 支持操作类型、结果、时间、关键字筛选。
+- `AuditLogAction` 支持操作类型、结果、时间、关键字筛选。
 - 审计日志只读，无删除/修改入口。
 
 ### 6.10 个人中心与字典
@@ -436,7 +440,7 @@ stateDiagram-v2
 - 删除/提交/审核等关键操作使用 `data-confirm` 二次确认。
 - 表格空状态显示“暂无数据”，不显示假行。
 - 状态徽标同时有文字，颜色仅辅助。
-- 调研与取舍详见 [UI 参考调研](ui-reference-research.md)；未实现的错误摘要锚点跳转已标注。
+- 错误页顶部摘要会列出字段错误并自动聚焦；摘要链接把焦点移动到对应字段，字段通过 `aria-invalid`、`aria-describedby` 和稳定错误 ID 建立可访问关联。
 
 ### 8.4 图表
 
@@ -452,16 +456,16 @@ stateDiagram-v2
 `Db.buildDataSource()`：
 
 1. JVM 系统属性：`tax.db.url`、`tax.db.username`、`tax.db.password`、`tax.db.driver`、`tax.db.pool.maximum`、`tax.db.pool.minimum`
-2. 类路径 `db.properties`
-3. 默认值（仅用于本地开发，生产必须显式配置）
+2. `TAX_DB_*` 环境变量
+3. 类路径 `db.properties`
 
 连接池懒加载：登录页/错误页不触发数据库连接，数据库暂时不可用时仍可显示错误提示。
 
 ### 9.2 构建
 
 ```bash
-mvn clean test     # 30 个测试
-mvn clean package  # target/tax-business-system.war
+mvn clean test
+mvn clean package
 ```
 
 ### 9.3 部署
@@ -484,33 +488,31 @@ mvn clean package  # target/tax-business-system.war
 
 ### 10.1 自动化
 
-- 11 个测试类、30 个用例，全部通过。
-- 每个测试使用独立 H2 内存库，重建 schema + seed，避免状态泄漏。
-- 覆盖：登录、停用、权限、CSRF 相关服务、纳税人、申报状态机、审核并发/自审、统计口径与数据范围、查询、审计、CSV 转义。
+- JUnit 5 + H2 覆盖登录、停用、权限、纳税人、申报状态机、审核并发/自审、统计口径与数据范围、查询、审计和 CSV 转义。
+- 本轮新增统计空范围、无数据月份、除零、月度左闭边界和金额精度测试，以及并发注册角色关联修复测试。
+- `scripts/verify-mysql.ps1` 使用原生 MySQL 8 验证 schema、seed、三种配置来源及优先级，并运行 `MySqlIntegrationIT`。
+- `scripts/run-mysql-performance.ps1` 在 500,000 量级申报数据上比较待审核列表和九个代表查询。
 
 ### 10.2 手工/页面
 
-- 角色路由矩阵：CLERK/REVIEWER/ANALYST 的 200/403 结果符合预期。
-- 安全：SQL 注入登录失败、停用账号拒绝、CSRF 缺失 403、GET 退出不失效。
-- 流程：草稿保存 → 提交 → 审核通过 → 待审核列表移除；中文审核意见正确显示。
-- 截图：23 张，覆盖登录、工作台、申报类型、模板、解析预览、角色权限、字典、审计、个人中心、403 越权页以及 Docker 部署。
+- Playwright 1.66.1 在 Chromium、Firefox、WebKit 与 390×844、768×900、1440×900 三个视口上构成 9 个项目，已有一次 9/9 通过记录。
+- 浏览器流程覆盖登录、注册、权限、纳税人、申报保存/提交/撤回、审核通过/退回、重复申报、停用主体、统计、查询、CSV、CSRF、XSS、SQL 注入特征、错误摘要和侧栏抽屉。
+- Playwright WebKit 不等同于真实 Safari，三个视口也不等同于物理真机。
 
 ### 10.3 未覆盖
 
-- MySQL 实库执行（无凭据）。
-- 多浏览器/移动端真机、性能压测、专业渗透。
+- 物理手机/平板真机、真实 Safari 和正式第三方渗透测试。
 - 登录失败频率限制（需求列为 P1，V1.0 未实现）。
 
 ## 11. 已知问题与后续计划
 
 | 问题 | 影响 | 计划 |
 | --- | --- | --- |
-| MySQL 实库未验证 | 部署前需自行执行 DDL | 获得账号后跑 schema/seed + 冒烟 |
-| 统计在应用层补月份 | 大数据量下仍需优化 | 数据量大时用递归 CTE/日历表 |
 | 活动申报唯一性依赖服务层事务 | 极高并发下可能竞争 | 增加占位表 + 唯一索引 |
-| 错误摘要无锚点跳转 | 可访问性不完整 | 按 GOV.UK 模式补错误摘要与聚焦 |
 | 无登录失败频率限制 | 暴力破解风险 | 增加 IP/账号维度限流与锁定 |
 | 未做数据导出异步化 | 大导出可能占用请求线程 | 限制行数已缓解；后续可异步任务 |
+| 全量统计对新增待审核索引敏感 | 500,000 量级基准中全量统计中位数退化 | 使用独立统计汇总表、缓存或经测量的查询提示，不能宣称所有查询均改善 |
+| 最终依赖组合尚未完整复测 | 已升级 Struts、Connector/J、Protobuf 并完成编译 | 在允许继续验证时重跑 JUnit、原生 MySQL、浏览器矩阵和 OSV 查询 |
 
 ## 12. 关键文件索引
 
@@ -525,5 +527,5 @@ mvn clean package  # target/tax-business-system.war
 | `src/main/java/.../service/StatisticsService.java` | 统计口径与数据范围 |
 | `src/main/java/.../dao/DeclarationDao.java` | 申报 SQL 与聚合 |
 | `src/main/webapp/WEB-INF/views/` | 全部 JSP |
-| `src/test/java/...` | 30 个测试 |
+| `src/test/java/...` | JUnit 与 MySQL 集成测试 |
 | `docs/` | 交付文档 |

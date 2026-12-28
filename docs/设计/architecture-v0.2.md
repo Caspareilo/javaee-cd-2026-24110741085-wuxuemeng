@@ -12,9 +12,9 @@
 固定约束如下：
 
 - Java 11 编译目标，Java EE 8 / Servlet 4.0 / `javax.servlet`。
-- Struts 2.5.33 控制层，JSP/JSTL 视图，JDBC 持久层。
-- MySQL 8.0.46 为部署数据库；H2 2.2.224 仅用于自动化测试。
-- Maven WAR 部署到 Tomcat 9.0.123。
+- Struts 6.13.0 控制层，保持 `javax.servlet` 兼容；JSP/JSTL 视图，JDBC 持久层。
+- 数据库要求为 MySQL 8，本轮实测 8.0.46；H2 2.2.224 仅用于快速自动化测试。
+- Maven WAR 部署到 Tomcat 9，本轮实测 9.0.123。
 - Docker Compose 编排 MySQL 与 Tomcat；数据库密码只由本地 `.env` 注入。
 
 ## 2. 分层架构
@@ -148,6 +148,7 @@ sequenceDiagram
 - 申报状态机集中在 Service；审核更新使用状态和版本条件，受影响行数为 0 时视为并发冲突。
 - 状态更新、审核记录和操作日志在同一事务内完成；失败不留下半成品。
 - 动态字段定义保存在 `form_field`，用户值保存在申报单 JSON 中，避免为每种申报表增加独立表。
+- `StatisticsDao` 使用一条包含多分支的 `UNION ALL` SQL 完成状态、金额、类型、主体类型和月度聚合；Service 只补充连续月份和通过率，避免把业务表全量拉入 Java。
 
 ## 7. 架构决策记录（ADR）
 
@@ -159,13 +160,13 @@ sequenceDiagram
 - **备选方案**：Spring Boot 可减少容器和配置工作，但会弱化课程对传统 WAR/Tomcat 的要求；Tomcat 10+ 使用 Jakarta EE 9+ 命名空间，会与现有 `javax.servlet` 依赖和课程基线冲突。
 - **后果**：需要自行管理 WAR、Filter 和连接池配置；换容器时必须保持 Tomcat 9，不能直接升级到 Tomcat 10+。
 
-### ADR-002：采用 Struts 2.5.33 作为 MVC 控制层
+### ADR-002：采用兼容 Java EE 8 的 Struts 6.13.0 作为 MVC 控制层
 
 - **状态**：已采纳。
 - **背景**：业务入口数量较多，需要集中路由、输入封装、拦截器和 JSP Result，同时保留 Servlet API 兼容。
-- **决策**：由 `struts.xml` 定义命名空间和 `.action` 路由，Action 调用 Service；关闭不需要的动态方法能力。
+- **决策**：由 `struts.xml` 定义命名空间和 `.action` 路由，Action 调用 Service；关闭不需要的动态方法能力。安全整改将核心依赖升级到 Struts 6.13.0，该版本仍使用 `javax.servlet` 并保持 Java 8 字节码目标。
 - **备选方案**：纯 Servlet 路由重复配置较多；Spring MVC 会引入更完整的 Spring Web 容器和不同控制器模型，与既定 Java EE 8/Struts 课程实现基线不同。
-- **后果**：必须用 `BaseAction` 统一异常和结果视图，避免客户端控制视图路径；Struts 版本固定在兼容 Servlet 4.0 的 2.5 维护线。
+- **后果**：必须用 `BaseAction` 统一异常和结果视图，避免客户端控制视图路径；升级依赖后必须重新核对 Servlet 命名空间、JSP Result 和拦截器行为，不能仅以能解析依赖作为兼容性结论。
 
 ### ADR-003：采用 JDBC + PreparedStatement + 手写 DAO
 
@@ -213,15 +214,17 @@ sequenceDiagram
 | --- | --- | --- |
 | 安全 | BCrypt、CSRF、PreparedStatement、输出转义、双重授权、错误脱敏 | 未做专业渗透测试；课程演示账号需在正式环境移除 |
 | 一致性 | 事务、条件更新、数据库唯一键、快照 | “活动申报唯一”依赖 Service 事务校验；高并发可增加占位唯一索引 |
-| 性能 | 列表/状态/期间等索引、导出上限、H2 快速测试 | 未做 MySQL 大数据量执行计划和压测；统计部分在应用层聚合 |
+| 性能 | 数据库统计聚合、待审核复合索引、导出上限、原生 MySQL 基准 | 500,000 量级基准中待审核列表显著改善，但优化器选择新索引使全量统计查询退化；需后续采用独立汇总表或受控索引提示 |
 | 可维护性 | 分层包、集中路由、DTO、统一异常和基线脚本 | 传统 JSP 项目组件复用和类型检查能力有限 |
 | 可部署性 | Docker 固定版本、健康检查、命名卷 | Compose 需要本地设置密码；数据库卷首次初始化后不会因 `.env` 改密自动更新 |
-| 兼容性 | Tomcat 9 与 `javax.servlet` 基线检查 | 不能直接部署到 Tomcat 10+ |
+| 兼容性 | Tomcat 9 与 `javax.servlet` 基线检查；Chromium、Firefox、WebKit 三视口自动化 | WebKit 不等同于真实 Safari，三视口不等同于物理真机；不能直接部署到 Tomcat 10+ |
 
 ## 9. 与代码的追溯关系
 
 - 路由：`src/main/resources/struts.xml` 与 [接口清单](api-route-list.md)。
 - 数据库：`db/schema.sql`、`db/seed-demo.sql` 与 [数据库设计](database-design.md)。
 - 请求链：`src/main/java/com/example/tax/filter/`、`action/`、`service/`、`dao/`。
-- 测试：`src/test/`、[测试计划与结果](../测试/test-plan.md) 与 [缺陷回归记录](../测试/defects-regression.md)。
+- 测试：`src/test/`、`e2e/`、[测试计划与结果](../测试/test-plan.md)、[缺陷回归记录](../测试/defects-regression.md)、[跨浏览器与响应式视口报告](../测试/cross-browser-mobile-report.md)。
+- 数据库证据：[数据库设计](database-design.md)、[MySQL 原生验证报告](../测试/mysql-native-verification.md) 与 [MySQL 性能报告](../测试/mysql-performance-report.md)。
+- 安全证据：[安全测试报告](../测试/security-test-report.md)。
 - 基线：`scripts/verify-baseline.ps1` 与 [版本基线](version-baseline.md)。

@@ -159,6 +159,7 @@ flowchart LR
 | FR-09 | 系统应提供受控 CSV 导出 | 权限、行数上限、编码、转义和公式注入防护符合验收标准 |
 | FR-10 | 系统应记录关键操作审计 | 成功/失败事件可筛选；敏感值不落日志 |
 | FR-11 | 系统应提供统一错误与追踪机制 | 403/404/500 不显示堆栈、SQL 或服务器路径；响应包含追踪号 |
+| FR-12 | 表单校验失败时应提供可访问错误摘要 | 摘要集中列出字段错误；链接可聚焦对应字段；字段具有 `aria-invalid` 和错误说明关联 |
 
 ## 5. 非功能需求
 
@@ -170,9 +171,10 @@ flowchart LR
 | NFR-04 | 隐私与最小化 | 仅使用虚构演示数据；日志不记录明文密码、Cookie、Session ID、私钥或令牌 |
 | NFR-05 | 可部署性 | Docker Compose 可启动 MySQL 8/Tomcat 9；数据库密码必须由本地 `.env` 提供，不提供默认密码 |
 | NFR-06 | 可维护性 | Action、Service、DAO、JSP 分层；路由集中在 `struts.xml`；公共校验与工具复用 |
-| NFR-07 | 可用性 | 桌面与窄屏采用响应式布局；表单提供字段错误和顶部提示；主要动作使用 Post/Redirect/Get |
-| NFR-08 | 可测试性 | Service/DAO 可使用 H2 MySQL 兼容模式自动重建 schema 与种子数据；提供 Maven/基线验证脚本 |
-| NFR-09 | 容量边界 | 课程演示数据集；CSV 单次最多 5000 行。当前不对生产级吞吐量、并发量或可用性作承诺 |
+| NFR-07 | 可用性 | 桌面与窄屏采用响应式布局；错误摘要可自动聚焦并通过锚点链接定位字段；主要动作使用 Post/Redirect/Get |
+| NFR-08 | 可测试性 | Service/DAO 可使用 H2 MySQL 兼容模式自动重建 schema 与种子数据；另提供原生 MySQL、性能和三浏览器视口验证脚本 |
+| NFR-09 | 容量与性能 | 课程演示可接受 500,000 量级申报数据基准；统计聚合在数据库执行；CSV 单次最多 5000 行，不对生产 SLA 作承诺 |
+| NFR-10 | 依赖安全 | 构建依赖按精确版本进行漏洞查询；高/严重且可修复的已知依赖风险应优先升级，并在报告中保留剩余风险 |
 
 ## 6. 异常流程与权限边界
 
@@ -187,7 +189,10 @@ flowchart LR
 
 - `mvn clean test` 全部通过，覆盖认证、权限、纳税人、申报、审核、统计、查询、审计和 CSV。
 - `mvn clean package` 生成 `target/tax-business-system.war`。
-- `scripts/verify-baseline.ps1` 确认 Java 11、`javax.servlet`、Tomcat 9.0.123 和 MySQL 8.0.46 基线。
+- `scripts/verify-baseline.ps1` 确认 Java 11、`javax.servlet`、Tomcat 9 和 MySQL 8 约束；本轮实测小版本为 Tomcat 9.0.123、MySQL 8.0.46。
+- `scripts/verify-mysql.ps1` 在原生 MySQL 8 验证 schema、seed、配置文件、环境变量和 JVM 优先级。
+- Playwright 在 Chromium、Firefox、WebKit 的三个目标视口完成相同业务流程和安全回归；WebKit 与视口结果不表述为真实 Safari 或物理真机。
+- 性能报告记录待审核索引收益、统计查询退化取舍和边界条件，索引方案以实际执行证据为准。
 - Compose 配置中的 `db/` 挂载路径正确；未设置两项数据库密码时拒绝启动。
 - 五类演示账号可完成各自主流程，停用账号不能登录，越权和 CSRF 失败返回 403。
 - README、数据库、架构、接口、测试和 AI 记录可从仓库根目录找到，文档相对链接有效。

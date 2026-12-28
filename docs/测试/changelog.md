@@ -1,5 +1,35 @@
 # 变更记录
 
+## 2026-12-28 — 课程历史缺口整改
+
+### 统计、安全与可用性
+
+- 新增 `StatisticsDao`，以一条 `UNION ALL` SQL 在数据库完成状态计数、非撤回金额、类型金额、主体类型金额和月度趋势聚合；Service 查询次数由 5 次降为 1 次。
+- 保留管理员、审核员、分析员全量统计与经办员、只读用户本人范围；状态计数含 `WITHDRAWN`，金额分布排除 `WITHDRAWN`，月度趋势保留全部状态。
+- 增加可访问错误摘要、自动聚焦、字段锚点、`aria-invalid`、`aria-describedby` 和稳定错误 ID；非法整数/金额错误值可用文本输入原样回显。
+- 注册流程新增 `UserDao.addRole`，`AuthService.register` 仅插入 `VIEWER` 关联，移除新用户无意义的角色删除步骤，避免扩大锁范围。
+- 审核退回意见改为服务端必填校验，并在错误页保留原输入。
+
+### 依赖与测试基础设施
+
+- 核心依赖升级为 Struts 6.13.0、MySQL Connector/J 8.2.0，并将 `protobuf-java` 固定到 3.25.5；仍保持 Java 11、`javax.servlet`、Tomcat 9 的 Java EE 8 边界。
+- 新增 Maven `mysql-it` profile、`MySqlIntegrationIT`、配置探针与 `scripts/verify-mysql.ps1`。
+- 新增 Playwright 1.66.1 三浏览器 × 三视口回归和隔离 MySQL/Tomcat 执行脚本。
+- 新增可重复 MySQL 性能脚本；最终仅保留待审核复合索引 `idx_declaration_pending_review (deleted, status, submitted_at, id)`，其他无收益或退化候选索引已撤销。
+
+### 文档与报告
+
+- 新增 MySQL 性能、MySQL 原生验证、跨浏览器与响应式视口、安全测试报告。
+- README、需求、架构、数据库设计和开发文档补充统计聚合、错误摘要、原生 MySQL、性能取舍和浏览器证据，并保留物理真机、真实 Safari、正式第三方渗透及真实税务接口限制。
+- AI_LOG 仅记录实际开发环节中的 Codex 使用，不记录课程规范核对、仓库整理和提交前验证。
+
+### 验证与边界
+
+- Playwright 九项目完整矩阵通过：9 passed，0 failed。
+- 原生 MySQL 8.0.46 验证通过：schema/seed、配置文件、`TAX_DB_*`、JVM 优先级和真实集成查询。
+- 性能基准：100,006 个纳税人、500,012 张申报单；待审核列表明显改善，但全量统计查询退化，报告保留真实结果。
+- OSV 首次扫描发现 22 个 Maven 漏洞记录；完成依赖升级并重新编译。用户随后要求停止继续测试，因此最终依赖组合未重新执行完整 JUnit、原生 MySQL、浏览器矩阵和漏洞查询，不把旧结果冒充最终复测。
+
 ## V1.4 - 2026-11-10
 
 ### 课程技术基线统一

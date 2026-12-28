@@ -1,9 +1,25 @@
-# 测试计划与执行结果
+# 测试计划与执行结果（V1.0 历史基线与 2026-12-28 整改增量）
 
-- 版本：V1.0
-- 测试日期：2026-10-29，合规复测：2026-11-10
+- 文档版本：V1.1 增量修订
+- 初始测试日期：2026-10-29；整改验证日期：2026-12-28
 - 测试负责人：项目开发者
-- 结论：自动化测试 30/30 通过；Tomcat 9 实际部署验证通过；Docker 模式下使用 MySQL 8.0.46 实库。
+- 结论：历史 Java 自动化基线为 30/30；本轮九项目 Playwright 矩阵 9/9 通过，原生 MySQL 与大数据量性能测试已有真实结果。依赖安全升级后按要求停止继续测试，最终依赖组合尚未完整复测。
+
+## 0. 2026-12-28 整改增量证据
+
+以下增量优先于后文 V1.0 历史描述：
+
+| 验证 | 真实结果 | 证据 |
+| --- | --- | --- |
+| 并发注册 | 注册仅插入 `VIEWER` 关联，不再删除新用户不存在的角色关系；`AuthServiceTest` 通过 | `AuthService`、`UserDao.addRole`、JUnit |
+| 统计数据库聚合 | 5 次 Service 查询合并为 1 条 `UNION ALL`；新增边界测试代码 | `StatisticsDao`、`StatisticsServiceTest`、性能报告 |
+| 可访问错误摘要 | 自动聚焦、字段锚点、ARIA、错误值回显、退回意见必填由浏览器流程覆盖 | `messages.jspf`、`app.js`、Playwright |
+| 原生 MySQL | MySQL 8.0.46 上 schema、seed、`db.properties`、`TAX_DB_*`、JVM 优先级和真实集成查询通过 | [MySQL 原生验证报告](mysql-native-verification.md) |
+| MySQL 性能 | 100,006 个纳税人、500,012 张申报单；待审核 P95 显著改善，但全量统计出现真实退化 | [MySQL 性能报告](mysql-performance-report.md) |
+| 跨浏览器 | Playwright 1.66.1，Chromium/Firefox/WebKit × 390×844、768×900、1440×900，9/9 通过 | [跨浏览器与响应式视口报告](cross-browser-mobile-report.md) |
+| 依赖安全 | OSV 首次发现 22 个 Maven 漏洞记录；已升级 Struts 6.13.0、Connector/J 8.2.0、Protobuf 3.25.5并编译通过 | [安全测试报告](security-test-report.md) |
+
+证据边界：浏览器矩阵和原生 MySQL 结果早于最终依赖版本调整；最终 `pom.xml` 调整后只重新完成编译。由于用户明确要求停止继续测试，本文不把旧执行结果表述为最终依赖组合的完整复测，也不声称依赖清零。
 
 ## 1. 测试目标
 
@@ -168,11 +184,12 @@ Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
 
 | 项目 | 状态 | 原因/后续 |
 | --- | --- | --- |
-| MySQL 8 实库建表与查询 | 未执行 | 本机 MySQL 无可用账号密码；禁止猜测凭据。获得授权账号后执行 `schema.sql`、`seed-demo.sql` 并跑冒烟 |
-| MySQL 执行计划/压测 | 未执行 | 无实库；当前仅按查询条件设计索引 |
-| 多浏览器兼容 | 部分 | 仅 Chromium headless；Bootstrap 5 基线支持现代浏览器，未测 Safari/Firefox |
-| 移动端真机 | 未执行 | 仅 1440px 视口截图；CSS 含窄屏断点，未做真机回归 |
-| 渗透测试 | 未执行 | 已做基础安全用例，未做专业渗透 |
+| MySQL 8 实库建表与查询 | 已执行 | 原生 MySQL 8.0.46 上完成 schema、seed、配置优先级和真实集成查询 |
+| MySQL 执行计划/性能 | 已执行 | 500,000 量级申报数据完成索引前后对比及 `EXPLAIN ANALYZE` |
+| 多浏览器自动化 | 已执行 | Chromium、Firefox、WebKit × 三视口共 9/9 通过 |
+| 真实 Safari 与物理真机 | 未执行 | Playwright WebKit 不等同于真实 Safari；视口不等同于物理设备 |
+| 正式第三方渗透测试 | 未执行 | 已做自动化安全边界、人工复核与依赖扫描，不构成第三方认证 |
+| 最终依赖升级后的完整复测 | 未执行 | Struts、Connector/J、Protobuf 升级后完成编译；用户要求停止重复测试，须在后续窗口补做 |
 | 邮件/短信/真实税局接口 | 不涉及 | 课程项目不接外部系统 |
 
 ## 7. 退出标准
@@ -183,4 +200,7 @@ Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
 - [x] CSRF 缺失被拒绝
 - [x] 申报状态机与审核规则有测试覆盖
 - [x] 审计日志不含敏感信息
-- [ ] MySQL 实库验证（待凭据）
+- [x] MySQL 原生实例验证
+- [x] 跨浏览器与响应式视口自动化 9/9
+- [x] 错误摘要、字段锚点和 ARIA 自动化覆盖
+- [ ] 最终依赖组合完整复测（已按要求停止继续测试）

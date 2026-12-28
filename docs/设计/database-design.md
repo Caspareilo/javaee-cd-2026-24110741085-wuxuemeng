@@ -1,12 +1,12 @@
 # 数据库设计说明
 
-- 数据库：MySQL 8.0
+- 数据库：MySQL 8（本轮实测 8.0.46）
 - 字符集/排序规则：`utf8mb4` / `utf8mb4_0900_ai_ci`
 - 存储引擎：InnoDB（支持事务、行级锁、外键）
 - 脚本：`db/schema.sql`（结构）、`db/seed-demo.sql`（演示数据）
 - 测试库：JUnit 使用 H2 2.2.224 的 MySQL 兼容模式执行同构脚本 `src/test/resources/schema-h2.sql`、`seed-h2.sql`
 
-> 说明：数据库语法固定为 MySQL 8.0。Docker Compose 使用 MySQL 8.0.46，并自动执行 `schema.sql` 与 `seed-demo.sql`；Service 与 DAO 另由 30 个自动化测试使用 H2 MySQL 兼容模式回归验证。
+> 说明：数据库版本要求为 MySQL 8，本轮实测小版本为 8.0.46。原生 MySQL 脚本执行 `schema.sql` 与 `seed-demo.sql` 并运行集成测试；Service 与 DAO 另由 H2 MySQL 兼容模式快速回归。
 
 ## 1. 设计目标
 
@@ -155,7 +155,7 @@ erDiagram
 | `declaration_type` | 申报类型/税种 | `type_code` 唯一 |
 | `form_template` | 模板主表，同编码多版本 | `(template_code, version_no)` 唯一；`(type,status)` |
 | `form_field` | 动态字段定义 | `(template_id, field_code)` 唯一；模板删除级联字段 |
-| `tax_declaration` | 申报单 | `declaration_no` 唯一；纳税人+类型+期间索引；状态索引 |
+| `tax_declaration` | 申报单 | `declaration_no` 唯一；纳税人+类型+期间索引；状态索引；待审核复合索引 `idx_declaration_pending_review (deleted, status, submitted_at, id)` |
 | `declaration_review` | 审核历史 | 申报单+审核时间索引；随申报单级联删除（仅测试/清理场景） |
 | `sys_operation_log` | 操作审计 | 时间、类型、操作人索引；操作人删除时置空 |
 | `sys_dict` | 枚举展示字典 | `(dict_type, dict_key)` 唯一 |
@@ -254,12 +254,14 @@ H2 测试覆盖了重复提交被拒绝（DECL-02）。生产环境若并发量�
 | 申报列表（申报人） | `created_by = ? AND deleted = 0` | `idx_declaration_creator` |
 | 申报列表（状态） | `status = ? AND deleted = 0` | `idx_declaration_status` |
 | 重复申报检查 | `taxpayer_id=? AND declaration_type_id=? AND period_start=? AND period_end=?` | `idx_declaration_taxpayer_period` |
-| 待审核列表 | `status='PENDING_REVIEW' AND deleted=0 ORDER BY submitted_at` | `idx_declaration_status` + `idx_declaration_submitted` |
+| 待审核列表 | `deleted=0 AND status='PENDING_REVIEW' ORDER BY submitted_at, id` | `idx_declaration_pending_review` |
 | 审核历史 | `declaration_id = ? ORDER BY reviewed_at` | `idx_review_declaration` |
 | 审计列表 | `created_at BETWEEN ? AND ?` | `idx_log_created` |
-| 统计按月 | `submitted_at >= ?` 后应用层分组 | `idx_declaration_submitted` |
+| 统计聚合 | 状态、金额、类型、主体类型和月度区间由数据库 `COUNT/SUM/GROUP BY` 完成 | 由 MySQL 优化器按数据范围选择；需关注新增索引对全量统计的影响 |
 
 模糊搜索使用 `LIKE '%关键字%'`，无法命中普通 B-Tree 索引；演示数据量下可接受。数据量大时应引入全文索引或搜索引擎，本项目不超出课程范围。
+
+`idx_declaration_pending_review` 是 500,000 量级基准后唯一新增并保留的候选索引。待审核列表 P95 从 1,005.600 ms 降至 1.196 ms，但优化器在全量统计查询中选择该复合索引的 `deleted=0` 前缀，使统计中位数从 2,940.683 ms 上升至 8,393.996 ms。这个退化属于真实测量结果，不能表述为“所有查询都改善”；详细数据与后续优化方向见 [MySQL 性能报告](../测试/mysql-performance-report.md)。
 
 ## 6. 权限模型
 
@@ -292,11 +294,11 @@ flowchart LR
 
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
-| MySQL 8 DDL 语法 | 待本机验证 | 无本机 MySQL 凭据，未执行 |
-| H2 MySQL 模式建表 | 已通过 | 30 个测试每次重建库 |
+| MySQL 8 DDL 与演示数据 | 已通过 | `verify-mysql.ps1` 在 MySQL 8.0.46 原生实例执行 `schema.sql`、`seed-demo.sql` |
+| H2 MySQL 模式建表 | 已通过 | 自动化测试使用同构脚本重建库 |
 | 外键/唯一约束 | 已通过 | 重复编号、重复提交、并发审核测试覆盖 |
 | 事务回滚 | 已通过 | 审核失败不产生半成品记录 |
-| 索引效果 | 未压测 | 仅按查询条件设计，未做大数量执行计划对比 |
+| 索引效果 | 已实测并记录取舍 | 100,006 个纳税人、500,012 张申报单；待审核索引改善明显，全量统计出现退化 |
 
 后续如获得 MySQL 账号，应执行：
 
