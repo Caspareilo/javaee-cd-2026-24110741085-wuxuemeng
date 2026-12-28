@@ -171,6 +171,8 @@ CREATE INDEX idx_declaration_taxpayer_period
     ON tax_declaration (taxpayer_id, declaration_type_id, period_start, period_end);
 CREATE INDEX idx_declaration_status ON tax_declaration (status, deleted);
 CREATE INDEX idx_declaration_creator ON tax_declaration (created_by, deleted);
+CREATE INDEX idx_declaration_pending_review
+    ON tax_declaration (deleted, status, submitted_at, id);
 
 CREATE TABLE declaration_review (
     id             BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,

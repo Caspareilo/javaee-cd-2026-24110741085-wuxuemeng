@@ -1,9 +1,11 @@
 package com.example.tax.service;
 
 import com.example.tax.dao.DeclarationDao;
+import com.example.tax.dao.StatisticsDao;
 import com.example.tax.dto.MonthlyPoint;
 import com.example.tax.dto.StatisticsSummary;
 import com.example.tax.dto.StatusCount;
+import com.example.tax.dto.TypeAmount;
 import com.example.tax.exception.ForbiddenException;
 import com.example.tax.model.TaxDeclaration;
 import com.example.tax.security.PermissionCodes;
@@ -15,6 +17,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,6 +34,16 @@ public class StatisticsService {
     };
 
     private final DeclarationDao declarationDao = new DeclarationDao();
+    private final StatisticsDao statisticsDao = new StatisticsDao();
+    private final Clock clock;
+
+    public StatisticsService() {
+        this(Clock.systemDefaultZone());
+    }
+
+    StatisticsService(Clock clock) {
+        this.clock = clock;
+    }
 
     public StatisticsSummary summary(SessionUser actor, int months) throws SQLException {
         if (actor == null || (!actor.hasPermission(PermissionCodes.STATISTICS_VIEW)
@@ -39,7 +52,38 @@ public class StatisticsService {
         }
         Long creatorId = scopeCreator(actor);
         try (Connection connection = Db.getConnection()) {
-            Map<String, Long> counts = declarationDao.countByStatus(connection, creatorId);
+            StatisticsDao.Aggregate aggregate = statisticsDao.aggregate(connection,
+                    firstDayOfWindow(months), creatorId);
+            Map<String, Long> counts = new LinkedHashMap<>();
+            BigDecimal totalAmount = BigDecimal.ZERO;
+            List<TypeAmount> types = new ArrayList<>();
+            List<TypeAmount> taxpayerTypes = new ArrayList<>();
+            List<MonthlyPoint> monthlyRows = new ArrayList<>();
+            for (StatisticsDao.Bucket bucket : aggregate.getRows()) {
+                switch (bucket.getKind()) {
+                    case "STATUS":
+                        counts.put(bucket.getGroupKey(), bucket.getCount());
+                        totalAmount = totalAmount.add(bucket.getAmount());
+                        break;
+                    case "TYPE":
+                        types.add(new TypeAmount(bucket.getGroupKey(), bucket.getCount(),
+                                bucket.getAmount()));
+                        break;
+                    case "TAXPAYER_TYPE":
+                        taxpayerTypes.add(new TypeAmount(
+                                com.example.tax.model.Taxpayer.taxpayerTypeLabel(
+                                        bucket.getGroupKey()),
+                                bucket.getCount(), bucket.getAmount()));
+                        break;
+                    case "MONTH":
+                        monthlyRows.add(new MonthlyPoint(String.format("%04d-%02d",
+                                bucket.getPeriodYear(), bucket.getPeriodMonth()),
+                                bucket.getCount(), bucket.getAmount()));
+                        break;
+                    default:
+                        throw new IllegalStateException("未知统计结果类型: " + bucket.getKind());
+                }
+            }
             StatisticsSummary summary = new StatisticsSummary();
             summary.setDraftCount(counts.getOrDefault(TaxDeclaration.STATUS_DRAFT, 0L));
             summary.setPendingCount(counts.getOrDefault(TaxDeclaration.STATUS_PENDING, 0L));
@@ -47,7 +91,7 @@ public class StatisticsService {
             summary.setApprovedCount(counts.getOrDefault(TaxDeclaration.STATUS_APPROVED, 0L));
             summary.setWithdrawnCount(counts.getOrDefault(TaxDeclaration.STATUS_WITHDRAWN, 0L));
             summary.setTotalCount(counts.values().stream().mapToLong(Long::longValue).sum());
-            summary.setTotalAmount(declarationDao.sumAmount(connection, creatorId));
+            summary.setTotalAmount(totalAmount);
 
             List<StatusCount> distribution = new ArrayList<>();
             for (String status : STATUS_ORDER) {
@@ -55,12 +99,12 @@ public class StatisticsService {
                         counts.getOrDefault(status, 0L)));
             }
             summary.setStatusDistribution(distribution);
-            summary.setMonthlyTrend(fillMonths(
-                    declarationDao.monthlyTrend(connection, firstDayOfWindow(months), creatorId),
-                    months));
-            summary.setTypeDistribution(declarationDao.amountByType(connection, creatorId));
-            summary.setTaxpayerTypeDistribution(
-                    declarationDao.amountByTaxpayerType(connection, creatorId));
+            summary.setMonthlyTrend(fillMonths(monthlyRows, months));
+            types.sort((left, right) -> right.getAmount().compareTo(left.getAmount()));
+            taxpayerTypes.sort((left, right) ->
+                    right.getAmount().compareTo(left.getAmount()));
+            summary.setTypeDistribution(types);
+            summary.setTaxpayerTypeDistribution(taxpayerTypes);
             return summary;
         }
     }
@@ -108,6 +152,6 @@ public class StatisticsService {
 
     private LocalDate firstDayOfWindow(int months) {
         int safeMonths = Math.max(months, 1);
-        return YearMonth.now().minusMonths(safeMonths - 1L).atDay(1);
+        return YearMonth.now(clock).minusMonths(safeMonths - 1L).atDay(1);
     }
 }

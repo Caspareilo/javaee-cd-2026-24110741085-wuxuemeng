@@ -193,6 +193,7 @@ CREATE TABLE tax_declaration (
     KEY idx_declaration_status (status, deleted),
     KEY idx_declaration_creator (created_by, deleted),
     KEY idx_declaration_submitted (submitted_at),
+    KEY idx_declaration_pending_review (deleted, status, submitted_at, id),
     CONSTRAINT fk_declaration_taxpayer FOREIGN KEY (taxpayer_id) REFERENCES taxpayer (id),
     CONSTRAINT fk_declaration_type FOREIGN KEY (declaration_type_id) REFERENCES declaration_type (id),
     CONSTRAINT fk_declaration_template FOREIGN KEY (template_id) REFERENCES form_template (id),

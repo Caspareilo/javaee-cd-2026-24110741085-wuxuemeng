@@ -121,8 +121,10 @@ public class DeclarationDao {
 
     public List<TaxDeclaration> findPending(Connection connection, int offset, int limit)
             throws SQLException {
+        String pendingSelect = SELECT_BASE.replaceFirst("^SELECT ",
+                "SELECT /*+ INDEX(d idx_declaration_pending_review) */ ");
         return Jdbc.query(connection,
-                SELECT_BASE + " WHERE d.status = 'PENDING_REVIEW' AND d.deleted = 0 "
+                pendingSelect + " WHERE d.status = 'PENDING_REVIEW' AND d.deleted = 0 "
                         + "ORDER BY d.submitted_at ASC, d.id ASC LIMIT ? OFFSET ?",
                 this::map, limit, offset);
     }
