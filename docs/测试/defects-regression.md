@@ -38,7 +38,7 @@
 | DEF-014 | 审核退回意见为空时前端或路径行为不一致，错误页无法稳定保留已填内容。 | `ReviewService` 以 `ValidationException` 执行服务端必填校验；Action 通过 flash 错误保留意见并回显摘要。 | Playwright 空意见退回显示 `returnComment` 摘要错误；填写意见后审核流程成功。 |
 | DEF-015 | Playwright 旧测试点击纳税人保存时误匹配顶栏“退出”，WebKit 登录后立即读取 Cookie 存在竞态；会话固定步骤直接 GET 退出不符合真实 POST 流程。 | 限定保存按钮表单作用域；登录后等待 `dashboard.action` 再读取 Cookie；改用顶栏 POST 退出表单。 | 修复后九项目矩阵 9/9 通过，临时实例和浏览器进程无残留。 |
 | DEF-016 | 数据库统计迁移和待审核索引优化后，全量统计查询因优化器选择新索引而退化。 | 唯一保留 `idx_declaration_pending_review` 解决待审核列表；撤掉无收益或造成退化的其他候选索引。 | 100,006 个纳税人、500,012 张申报单基准：待审核 P95 从 1,005.600 ms 降至 1.196 ms，但全量统计中位数从 2,940.683 ms 升至 8,393.996 ms；作为真实性能取舍保留并记录。 |
-| DEF-017 | OSV 首次依赖查询发现 22 个 Maven 漏洞记录，涉及 Struts、Commons、MySQL Connector/J、Protobuf 等，其中 4 个 Critical、14 个 High、4 个 Moderate。 | Struts 升至 6.13.0，Connector/J 升至 8.2.0，Protobuf固定到 3.25.5；代码重新编译通过。 | 修复后未再次执行 OSV 查询和完整回归；不能宣称依赖已清零，后续需复核 OGNL 等剩余风险。 |
+| DEF-017 | OSV 首次依赖查询发现 22 个 Maven 漏洞记录，涉及 Struts、Commons、MySQL Connector/J、Protobuf 等，其中 4 个 Critical、14 个 High、4 个 Moderate。 | Struts 升至 6.13.0，Connector/J 升至 8.2.0，Protobuf固定到 3.25.5。 | 最终依赖组合 `mvn clean package` 33/33 通过、WAR 构建与基线检查通过；OSV、原生 MySQL 和浏览器矩阵未按最终组合重跑，不能宣称依赖清零。 |
 
 ## 3. 状态汇总
 
@@ -46,7 +46,7 @@
 | --- | --- |
 | 已修复且有明确回归证据 | DEF-001、DEF-002、DEF-005 至 DEF-015 中具有对应代码/测试记录的条目 |
 | 已修复但仅有人工或历史记录 | DEF-003、DEF-004、DEF-009 |
-| 已整改但仍需最终复测 | DEF-017；依赖升级完成后仅确认编译，未重新查询漏洞和运行完整回归 |
+| 已整改且最终 Java 回归通过，仍需专项复测 | DEF-017；最终组合 33/33 Java 测试、WAR 和基线检查通过；尚需重扫 OSV 并重跑原生 MySQL、浏览器矩阵 |
 | 已知性能取舍 | DEF-016；待审核查询明显改善，同时全量统计查询退化，不能表述为全部改善 |
 
 ## 4. 仍未关闭的课程历史缺口
@@ -55,7 +55,7 @@
 
 - 未执行物理手机/平板真机、真实 Safari 和正式第三方渗透测试。
 - 统计已迁移到数据库聚合，但新增待审核索引使全量统计查询退化；后续应采用独立汇总表、缓存或经测量的查询策略。
-- 最终依赖升级组合未重新执行 OSV、JUnit、原生 MySQL 和九项目浏览器矩阵。
+- 最终依赖升级组合已重新执行 JUnit、WAR 构建和基线检查，但尚未重新执行 OSV、原生 MySQL 和九项目浏览器矩阵。
 - 未接入真实税务机关、海外/真实税务接口、支付、电子签章、邮件或短信服务。
 
 本轮只重新执行仓库现有自动化、打包、基线脚本和可用的 Compose 配置检查，不用历史页面测试结果冒充本轮实测。
@@ -66,6 +66,8 @@
 | --- | --- |
 | 历史完整 `mvn clean test` | 30/30 通过；本轮又增加统计边界与并发注册等测试代码 |
 | 依赖整改后编译 | `mvn -q -DskipTests compile` 通过；Struts 6.13.0、Connector/J 8.2.0、Protobuf 3.25.5 |
+| 最终依赖组合 Java 回归 | `mvn clean package`：33/33 通过，0 失败、0 错误、0 跳过；WAR 构建成功 |
+| 最终依赖组合基线 | `scripts/verify-baseline.ps1`：Java EE 8 baseline check PASSED |
 | Playwright | Chromium/Firefox/WebKit × 三视口，9/9 通过 |
 | 原生 MySQL | MySQL 8.0.46；schema、seed、配置文件、环境变量、JVM 优先级及真实查询通过 |
 | MySQL 性能 | 100,006 个纳税人、500,012 张申报单；结果和退化取舍见性能报告 |
@@ -73,6 +75,6 @@
 | 运行日志敏感值 | 单项目回归脚本通过；完整矩阵 9/9 后安装实例已清理 |
 | Compose 缺失密码 | 按预期拒绝配置，退出码 1 |
 | Compose 临时占位值配置展开 | 通过；挂载路径为 `db/schema.sql`、`db/seed-demo.sql`；未启动容器 |
-| 最终依赖组合完整回归 | 按用户要求停止继续测试，未执行 |
+| 最终依赖组合专项复测 | Java 测试、WAR 与基线已完成；OSV、原生 MySQL 和浏览器矩阵尚未按最终组合重跑 |
 
 本轮 Maven 运行环境为 Maven 3.9.14、JDK 23，项目通过 `maven.compiler.release=11` 编译；Docker 配置固定 JDK/Temurin 11。未以本轮结果冒充历史 Tomcat 页面或 Docker 实库运行记录。

@@ -1,7 +1,7 @@
 # AI 协作记录（AI_LOG）
 
 - 作者：吴学孟（24 软工 2 班，24110741085）
-- 记录范围：2026-12-28 整改（AL-01 至 AL-10，对应 2026-12-28 的全部 7 个提交）
+- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2）
 - 课程依据：《Java EE 及高级开发课程设计》教学计划、设计方案（表 3 仓库必备文件、表 9 AI 使用分级规范）、考核内容及评分要点（“AI 使用留痕”A 档标准、表 14 合规判定）、考核大纲、`JAVA EE实验报告要求.docx`
 - **我的基本立场**：AI 是我的“候选方案生成器”和“提速工具”，不是技术决策者，更不是代做者。技术边界由我按课程要求确定，方案取舍由我判断，AI 输出由我逐行审查、修改或拒绝，结论只在我完成编译、测试、页面或数据库验证后才成立。
 - 合规声明：实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex）。本文件只记录仓库中存在可核实证据的实质性协作（L2），不包含原始敏感提示、密码、令牌、Cookie、Session ID、私钥或私密账号；代码补全、语法查询、报错解释、注释与文档润色、单测骨架等 L1 使用不逐条登记，工具已在 README 声明。
@@ -33,7 +33,7 @@
 | 级别 | 课程定义 | 本仓库处理 |
 | --- | --- | --- |
 | L1 自由使用 | 代码补全、语法/API 查询、报错解释、注释与文档润色、单元测试骨架 | 不逐条登记；工具与使用范围在 README“AI 工具使用声明”中说明 |
-| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库/接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录（AL-01 至 AL-10） |
+| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库/接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录（AL-01 至 AL-11） |
 | L3 禁止 | 整包提交 AI 项目、伪造运行结果/测试数据/缺陷记录、AI 代写答辩陈述照读、隐瞒工具使用 | 我未采用；全部结论以真实执行记录为准 |
 
 ### 1.4 评分观测点对照
@@ -41,9 +41,9 @@
 | 课程评分观测点（A 档） | 本文件对应位置 |
 | --- | --- |
 | `AI_LOG` 条目与提交时间、内容匹配 | 第 3 节条目总览；第 4 节提交与条目逐条匹配核对表 |
-| 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-10 每条均含“我的提示与边界”“我的审查、修改与取舍” |
-| 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（16 项） |
-| 实质性协作逐条记录，条数与提交匹配 | 10 条 L2 记录覆盖 2026-12-28 全部 7 个提交，逐条对应见第 4 节 |
+| 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-11 每条均含“我的提示与边界”“我的审查、修改与取舍” |
+| 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（17 项） |
+| 实质性协作逐条记录，条数与提交匹配 | 11 条 L2 记录覆盖初始 7 个提交、PR #1 `511ec88` 与验证补证 PR #2，逐条对应见第 4 节 |
 | README 声明所用 AI 工具（L1 要求） | `README.md`“AI 工具使用声明” |
 
 ## 2. 我的关键决策与取舍
@@ -57,8 +57,9 @@
 | 表单错误 | 要求错误摘要 + 字段锚点 + 自动聚焦 + ARIA + 非法数字原样回显；不把完整表单值放进 Session | 给出摘要与回显实现草稿 | Playwright 覆盖错误摘要与回显（AL-05） |
 | 并发注册 | 最小改动修复，不重建工作树、不扩大锁定范围 | 定位到 `replaceRoles` 先删后插的问题 | `UserDao.addRole`，`AuthServiceTest` 通过（AL-06） |
 | 验证方式 | 不接受只用 H2，要求原生 MySQL 8 与三浏览器三视口；隔离环境、随机端口、精确清理 | 生成验证脚本与 E2E 用例 | 原生 MySQL 通过；E2E 9/9（AL-07、AL-08） |
-| 依赖安全 | 只升级能编译验证的版本；拒绝未验证的 OGNL 升级；我要求停止测试后不得编造结果 | 查询 OSV、给出升级建议 | 编译通过，保留剩余风险与未复测边界（AL-09） |
+| 依赖安全 | 只升级能验证的版本；拒绝未验证的 OGNL 升级；最终仍不得编造结果 | 查询 OSV、给出升级建议 | 最终组合 33/33 Java 测试与 WAR 通过；OSV、MySQL、浏览器专项仍未复测（AL-09、AL-11） |
 | 文档证据 | 旧结果不冒充最终复测，不写“全部改善/依赖清零”，不编造未执行项 | 起草文档修订 | 证据边界写清（AL-10） |
+| 最终交付复核 | 用户追问后重新按反馈审计，不把“已合并”当作“全部完成” | 指出 AI_LOG 与最终验证缺口并给出补证草案 | 新增 AL-11；最终依赖 Java 测试、WAR 与基线实测通过（AL-11） |
 | 部署与报告 | 拒绝 Tomcat 10、拒绝“容器 Running=可用”、废弃早期模拟证据图 | 给出部署与排查建议 | 双向部署成功；报告只保留真实证据（见 `实验报告/实验六` 至 `实验报告/实验八`） |
 
 ## 3. 条目总览
@@ -75,8 +76,9 @@
 | AL-08 | 2026-12-28 10:50 | L2 | Codex | 跨浏览器与响应式 E2E 矩阵 | `b49f599` |
 | AL-09 | 2026-12-28 10:50 | L2 | Codex | 依赖漏洞查询与版本整改 | `ff44f24` |
 | AL-10 | 2026-12-28 10:50 | L2 | Codex | V1.1 验证证据文档化与边界标注 | `3960cec` |
+| AL-11 | 2026-12-28 15:58 | L2 | Codex | 反馈交付复核、最终 Java 回归与 AI_LOG 补证 | PR #1 `511ec88`；PR #2 |
 
-## 4. 提交与条目匹配核对
+## 4. 提交、PR 与条目匹配核对
 
 | 提交 | 提交时间 | 说明 | 对应条目 |
 | --- | --- | --- | --- |
@@ -87,6 +89,8 @@
 | `b49f599` | 2026-12-28 10:50 | test(mysql): add native MySQL and browser verification | AL-07 / AL-08 |
 | `ff44f24` | 2026-12-28 10:50 | fix(security): upgrade vulnerable runtime dependencies | AL-09 |
 | `3960cec` | 2026-12-28 10:50 | docs(course): document v1.1 verification evidence | AL-10 |
+| PR #1 / `511ec88` | 2026-12-28 15:26 | docs(course): address delivery feedback (#1) | AL-11 |
+| PR #2 | 2026-12-28 15:58 | docs(verification): record final Java regression | AL-11 |
 
 ## 5. 每条记录包含的要素
 
@@ -227,7 +231,7 @@
 - **AI 给出了什么**：解析 18 个 Maven 运行时依赖的精确版本与 3 个 npm 锁定包；通过 OSV 官方批量接口查询并获取严重度与修复版本；首次发现 22 个 Maven 漏洞记录（4 Critical、14 High、4 Moderate）；建议 Struts 升至 6.13.0、MySQL Connector/J 升至 8.2.0、Protobuf Java 固定到 3.25.5。
 - **我的审查、修改与取舍**：我决定只升级能确认兼容且能编译验证的版本；修改 `pom.xml`，通过 `dependencyManagement` 固定 `protobuf-java` 3.25.5；我要求报告保留剩余风险与未复测边界。
 - **我未采纳的 AI 建议及原因**：① 升级 OGNL 到 3.4.13 → 不接受（与 Struts 6.13.0 的兼容性未验证，且我已要求停止继续测试）；② 把 `npm audit` 连接被重置记为通过 → 不接受（未真实完成，不记为通过，npm 结果来自 OSV）；③ 宣称“依赖清零” → 不接受（最终依赖组合未重新扫描，保留剩余风险）；④ 继续执行 OSV、JUnit、原生 MySQL 或浏览器矩阵 → 按我的要求停止，不编造结果。
-- **我的验证与结论**：`mvn -q -DskipTests compile` 通过；当前 `mvn dependency:tree` 实测 `protobuf-java` 解析为 3.25.5；最终依赖组合只完成编译，未再次执行 OSV、JUnit、原生 MySQL 或浏览器矩阵，不宣称依赖清零。
+- **我的验证与结论**：`mvn -q -DskipTests compile` 通过；当前 `mvn dependency:tree` 实测 `protobuf-java` 解析为 3.25.5；本条目执行时只完成编译，当时未再次执行 OSV、JUnit、原生 MySQL 或浏览器矩阵，不宣称依赖清零。后续对最终组合补做的 Java 回归见 AL-11。
 - **我的产出与证据**：`pom.xml` 依赖整改；`docs/测试/security-test-report.md`；证据：`ff44f24`、安全测试报告。
 
 ### AL-10 V1.1 验证证据文档化与边界标注
@@ -243,6 +247,20 @@
 - **我未采纳的 AI 建议及原因**：① 把依赖升级前的 9/9 与原生 MySQL 结果写成最终依赖组合复测结论 → 不接受（时间线不符，报告保留边界说明）；② 隐去待审核索引导致的统计查询退化或写成“全部改善” → 不接受（与实测不符）；③ 把未执行的物理真机、真实 Safari 或第三方渗透测试写成已完成 → 不接受（不编造未执行项）。
 - **我的验证与结论**：README“课程交付导航”12 项链接全部存在且被 Git 跟踪；`git show --stat 3960cec` 为 12 个文件；`target/surefire-reports` 为 33/33 通过；`e2e/test-results/.last-run.json` 为 passed。
 - **我的产出与证据**：README、AI_LOG、changelog、测试计划、缺陷回归、三份新增报告及需求/设计文档同步更新；证据：`3960cec`、`README.md`、`docs/测试/` 与 `docs/设计/` 相关文件。
+
+### AL-11 反馈交付复核、最终 Java 回归与 AI_LOG 补证
+
+- **时间**：2026-12-28 15:58
+- **AI 工具**：Codex
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：PR #1 合并提交 `511ec88`；验证补证 PR #2。
+- **我的目标与判断**：用户追问是否确已满足要求后，我要求按原反馈重新审计，不接受“已经合并”作为充分证据；同时检查本次 AI 整改是否写入 `AI_LOG.md`，并在最终依赖组合上真实重跑 Java 验证。
+- **我的提示与边界**：逐项核对范围外表述、纯文本架构图、ADR、数据库索引说明、AI 文件路径、性能脚本、Struts/JUnit 版本和 PR 记录；真实执行 `mvn clean package` 与 Java EE 8 基线检查；未重跑的原生 MySQL、浏览器矩阵和 OSV 必须继续标为未复测，禁止把 33 项 Java 结果扩大解释为完整回归。
+- **AI 给出了什么**：指出 `AI_LOG.md` 尚未记录 PR #1/`511ec88`，且“最终依赖组合仅编译”的证据状态已被本次实跑更新；建议新增 AL-11，并同步 README、测试计划、安全报告、缺陷回归、变更记录、开发文档和版本基线。
+- **我的审查、修改与取舍**：接受基于真实命令输出的补证，保留 33/33 的准确范围；将 OSV、原生 MySQL 和九项目浏览器矩阵继续单列为未复测；新增 `.github/pull_request_template.md` 后通过真实 PR #1 合并，并在合并后同步 `main`、删除已合并分支与无关工具目录。
+- **我未采纳的 AI 建议及原因**：① 把本轮 `mvn clean package` 33/33 写成“最终依赖组合完整回归” → 不接受（没有重跑 MySQL、浏览器和 OSV）；② 只补文字不重新执行命令 → 不接受（不能把历史 33/33 冒充最终组合）；③ 为满足 PR 要求而伪造历史记录或重写提交 → 不接受（新增真实 PR 和模板，历史保持可追溯）。
+- **我的验证与结论**：`mvn clean package` 实测 33/33 通过，0 失败、0 错误、0 跳过，成功生成 `target/tax-business-system.war`；`scripts/verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED`；PR #1 已合并为 `511ec88`，本地与远端 `main` 一致、工作树干净。原生 MySQL、九项目浏览器矩阵和最终 OSV 重扫仍未按最终依赖组合执行。
+- **我的产出与证据**：README、AI_LOG、测试计划、安全测试报告、缺陷回归记录、变更记录、开发文档与版本基线；证据：最终组合 Maven 输出、`target/surefire-reports/*.txt`、WAR、基线脚本、PR #1 与合并提交 `511ec88`。
 
 ## 7. 我未采纳的 AI 建议汇总
 
@@ -264,18 +282,20 @@
 | AL-09 | 把 `npm audit` 连接重置记为通过 | 未真实完成 | 不记为通过，npm 结果来自 OSV |
 | AL-09 | 宣称依赖清零 | 最终组合未重新扫描 | 报告保留剩余风险与未复测边界 |
 | AL-10 | 旧结果冒充最终复测或写“全部改善” | 时间线与实测不符 | 保留历史结果说明与最终未复测边界 |
+| AL-11 | 把最终依赖组合的 33 项 Java 测试扩写为“完整回归” | 原生 MySQL、浏览器矩阵与 OSV 未重跑 | 分开记录已通过的 Java/WAR/基线结果与仍缺的三项专项复测 |
 
 ## 8. 我的验证状态与证据边界
 
 | 验证项 | 状态 | 证据 |
 | --- | --- | --- |
 | 历史 Java 自动化基线 | 30/30 通过（依赖升级前） | `docs/测试/test-plan.md` |
-| 当前单元/服务测试 | 33/33 通过（9 个测试类） | `target/surefire-reports/*.txt` |
+| 最终依赖组合 Java 测试 | 33/33 通过（9 个测试类，0 失败、0 错误、0 跳过） | 2026-12-28 15:58 `mvn clean package`；`target/surefire-reports/*.txt` |
+| 最终依赖组合 WAR 与基线 | WAR 构建成功；Java EE 8 baseline check PASSED | `target/tax-business-system.war`；`scripts/verify-baseline.ps1` |
 | Playwright 三浏览器 × 三视口 | 9/9 通过（依赖升级前） | `docs/测试/cross-browser-mobile-report.md`；`e2e/test-results/.last-run.json` |
 | 原生 MySQL 8 验证 | 通过（依赖升级前） | `docs/测试/mysql-native-verification.md` |
 | MySQL 性能基准 | 已执行并记录取舍 | `docs/测试/mysql-performance-report.md`；`mysql-performance-summary.json` |
 | 依赖扫描 | 首轮 22 条记录；最终组合未重扫 | `docs/测试/security-test-report.md` |
-| 最终依赖组合完整回归 | 未执行（我要求停止继续测试） | 不宣称依赖清零，不把旧结果冒充最终复测 |
+| 最终依赖组合专项复测 | Java、WAR、基线已通过；OSV、原生 MySQL、九项目浏览器矩阵未重跑 | 不宣称依赖清零，不把升级前结果冒充最终专项复测 |
 
 实验四至八的 AI 使用证据（prompt 摘要—AI 输出—人工修改—运行验证）见 `实验报告/` 对应报告，不在本文件重复抄录；答辩用 AI 使用说明另行准备。
 
@@ -288,7 +308,6 @@
 | `StatisticsDao` | `src/main/java/com/example/tax/dao/StatisticsDao.java` |
 | `StatisticsService` | `src/main/java/com/example/tax/service/StatisticsService.java` |
 | `StatisticsServiceTest` | `src/test/java/com/example/tax/service/StatisticsServiceTest.java` |
-| `UserDao` | `src/main/java/com/example/tax/dao/UserDao.java` |
 | `AuthService` | `src/main/java/com/example/tax/service/AuthService.java` |
 | `AuthServiceTest` | `src/test/java/com/example/tax/service/AuthServiceTest.java` |
 | `DeclarationAction` | `src/main/java/com/example/tax/action/DeclarationAction.java` |

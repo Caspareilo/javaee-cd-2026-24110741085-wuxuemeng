@@ -3,7 +3,7 @@
 - 文档版本：V1.1 增量修订
 - 初始测试日期：2026-10-29；整改验证日期：2026-12-28
 - 测试负责人：项目开发者
-- 结论：历史 Java 自动化基线为 30/30；本轮九项目 Playwright 矩阵 9/9 通过，原生 MySQL 与大数据量性能测试已有真实结果。依赖安全升级后按要求停止继续测试，最终依赖组合尚未完整复测。
+- 结论：历史 Java 自动化基线为 30/30；最终依赖组合重新执行 `mvn clean package` 后为 33/33 通过并生成 WAR。九项目 Playwright 矩阵 9/9、原生 MySQL 与大数据量性能测试已有真实结果，但后三项运行早于最终依赖调整，最终组合尚未重跑。
 
 ## 0. 2026-12-28 整改增量证据
 
@@ -18,8 +18,9 @@
 | MySQL 性能 | 100,006 个纳税人、500,012 张申报单；待审核 P95 显著改善，但全量统计出现真实退化 | [MySQL 性能报告](mysql-performance-report.md) |
 | 跨浏览器 | Playwright 1.66.1，Chromium/Firefox/WebKit × 390×844、768×900、1440×900，9/9 通过 | [跨浏览器与响应式视口报告](cross-browser-mobile-report.md) |
 | 依赖安全 | OSV 首次发现 22 个 Maven 漏洞记录；已升级 Struts 6.13.0、Connector/J 8.2.0、Protobuf 3.25.5并编译通过 | [安全测试报告](security-test-report.md) |
+| 最终 Java 回归 | 最终依赖组合执行 `mvn clean package`：33/33 通过，WAR 构建成功；`verify-baseline.ps1` 通过 | `target/surefire-reports/*.txt`、`target/tax-business-system.war` |
 
-证据边界：浏览器矩阵和原生 MySQL 结果早于最终依赖版本调整；最终 `pom.xml` 调整后只重新完成编译。由于用户明确要求停止继续测试，本文不把旧执行结果表述为最终依赖组合的完整复测，也不声称依赖清零。
+证据边界：最终 `pom.xml` 调整后已重新完成 Java 测试、WAR 构建和基线检查；浏览器矩阵、原生 MySQL 和最终 OSV 扫描仍早于最终依赖调整或尚未重跑。本文据此分别标注“最终 Java 回归已通过”和“外部矩阵未复测”，不声称依赖清零。
 
 ## 1. 测试目标
 
@@ -189,12 +190,13 @@ Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
 | 多浏览器自动化 | 已执行 | Chromium、Firefox、WebKit × 三视口共 9/9 通过 |
 | 真实 Safari 与物理真机 | 未执行 | Playwright WebKit 不等同于真实 Safari；视口不等同于物理设备 |
 | 正式第三方渗透测试 | 未执行 | 已做自动化安全边界、人工复核与依赖扫描，不构成第三方认证 |
-| 最终依赖升级后的完整复测 | 未执行 | Struts、Connector/J、Protobuf 升级后完成编译；用户要求停止重复测试，须在后续窗口补做 |
+| 最终依赖升级后的 Java 回归 | 已执行 | Struts、Connector/J、Protobuf 升级后 `mvn clean package` 33/33 通过，WAR 与基线检查通过 |
+| 最终依赖升级后的原生 MySQL / 浏览器 / OSV 复测 | 未执行 | 现有结果早于最终依赖调整，须在后续窗口补做 |
 | 邮件/短信/真实税局接口 | 不涉及 | 课程项目不接外部系统 |
 
 ## 7. 退出标准
 
-- [x] 所有自动化测试通过（30/30）
+- [x] 最终 Java 自动化测试通过（33/33，9 个测试类）
 - [x] WAR 在 Tomcat 9 启动，核心页面 200
 - [x] 角色越权返回 403
 - [x] CSRF 缺失被拒绝
@@ -203,4 +205,4 @@ Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
 - [x] MySQL 原生实例验证
 - [x] 跨浏览器与响应式视口自动化 9/9
 - [x] 错误摘要、字段锚点和 ARIA 自动化覆盖
-- [ ] 最终依赖组合完整复测（已按要求停止继续测试）
+- [ ] 最终依赖组合的原生 MySQL、九项目浏览器矩阵与 OSV 重扫

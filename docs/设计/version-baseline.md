@@ -27,7 +27,7 @@ docker compose ps
 
 成功标准：
 
-1. 重新执行时 Maven 报告无失败、无错误；仓库当前保留的完整 `target/surefire-reports` 为 33/33 通过（依赖安全升级前的已记录结果，最终依赖组合尚未完整复测）。
+1. 最终依赖组合重新执行 `mvn clean package` 后，`target/surefire-reports` 为 33/33 通过，0 失败、0 错误、0 跳过。
 2. `target/tax-business-system.war` 构建成功。
 3. 基线脚本输出 `Java EE 8 baseline check PASSED`。
 4. Docker 中 MySQL 8.0.46 和 Tomcat 9 均为运行或健康状态。
