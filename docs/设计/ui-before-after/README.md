@@ -6,7 +6,7 @@
 
 | 文件 | 来源 |
 | --- | --- |
-| `dashboard-before.png` | 本次 UI 改造前项目已有的 Dashboard 实际运行截图，原文件为 `docs/screenshots/02-dashboard.png` |
+| `dashboard-before.png` | 本次 UI 改造前项目已有的 Dashboard 实际运行截图，原文件为 [工作台截图](../screenshots/02-dashboard.png) |
 | `dashboard-after-*.png` | 本次改造后由 Chromium/Playwright 在对应视口实际渲染并截图 |
 | `declarations-list-after-1440.png` | 使用 `clerk1` 登录后生成的“我的申报”列表页 |
 | `declaration-form-after-1440.png` | 使用 `admin` 登录后生成的“新建申报”表单页 |
@@ -25,4 +25,4 @@
 - `768 × 900`
 - `390 × 844`
 
-详细检查结果见 `docs/ui-redesign-v1.1.md`。
+详细检查结果见 [UI 优化记录](../ui-redesign-v1.1.md)。

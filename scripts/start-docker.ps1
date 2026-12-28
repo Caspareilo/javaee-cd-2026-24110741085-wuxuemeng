@@ -51,6 +51,15 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+foreach ($requiredSecret in @('MYSQL_PASSWORD', 'MYSQL_ROOT_PASSWORD')) {
+    $value = Read-EnvValue -Name $requiredSecret -DefaultValue ''
+    if ([string]::IsNullOrWhiteSpace($value)) {
+        Write-Host "缺少必填配置 $requiredSecret。" -ForegroundColor Red
+        Write-Host '请先复制 .env.docker.example 为 .env，并自行填写两项数据库密码。' -ForegroundColor Yellow
+        exit 1
+    }
+}
+
 $appPort = Read-EnvValue -Name 'APP_PORT' -DefaultValue '18082'
 $appUrl = "http://localhost:$appPort"
 $loginUrl = "$appUrl/auth/login.action"

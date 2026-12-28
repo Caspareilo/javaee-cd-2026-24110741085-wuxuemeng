@@ -9,15 +9,15 @@ services:
       TZ: Asia/Shanghai
       MYSQL_DATABASE: ${MYSQL_DATABASE:-tax_demo}
       MYSQL_USER: ${MYSQL_USER:-tax_app}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-TaxDemo_2026}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-TaxRoot_2026}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请先在 .env 中配置 MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先在 .env 中配置 MYSQL_ROOT_PASSWORD}
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
     volumes:
       - tax_jee_mysql_data:/var/lib/mysql
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/seed-demo.sql:/docker-entrypoint-initdb.d/02-seed-demo.sql:ro
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed-demo.sql:/docker-entrypoint-initdb.d/02-seed-demo.sql:ro
     healthcheck:
       test:
         - CMD-SHELL
@@ -39,7 +39,7 @@ services:
       TZ: Asia/Shanghai
       TAX_DB_URL: "jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-tax_demo}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
       TAX_DB_USERNAME: ${MYSQL_USER:-tax_app}
-      TAX_DB_PASSWORD: ${MYSQL_PASSWORD:-TaxDemo_2026}
+      TAX_DB_PASSWORD: ${MYSQL_PASSWORD:?请先在 .env 中配置 MYSQL_PASSWORD}
     ports:
       - "${APP_PORT:-18082}:8080"
     depends_on:

@@ -1,5 +1,9 @@
-# Local-only material in the parent workspace.
-# The course repository publishes only the traditional Java EE 8 project and 项目说明.md.
+# Course raw material and unrelated local projects.
+/课程设计/
+/实验报告/
+/script-kill/
+/webapps目录真实截图.png
+/.env
 /_backups/
 /code/
 /pw-tools/
@@ -11,15 +15,31 @@
 /.pptx-build/
 /PPT成品/
 /作业收集/
-/实验报告/
 /税务业务管理-Spring Boot 3.5 +vue3版本/
-/.env
 /实验作业格式.pdf
 /*.docx
 /*.rar
-/apache-tomcat-9.0.123/
-/JAVA EE实验报告要求.docx
 
-# Common local system files
+# Maven, IDE and local runtime output.
+target/
+.idea/
+**/.idea/
+.openidea/
+**/.openidea/
+*.iml
+*.war
+apache-tomcat-*/
+tomcat*/
+*.log
+*.tmp
+*.bak
+*.orig
+
+# Never commit local database credentials or generated environment files.
+src/main/resources/db.properties
+src/test/resources/db.properties
+.env
+
+# Common local system files.
 Thumbs.db
 .DS_Store

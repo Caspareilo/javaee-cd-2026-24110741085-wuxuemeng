@@ -140,7 +140,7 @@ com.example.tax
 
 ## 4. 数据库实现
 
-完整 ER 图、索引与字段说明见 `docs/database-design.md`。本节只列实现要点。
+完整 ER 图、索引与字段说明见 [数据库设计](database-design.md)。本节只列实现要点。
 
 ### 4.1 表清单
 
@@ -436,7 +436,7 @@ stateDiagram-v2
 - 删除/提交/审核等关键操作使用 `data-confirm` 二次确认。
 - 表格空状态显示“暂无数据”，不显示假行。
 - 状态徽标同时有文字，颜色仅辅助。
-- 调研与取舍详见 `docs/ui-reference-research.md`；未实现的错误摘要锚点跳转已标注。
+- 调研与取舍详见 [UI 参考调研](ui-reference-research.md)；未实现的错误摘要锚点跳转已标注。
 
 ### 8.4 图表
 
@@ -466,7 +466,7 @@ mvn clean package  # target/tax-business-system.war
 
 ### 9.3 部署
 
-1. 执行 `database/schema.sql`、`database/seed-demo.sql`。
+1. 执行 `db/schema.sql`、`db/seed-demo.sql`。
 2. 配置 `db.properties` 或 `CATALINA_OPTS`。
 3. 复制 WAR 到 `$CATALINA_HOME/webapps/`。
 4. 启动 Tomcat 9，访问 `/tax-business-system/`。
@@ -477,7 +477,7 @@ mvn clean package  # target/tax-business-system.war
 - Tomcat 9.0.123 解压至独立目录，端口 18080。
 - 使用 H2 文件库（MySQL 模式）注入 `tax.db.*` 系统属性，未修改生产代码。
 - 启动日志：`Server startup in [2516] milliseconds`。
-- 页面、权限、CSRF、状态流转结果见 `docs/test-plan.md` 第 5 节。
+- 页面、权限、CSRF、状态流转结果见 [测试计划与结果](../测试/test-plan.md) 第 5 节。
 - 验证中发现并修复：JSP 片段乱码、Chart.js 未加载、侧边栏缺少 `aria-current`。
 
 ## 10. 测试与质量
@@ -517,8 +517,8 @@ mvn clean package  # target/tax-business-system.war
 | 文件 | 说明 |
 | --- | --- |
 | `pom.xml` | 依赖、Java 11、WAR 构建 |
-| `database/schema.sql` | MySQL 8 建表 |
-| `database/seed-demo.sql` | 虚构演示数据 |
+| `db/schema.sql` | MySQL 8 建表 |
+| `db/seed-demo.sql` | 虚构演示数据 |
 | `src/main/java/.../filter/AuthFilter.java` | 登录、权限、CSRF |
 | `src/main/java/.../service/DeclarationService.java` | 申报状态机 |
 | `src/main/java/.../service/ReviewService.java` | 审核事务 |

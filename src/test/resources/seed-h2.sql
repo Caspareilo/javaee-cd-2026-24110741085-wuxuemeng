@@ -1,4 +1,4 @@
--- H2 test seed. Mirrors database/seed-demo.sql without MySQL-only syntax.
+-- H2 test seed. Mirrors db/seed-demo.sql without MySQL-only syntax.
 -- Passwords are the documented demo passwords, stored only as BCrypt hashes.
 
 INSERT INTO sys_role (id, role_code, role_name, description, status, created_at, updated_at) VALUES

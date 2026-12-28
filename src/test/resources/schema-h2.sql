@@ -1,4 +1,4 @@
--- H2 (MODE=MySQL) test schema. Mirrors database/schema.sql with H2-compatible types.
+-- H2 (MODE=MySQL) test schema. Mirrors db/schema.sql with H2-compatible types.
 -- Not used in production. JSON columns become TEXT so JDBC string binding works unchanged.
 
 DROP TABLE IF EXISTS sys_operation_log;

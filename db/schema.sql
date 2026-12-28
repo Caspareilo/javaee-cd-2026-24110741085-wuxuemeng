@@ -1,7 +1,7 @@
 -- 税务业务管理系统（传统 Java EE 版）
 -- MySQL 8.0 建库脚本。所有表使用 InnoDB + utf8mb4。
--- 执行方式：mysql -u <user> -p < database/schema.sql
--- 演示数据见 database/seed-demo.sql。
+-- 执行方式：mysql -u <user> -p < db/schema.sql
+-- 演示数据见 db/seed-demo.sql。
 
 CREATE DATABASE IF NOT EXISTS tax_demo
     DEFAULT CHARACTER SET utf8mb4

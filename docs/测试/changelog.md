@@ -8,7 +8,7 @@
 - Struts 控制层固定为 2.5.33，Servlet/JSP API 固定为 Java EE 8 的 `javax.servlet` 体系。
 - Docker 构建与运行 JDK 固定为 Eclipse Temurin 11，Tomcat 固定为 9.0.123，MySQL 固定为 8.0.46。
 - 新增 `scripts/verify-baseline.ps1`，自动检查 WAR 打包、JDK、Tomcat、MySQL、`javax.servlet` 和运行依赖。
-- 新增 `docs/version-baseline.md`，记录最终版本基线与验证命令。
+- 新增 `docs/设计/version-baseline.md`，记录最终版本基线与验证命令。
 - 课程仓库只发布传统 Java EE 8 项目，不再发布 Spring Boot 3 / Vue 3 实现。
 - AuthFilter 对浏览器扩展注入的 `/hybridaction/` 统计请求返回 204，避免误触发业务 404 页面。
 
@@ -72,7 +72,7 @@
 - 侧栏支持分组展开/收起；移动端支持遮罩抽屉和 Esc 关闭。
 - 登录页按参考 JSP 的左右分栏与页签风格重构，并增加五个角色的测试账号一键登录区。
 - 新增本地登录插画与 favicon，不引入额外第三方资源。
-- 增加 UI 改造记录与真实前后对比截图，见 `docs/ui-redesign-v1.1.md` 和 `docs/ui-before-after/`。
+- 增加 UI 改造记录与真实前后对比截图，见 `docs/设计/ui-redesign-v1.1.md` 和 `docs/设计/ui-before-after/`。
 
 ## V1.0 — 2026-10-29
 
@@ -88,11 +88,11 @@
   - 审核通过 / 退回 / 审核历史
   - 统计分析（6/12 个月趋势、状态、类型、主体类型）
   - 综合查询、CSV 导出、操作审计、数据字典、个人中心
-- 建立 `database/schema.sql`（13 张表）与 `database/seed-demo.sql`（虚构演示数据）。
+- 建立 `db/schema.sql`（13 张表）与 `db/seed-demo.sql`（虚构演示数据）。
 - 建立 JUnit 5 + H2（MySQL 模式）测试体系，共 9 个测试类、28 个用例。
 - 增加登录、权限、CSRF、会话轮换、BCrypt、审计脱敏等安全控制。
 - 增加 CSV 导出公式注入防护与 5000 行上限。
-- 增加 Tomcat 9 部署验证与 11 张界面截图（`docs/screenshots/`）。
+- 增加 Tomcat 9 部署验证与 11 张界面截图（`docs/设计/screenshots/`）。
 - 增加开发文档、UI 调研、数据库设计、路由清单、测试计划、README。
 
 ### 修复

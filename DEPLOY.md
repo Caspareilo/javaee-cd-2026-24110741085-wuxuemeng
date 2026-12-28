@@ -4,11 +4,7 @@
 
 ## 文档说明
 
-本文档对应目录：
-
-```text
-税务业务管理-传统javaee版
-```
+本文档对应课程仓库根目录。
 
 **本项目用于完成教学课程要求，采用 Java EE 8、Struts 2.5.33、JSP、Servlet、JDBC 和 MySQL 8，不使用 Spring Boot 和 Vue。项目严格使用 `javax.servlet` 命名空间，必须部署到 Tomcat 9，不能部署到 Tomcat 10/11。**
 
@@ -17,7 +13,7 @@
 1. **Docker 一键部署（推荐）**：自动启动 MySQL 8 和 Tomcat 9，自动建库并导入演示数据。
 2. **传统本地部署**：手工安装 JDK、Maven、MySQL、Tomcat，构建 WAR 后部署。
 
-返回项目总说明：[项目说明.md](<../项目说明.md>)
+返回项目总说明：[README.md](README.md)
 
 ---
 
@@ -92,11 +88,13 @@ docker info
 
 ### 2. 使用一键 Docker 运行 `.bat`
 
-进入项目根目录：
+进入仓库根目录，先复制环境变量模板并自行设置两项数据库密码：
 
-```text
-E:\2026-2\Java EE\税务业务管理-传统javaee版
+```powershell
+Copy-Item .env.docker.example .env
 ```
+
+`.env` 中 `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD` 留空时，启动脚本与 Docker Compose 都会拒绝运行。`.env` 已被忽略，不得提交。
 
 直接双击：
 
@@ -137,7 +135,7 @@ START.bat
 
 登录页提供同一行的“账号登录 / 注册账号 / 角色说明”三个页签。自助注册仅创建只读访客账号，不开放管理员、经办人、审核员或分析师角色。
 
-![最新登录与注册界面](docs/screenshots/01-login-register.png)
+![最新登录与注册界面](docs/设计/screenshots/01-login-register.png)
 
 首次执行需要下载 Maven、JDK、MySQL 基础镜像和依赖，耗时较长属于正常现象。后续构建会复用 Maven 缓存，速度会明显提高。
 
@@ -195,8 +193,8 @@ docker compose down
 首次创建 MySQL 数据卷时，容器会自动执行：
 
 ```text
-database/schema.sql
-database/seed-demo.sql
+db/schema.sql
+db/seed-demo.sql
 ```
 
 因此 Docker 首次启动不需要手工建库、建表或导入演示数据。
@@ -215,11 +213,11 @@ Copy-Item .env.docker.example .env
 APP_PORT=18082
 MYSQL_DATABASE=tax_demo
 MYSQL_USER=tax_app
-MYSQL_PASSWORD=TaxDemo_2026
-MYSQL_ROOT_PASSWORD=TaxRoot_2026
+MYSQL_PASSWORD=
+MYSQL_ROOT_PASSWORD=
 ```
 
-如需修改页面端口，只改 `APP_PORT`。例如改为 `28082`：
+在本地填写 `MYSQL_PASSWORD` 与 `MYSQL_ROOT_PASSWORD`，两项均为必填值，示例文件不提供可直接使用的默认密码。如需修改页面端口，只改 `APP_PORT`。例如改为 `28082`：
 
 ```dotenv
 APP_PORT=28082
@@ -312,15 +310,15 @@ Tomcat 必须是 9.0.x。Tomcat 10/11 的 Servlet 命名空间与本项目依赖
 在项目根目录打开 `cmd.exe` 或 Git Bash，执行：
 
 ```cmd
-mysql -u root -p < database\schema.sql
-mysql -u root -p tax_demo < database\seed-demo.sql
+mysql -u root -p < db\schema.sql
+mysql -u root -p tax_demo < db\seed-demo.sql
 ```
 
 PowerShell 不支持直接使用 `<` 重定向，因此可以在 PowerShell 中执行：
 
 ```powershell
-cmd /c "mysql -u root -p < database\schema.sql"
-cmd /c "mysql -u root -p tax_demo < database\seed-demo.sql"
+cmd /c "mysql -u root -p < db\schema.sql"
+cmd /c "mysql -u root -p tax_demo < db\seed-demo.sql"
 ```
 
 登录 MySQL：
@@ -332,7 +330,7 @@ mysql -u root -p
 创建应用账号，密码请自行替换：
 
 ```sql
-CREATE USER 'tax_app'@'localhost' IDENTIFIED BY 'ChangeMe_Local_2026';
+CREATE USER 'tax_app'@'localhost' IDENTIFIED BY '<自行设置的强密码>';
 GRANT SELECT, INSERT, UPDATE, DELETE ON tax_demo.* TO 'tax_app'@'localhost';
 FLUSH PRIVILEGES;
 ```
@@ -369,13 +367,13 @@ Copy-Item src\main\resources\db.properties.example `
 ```properties
 db.url=jdbc:mysql://localhost:3306/tax_demo?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
 db.username=tax_app
-db.password=ChangeMe_Local_2026
+db.password=
 db.driver=com.mysql.cj.jdbc.Driver
 db.pool.maximum=10
 db.pool.minimum=2
 ```
 
-`db.properties` 已被 `.gitignore` 忽略。修改该文件后需要重新执行 Maven 打包，使配置进入 WAR。
+在本地为 `db.password` 填写自己设置的数据库密码。`db.properties` 已被 `.gitignore` 忽略。修改该文件后需要重新执行 Maven 打包，使配置进入 WAR。
 
 #### 方式 B：环境变量
 
@@ -384,7 +382,7 @@ PowerShell：
 ```powershell
 $env:TAX_DB_URL="jdbc:mysql://localhost:3306/tax_demo?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
 $env:TAX_DB_USERNAME="tax_app"
-$env:TAX_DB_PASSWORD="ChangeMe_Local_2026"
+$env:TAX_DB_PASSWORD="your-password"
 ```
 
 环境变量必须在启动 Tomcat 的同一个终端中设置，或写入 Tomcat 的 `bin\setenv.bat`。
@@ -394,7 +392,7 @@ $env:TAX_DB_PASSWORD="ChangeMe_Local_2026"
 在 `%CATALINA_HOME%\bin` 下新建 `setenv.bat`：
 
 ```bat
-set "CATALINA_OPTS=-Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -Dtax.db.url=jdbc:mysql://localhost:3306/tax_demo?useUnicode=true^&characterEncoding=UTF-8^&serverTimezone=Asia/Shanghai^&useSSL=false^&allowPublicKeyRetrieval=true -Dtax.db.username=tax_app -Dtax.db.password=ChangeMe_Local_2026"
+set "CATALINA_OPTS=-Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -Dtax.db.url=jdbc:mysql://localhost:3306/tax_demo?useUnicode=true^&characterEncoding=UTF-8^&serverTimezone=Asia/Shanghai^&useSSL=false^&allowPublicKeyRetrieval=true -Dtax.db.username=tax_app -Dtax.db.password=your-password"
 ```
 
 > `&` 在 Windows 批处理中有特殊含义，所以必须写成 `^&`。
@@ -545,8 +543,8 @@ http://localhost:8080/tax-business-system/auth/login.action
 | `APP_PORT` | `18082` | 宿主机页面端口 |
 | `MYSQL_DATABASE` | `tax_demo` | 数据库名 |
 | `MYSQL_USER` | `tax_app` | 应用数据库账号 |
-| `MYSQL_PASSWORD` | `TaxDemo_2026` | 应用数据库密码 |
-| `MYSQL_ROOT_PASSWORD` | `TaxRoot_2026` | MySQL root 密码 |
+| `MYSQL_PASSWORD` | 无默认值，必填 | 应用数据库密码，由用户在本机 `.env` 中自行设置 |
+| `MYSQL_ROOT_PASSWORD` | 无默认值，必填 | MySQL root 密码，由用户在本机 `.env` 中自行设置 |
 
 ### 本地配置
 
@@ -573,8 +571,8 @@ http://localhost:8080/tax-business-system/auth/login.action
 | `compose.yaml` | MySQL 8 + Tomcat 9 服务编排 |
 | `.env.docker.example` | Docker 端口和数据库配置模板 |
 | `struts.xml` | Struts 命名空间、Action 和 JSP Result |
-| `database/schema.sql` | 数据库表结构 |
-| `database/seed-demo.sql` | 演示账号与业务种子数据 |
+| `db/schema.sql` | 数据库表结构 |
+| `db/seed-demo.sql` | 演示账号与业务种子数据 |
 | `src/main/resources/db.properties.example` | 本地数据库配置模板 |
 | `target/tax-business-system.war` | Maven 构建产物 |
 

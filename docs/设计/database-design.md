@@ -3,7 +3,7 @@
 - 数据库：MySQL 8.0
 - 字符集/排序规则：`utf8mb4` / `utf8mb4_0900_ai_ci`
 - 存储引擎：InnoDB（支持事务、行级锁、外键）
-- 脚本：`database/schema.sql`（结构）、`database/seed-demo.sql`（演示数据）
+- 脚本：`db/schema.sql`（结构）、`db/seed-demo.sql`（演示数据）
 - 测试库：JUnit 使用 H2 2.2.224 的 MySQL 兼容模式执行同构脚本 `src/test/resources/schema-h2.sql`、`seed-h2.sql`
 
 > 说明：数据库语法固定为 MySQL 8.0。Docker Compose 使用 MySQL 8.0.46，并自动执行 `schema.sql` 与 `seed-demo.sql`；Service 与 DAO 另由 30 个自动化测试使用 H2 MySQL 兼容模式回归验证。
@@ -301,8 +301,8 @@ flowchart LR
 后续如获得 MySQL 账号，应执行：
 
 ```bash
-mysql -u <user> -p < database/schema.sql
-mysql -u <user> -p tax_demo < database/seed-demo.sql
+mysql -u <user> -p < db/schema.sql
+mysql -u <user> -p tax_demo < db/seed-demo.sql
 ```
 
 并抽查 `SHOW CREATE TABLE tax_declaration` 与 `EXPLAIN` 结果。

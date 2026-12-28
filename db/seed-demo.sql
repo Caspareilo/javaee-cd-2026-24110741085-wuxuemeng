@@ -1,5 +1,5 @@
 -- 税务业务管理系统 演示数据（全部为虚构数据，禁止用于生产）
--- 依赖 database/schema.sql，执行顺序：schema.sql -> seed-demo.sql
+-- 依赖 db/schema.sql，执行顺序：schema.sql -> seed-demo.sql
 -- 演示账号统一密码见 README，密码仅以 BCrypt 摘要形式保存。
 
 USE tax_demo;

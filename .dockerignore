@@ -1,0 +1,25 @@
+target
+.idea
+.openidea
+*.iml
+*.log
+*.tmp
+.env
+docs
+开发文档
+db
+.git
+_backups
+.work
+课程设计
+script-kill
+实验报告
+税务业务管理-Spring Boot 3.5 +vue3版本
+apache-tomcat-*
+tomcat-*
+pw-tools
+report
+作业收集
+/webapps目录真实截图.png
+/*.docx
+/*.rar
