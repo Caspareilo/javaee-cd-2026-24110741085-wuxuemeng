@@ -11,6 +11,8 @@ public class User {
     private String passwordHash;
     private String displayName;
     private String status;
+    private int failedLoginCount;
+    private Timestamp lockedUntil;
     private Timestamp lastLoginAt;
     private Timestamp createdAt;
     private Timestamp updatedAt;
@@ -55,6 +57,22 @@ public class User {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public int getFailedLoginCount() {
+        return failedLoginCount;
+    }
+
+    public void setFailedLoginCount(int failedLoginCount) {
+        this.failedLoginCount = failedLoginCount;
+    }
+
+    public Timestamp getLockedUntil() {
+        return lockedUntil;
+    }
+
+    public void setLockedUntil(Timestamp lockedUntil) {
+        this.lockedUntil = lockedUntil;
     }
 
     public Timestamp getLastLoginAt() {

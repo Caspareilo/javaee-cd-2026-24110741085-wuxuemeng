@@ -21,6 +21,8 @@ CREATE TABLE sys_user (
     password_hash VARCHAR(100) NOT NULL,
     display_name  VARCHAR(100) NOT NULL,
     status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
+    failed_login_count INT     NOT NULL DEFAULT 0,
+    locked_until  TIMESTAMP    NULL,
     last_login_at TIMESTAMP    NULL,
     created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,

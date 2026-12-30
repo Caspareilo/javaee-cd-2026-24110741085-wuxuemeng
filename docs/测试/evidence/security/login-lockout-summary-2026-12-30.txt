@@ -1,0 +1,27 @@
+Task 5 security evidence - 2026-12-30
+
+Command: mvn -o clean package
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  10.658 s
+
+Surefire suites:
+com.example.tax.service.AuditServiceTest tests=2 failures=0 errors=0 skipped=0
+com.example.tax.service.AuthServiceTest tests=11 failures=0 errors=0 skipped=0
+com.example.tax.service.DeclarationServiceTest tests=6 failures=0 errors=0 skipped=0
+com.example.tax.service.PermissionServiceTest tests=4 failures=0 errors=0 skipped=0
+com.example.tax.service.ReviewServiceTest tests=5 failures=0 errors=0 skipped=0
+com.example.tax.service.SearchServiceTest tests=4 failures=0 errors=0 skipped=0
+com.example.tax.service.StatisticsServiceTest tests=5 failures=0 errors=0 skipped=0
+com.example.tax.service.TaxpayerServiceTest tests=3 failures=0 errors=0 skipped=0
+com.example.tax.util.CsvUtilTest tests=1 failures=0 errors=0 skipped=0
+
+Total: 41 tests, 0 failures+errors+skipped across 9 suites.
+
+Login lockout tests: AUTH-09 (5 failures -> lock + audit), AUTH-10 (success resets), AUTH-11 (expired lock cleared)
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-mysql.ps1
+Native MySQL 8 verification PASSED.
+Version: 8.0.46 | Schema/seed: PASS | db.properties: PASS | TAX_DB_*: PASS | JVM > environment > file: PASS | Integration: 1/1
+
+Baseline/layering rerun also passed: Java EE 8 baseline check PASSED; Layering check PASSED (4 checks, 0 matches in 17 action files).

@@ -263,19 +263,20 @@ powershell -ExecutionPolicy Bypass -File .\scripts\verify-layering.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-docs-consistency.ps1
 ```
 
-历史完整 Java 测试基线为 30 个 Service/Util 用例全部通过；第 2 轮反馈修复后为 36 个用例；任务 3 新增 AUTH-07/AUTH-08 注销审计用例后，2026-12-30 执行 `mvn clean package`，**38/38 通过、0 失败、0 错误、0 跳过，WAR 构建成功**。测试使用 H2 内存库的 MySQL 兼容模式，每个测试重建 schema 与种子数据，覆盖登录、权限、纳税人、申报状态机、审核、统计、查询、审计、注销审计和 CSV 转义。`scripts/verify-layering.ps1` 检查 Action 包不直接包含 `Db.getConnection`、`PreparedStatement`、`java.sql.Connection`、`auditService.record`，实跑输出 `Layering check PASSED.`。`scripts/verify-docs-consistency.ps1` 校验 POM 固定 Struts 6.13.0 / OGNL 3.3.6、终态文档测试数与 surefire 实际结果一致、E2E 12/12、种子完整审核链、README 链接及终态文档不含错误的旧版 Struts 版本号，实跑 33 项全部通过。详见 [测试计划与结果](docs/测试/test-plan.md)。
+历史完整 Java 测试基线为 30 个 Service/Util 用例全部通过；第 2 轮反馈修复后为 36 个用例；任务 3 新增 AUTH-07/AUTH-08 注销审计用例后为 38/38；任务 5 新增 AUTH-09/AUTH-10/AUTH-11 登录失败短时锁定用例后，2026-12-30 执行 `mvn clean package`，**41/41 通过、0 失败、0 错误、0 跳过，WAR 构建成功**（任务 5 证据见 `docs/测试/evidence/security/`）。测试使用 H2 内存库的 MySQL 兼容模式，每个测试重建 schema 与种子数据，覆盖登录、登录失败短时锁定、权限、纳税人、申报状态机、审核、统计、查询、审计、注销审计和 CSV 转义。`scripts/verify-layering.ps1` 检查 Action 包不直接包含 `Db.getConnection`、`PreparedStatement`、`java.sql.Connection`、`auditService.record`，实跑输出 `Layering check PASSED.`。`scripts/verify-docs-consistency.ps1` 校验 POM 固定 Struts 6.13.0 / OGNL 3.3.6、终态文档测试数与 surefire 实际结果一致、E2E 12/12、种子完整审核链、README 链接及终态文档不含错误的旧版 Struts 版本号，实跑 33 项全部通过。详见 [测试计划与结果](docs/测试/test-plan.md)。
 
 Playwright 1.66.1 在 Chromium、Firefox、WebKit、Edge（本地 `msedge` channel）与 390×844、768×900、1440×900 三个视口上形成 12 个项目，2026-12-30 最终依赖组合实跑 **12/12 通过、0 失败**。测试实际启动隔离 MySQL/Tomcat，覆盖登录、注册、权限、申报流转、审核、统计、CSV、CSRF、XSS、SQL 注入特征、错误摘要与聚焦、横向溢出和侧栏抽屉。WebKit 作为 Safari 兼容引擎验证，不等同于 macOS 真实 Safari；详见 [跨浏览器与响应式视口报告](docs/测试/cross-browser-mobile-report.md)。
 
 原生 MySQL 验证脚本已覆盖 MySQL 8.0.46、`schema.sql`、`seed-demo.sql`、`db.properties`、`TAX_DB_*`、JVM 系统属性优先级以及真实登录/查询/统计。性能验证在 100,006 个纳税人和 500,012 张申报单上比较索引前后执行表现；2026-12-30 已在当前最终基线上重跑（AL-13）：待审核列表 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms；同日通过独立实验（AL-14）为 MySQL 统计查询添加 `IGNORE INDEX` 提示，全量统计中位数回落到 3,086.136 ms（接近历史基线 2,940.683 ms），待审核 0.240 ms、经办员统计 1,549.101 ms，退化已缓解但历史记录与单机边界保留。结果、证据与边界分别见 [MySQL 原生验证报告](docs/测试/mysql-native-verification.md) 和 [MySQL 性能报告](docs/测试/mysql-performance-report.md)。
 
-依赖扫描使用 OSV 对 2026-12-30 最终组合的 21 个 Maven 运行时依赖和 3 个锁定 npm 包按精确版本重新查询。首次发现 22 个 Maven 漏洞记录；升级 Struts 6.13.0、MySQL Connector/J 8.2.0、Protobuf 3.25.5，并将 OGNL 固定到 3.3.6 后，重扫仅剩 1 条 Struts 6.13.0 公告（GHSA-c4ww-8wjx-7f4w）。该公告明确说明未使用 HTTP 方法注解的应用不受影响，源码检索确认项目未使用相关注解；仍保留该记录作为适用性边界，不能宣称“扫描零记录”。最终组合已重新通过 38 项 Java 测试、WAR 构建、基线检查、原生 MySQL 和 12 项浏览器矩阵，详见 [安全测试报告](docs/测试/security-test-report.md)。
+依赖扫描使用 OSV 对 2026-12-30 最终组合的 21 个 Maven 运行时依赖和 3 个锁定 npm 包按精确版本重新查询。首次发现 22 个 Maven 漏洞记录；升级 Struts 6.13.0、MySQL Connector/J 8.2.0、Protobuf 3.25.5，并将 OGNL 固定到 3.3.6 后，重扫仅剩 1 条 Struts 6.13.0 公告（GHSA-c4ww-8wjx-7f4w）。该公告明确说明未使用 HTTP 方法注解的应用不受影响，源码检索确认项目未使用相关注解；仍保留该记录作为适用性边界，不能宣称“扫描零记录”。最终组合已重新通过 41 项 Java 测试、WAR 构建、基线检查、原生 MySQL 和 12 项浏览器矩阵，详见 [安全测试报告](docs/测试/security-test-report.md)。
 
 Servlet API 边界说明：本项目源码、`web.xml`、Tomcat 和 Servlet/JSP API 均使用 `javax.*`；依赖树保持 Java EE 8 兼容，不升级到 Tomcat 10+。
 
 ## 7. 安全设计要点
 
 - BCrypt 存储密码；登录失败统一提示，避免账号枚举；停用账号拒绝登录。
+- 同一账号连续 5 次密码错误后短时锁定 10 分钟，失败与锁定写入审计且不含密码；成功登录或锁定到期后清除。该机制为应用内单账号锁定，正式部署仍需在反向代理/WAF 层配置 IP 与分布式限流。
 - CSRF Token 存于 Session，POST 常量时间比较；缺失/错误返回 403。
 - 所有 SQL 使用 PreparedStatement；动态查询只拼接固定的 `WHERE` 片段，值全部绑定。
 - 输出统一使用 `<c:out>` 或 JSTL 转义；动态表单选项来自受控模板。
@@ -283,6 +284,7 @@ Servlet API 边界说明：本项目源码、`web.xml`、Tomcat 和 Servlet/JSP 
 - 审计日志不记录密码、Cookie、Session ID、完整敏感表单，仅记录操作类型、对象、结果、追踪号。
 - CSV 导出限制 5000 行，对公式前缀做转义。
 - CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy` 由过滤器统一设置。
+- 生产部署安全边界与检查清单（HTTPS/HSTS、强密码、数据库最小权限、禁用/移除演示账号、安全日志与备份等）见 [安全测试报告](docs/测试/security-test-report.md) §2；本地演示配置不等于已完成生产加固。
 
 ## 8. 已知限制
 
@@ -290,6 +292,8 @@ Servlet API 边界说明：本项目源码、`web.xml`、Tomcat 和 Servlet/JSP 
 2. 未在真实 Safari 上测试；Playwright WebKit 不能替代真实 Safari。
 3. 未执行正式第三方渗透测试或生产环境安全认证。
 4. 未接入真实税务机关、海外税务接口、真实支付、电子签章、邮件/短信或单点登录。
+5. 未实现 IP/分布式登录限流、验证码或管理员解锁页面；应用内短时锁定仅为单账号数据库机制，不替代网关/WAF 限流。
+6. 未在真实生产 HTTPS/HSTS、生产数据库最小权限账号或第三方渗透测试环境中验证部署配置；相关项属于部署建议而非本地已实现证据。
 
 ## 9. 文档索引
 

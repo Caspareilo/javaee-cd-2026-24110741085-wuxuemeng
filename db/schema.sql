@@ -34,6 +34,8 @@ CREATE TABLE sys_user (
     password_hash   VARCHAR(100) NOT NULL COMMENT 'BCrypt 密码摘要，禁止保存明文',
     display_name    VARCHAR(100) NOT NULL COMMENT '显示名称',
     status          VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE/DISABLED',
+    failed_login_count INT       NOT NULL DEFAULT 0 COMMENT '连续登录失败次数',
+    locked_until    DATETIME     NULL COMMENT '登录短时锁定截止时间',
     last_login_at   DATETIME     NULL COMMENT '最近登录时间',
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

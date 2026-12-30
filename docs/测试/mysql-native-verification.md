@@ -58,7 +58,7 @@ JVM 系统属性（-Dtax.db.*）
 
 ## 4. 与自动化数据库测试的关系
 
-- JUnit 服务/DAO 测试继续使用 H2 2.2.224 的 MySQL 兼容模式，以便快速重建数据库和隔离每个用例；当前 H2 服务/DAO 回归为 9 个测试类 38/38 通过（2026-12-30 增补 AUTH-07/AUTH-08 后）。
+- JUnit 服务/DAO 测试继续使用 H2 2.2.224 的 MySQL 兼容模式，以便快速重建数据库和隔离每个用例；当前 H2 服务/DAO 回归为 9 个测试类 41/41 通过（2026-12-30 增补 AUTH-07/AUTH-08 后为 38/38；任务 5 增补登录锁定字段及 AUTH-09/10/11 后为 41/41，`verify-mysql.ps1` 同步复测 schema 与 seed 通过）。
 - `MySqlIntegrationIT` 与 `verify-mysql.ps1` 使用真实 MySQL，验证 H2 无法完全覆盖的初始化脚本、驱动、连接配置和实际 SQL 行为。
 - `mysql-it` Maven profile 用于只选择 `*IntegrationIT.java`，不改变普通测试的 H2 基线。
 

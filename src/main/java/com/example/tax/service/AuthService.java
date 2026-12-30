@@ -14,11 +14,15 @@ import com.example.tax.util.ValidationUtil;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public class AuthService {
+
+    private static final int MAX_FAILED_LOGIN_ATTEMPTS = 5;
+    private static final long LOGIN_LOCK_MILLIS = 10 * 60 * 1000L;
 
     private final UserDao userDao = new UserDao();
     private final PermissionDao permissionDao = new PermissionDao();
@@ -27,15 +31,31 @@ public class AuthService {
 
     public SessionUser login(String username, String password, String traceId) throws SQLException {
         String trimmedUsername = username == null ? "" : username.trim();
+        Timestamp now = new Timestamp(System.currentTimeMillis());
         try (Connection connection = Db.getConnection()) {
             Optional<User> optionalUser = userDao.findByUsername(connection, trimmedUsername);
-            if (!optionalUser.isPresent()
-                    || !PasswordUtil.matches(password, optionalUser.get().getPasswordHash())) {
+            if (!optionalUser.isPresent()) {
                 auditService.record(connection, null, "LOGIN", "SESSION", null, false,
-                        "登录失败：账号 " + trimmedUsername, traceId);
+                        "登录失败：账号或密码错误 " + trimmedUsername, traceId);
                 throw new BusinessException("账号或密码错误");
             }
             User user = optionalUser.get();
+            if (user.getLockedUntil() != null && user.getLockedUntil().after(now)) {
+                auditService.record(connection, null, "LOGIN", "SESSION", String.valueOf(user.getId()),
+                        false, "登录失败：账号已锁定 " + trimmedUsername, traceId);
+                throw new BusinessException("登录失败次数过多，请稍后再试");
+            }
+            boolean lockExpired = user.getLockedUntil() != null;
+            int previousFailures = lockExpired ? 0 : user.getFailedLoginCount();
+            if (!PasswordUtil.matches(password, user.getPasswordHash())) {
+                int nextFailures = previousFailures + 1;
+                Timestamp lockedUntil = nextFailures >= MAX_FAILED_LOGIN_ATTEMPTS
+                        ? new Timestamp(now.getTime() + LOGIN_LOCK_MILLIS) : null;
+                userDao.updateLoginFailure(connection, user.getId(), nextFailures, lockedUntil);
+                auditService.record(connection, null, "LOGIN", "SESSION", String.valueOf(user.getId()),
+                        false, "登录失败：账号或密码错误 " + trimmedUsername, traceId);
+                throw new BusinessException("账号或密码错误");
+            }
             if (!user.isActive()) {
                 auditService.record(connection, null, "LOGIN", "SESSION", String.valueOf(user.getId()),
                         false, "登录失败：账号已停用 " + trimmedUsername, traceId);
@@ -49,6 +69,7 @@ public class AuthService {
             }
             List<String> permissionCodes =
                     permissionDao.listCodesByUserId(connection, user.getId());
+            userDao.resetLoginFailures(connection, user.getId());
             userDao.updateLastLogin(connection, user.getId());
             SessionUser sessionUser = new SessionUser(user.getId(), user.getUsername(),
                     user.getDisplayName(), new java.util.LinkedHashSet<>(roleCodes),

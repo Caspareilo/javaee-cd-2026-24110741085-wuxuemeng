@@ -10,6 +10,7 @@ import com.example.tax.support.TestDatabase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -127,6 +128,76 @@ class AuthServiceTest extends DatabaseTestBase {
         assertEquals(before, TestDatabase.count("SELECT COUNT(*) FROM sys_operation_log"));
         assertEquals(0L, TestDatabase.count(
                 "SELECT COUNT(*) FROM sys_operation_log WHERE operation_type = 'LOGOUT'"));
+    }
+
+    @Test
+    @DisplayName("AUTH-09 连续 5 次密码错误后短时锁定并写入失败审计")
+    void auth09LockAfterRepeatedFailures() throws Exception {
+        AuthService service = new AuthService();
+        for (int i = 0; i < 5; i++) {
+            BusinessException failure = assertThrows(BusinessException.class,
+                    () -> service.login("clerk1", "WrongPassword1", "test-lock"));
+            assertEquals("账号或密码错误", failure.getMessage());
+        }
+
+        BusinessException locked = assertThrows(BusinessException.class,
+                () -> service.login("clerk1", "Clerk@123", "test-lock-6"));
+        assertEquals("登录失败次数过多，请稍后再试", locked.getMessage());
+        assertEquals(1L, TestDatabase.count(
+                "SELECT COUNT(*) FROM sys_user WHERE id = 2 AND failed_login_count = 5 "
+                        + "AND locked_until IS NOT NULL"));
+        assertEquals(1L, TestDatabase.count(
+                "SELECT COUNT(*) FROM sys_operation_log WHERE operation_type = 'LOGIN' "
+                        + "AND result = 'FAILURE' AND summary LIKE '%账号已锁定%'"));
+        long failureCount = TestDatabase.count(
+                "SELECT COUNT(*) FROM sys_operation_log WHERE operation_type = 'LOGIN' "
+                        + "AND result = 'FAILURE' AND summary LIKE '%账号或密码错误%'");
+        assertEquals(5L, failureCount);
+        AuditLogFilter filter = new AuditLogFilter();
+        filter.setOperationType("LOGIN");
+        filter.setResult("FAILURE");
+        List<OperationLog> logs = new AuditService().search(filter, 1, 20).getItems();
+        String summaries = logs.stream().map(OperationLog::getSummary).reduce("", String::concat);
+        assertFalse(summaries.toLowerCase().contains("clerk@123"));
+        assertFalse(summaries.toLowerCase().contains("wrongpassword1"));
+    }
+
+    @Test
+    @DisplayName("AUTH-10 成功登录会重置失败次数和锁定状态")
+    void auth10SuccessfulLoginResetsFailures() throws Exception {
+        AuthService service = new AuthService();
+        for (int i = 0; i < 4; i++) {
+            assertThrows(BusinessException.class,
+                    () -> service.login("clerk1", "WrongPassword1", "test-reset"));
+        }
+        assertEquals(1L, TestDatabase.count(
+                "SELECT COUNT(*) FROM sys_user WHERE id = 2 AND failed_login_count = 4"));
+
+        SessionUser user = service.login("clerk1", "Clerk@123", "test-reset-ok");
+
+        assertEquals(2L, user.getId());
+        assertEquals(1L, TestDatabase.count(
+                "SELECT COUNT(*) FROM sys_user WHERE id = 2 AND failed_login_count = 0 "
+                        + "AND locked_until IS NULL"));
+    }
+
+    @Test
+    @DisplayName("AUTH-11 锁定到期后允许正确密码登录并清除锁定")
+    void auth11ExpiredLockAllowsLogin() throws Exception {
+        AuthService service = new AuthService();
+        for (int i = 0; i < 5; i++) {
+            assertThrows(BusinessException.class,
+                    () -> service.login("clerk1", "WrongPassword1", "test-expired"));
+        }
+        TestDatabase.execute("UPDATE sys_user SET locked_until = ? WHERE id = 2",
+                new Timestamp(System.currentTimeMillis() - 60_000L));
+
+        SessionUser user = service.login("clerk1", "Clerk@123", "test-expired-ok");
+
+        assertEquals(2L, user.getId());
+        assertEquals(1L, TestDatabase.count(
+                "SELECT COUNT(*) FROM sys_user WHERE id = 2 AND failed_login_count = 0 "
+                        + "AND locked_until IS NULL"));
     }
 
     @Test

@@ -3,7 +3,7 @@
 - 文档版本：V1.2 增量修订
 - 初始测试日期：2026-10-29；整改验证日期：2026-12-28；第 2 轮反馈验证日期：2026-12-30
 - 测试负责人：项目开发者
-- 结论：历史 Java 自动化基线为 30/30；第 2 轮反馈修复后为 36/36；任务 3 新增 AUTH-07/AUTH-08 注销审计用例后，执行 `mvn clean package` 为 38/38 通过并生成 WAR，新增 `scripts/verify-layering.ps1` 分层检查通过。原生 MySQL 8.0.46 校验和 12 项 Playwright 矩阵（Chromium/Firefox/WebKit/Edge × 三视口）均已在最终依赖组合上重新通过；大数据量性能基准已于 2026-12-30 在当前最终基线重跑（AL-13）：100,006 个纳税人、500,012 张申报单；待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms。同日治理实验（AL-14）采用 MySQL 统计查询索引提示后：待审核中位数 0.240 ms，全量统计中位数 3,086.136 ms（接近历史基线 2,940.683 ms），经办员统计 1,549.101 ms，退化已缓解；历史退化记录与单机边界保留。OSV 重扫 24 个精确依赖后仅剩 1 条 Struts 公告，按公告适用条件确认项目未使用相关 HTTP 方法注解。
+- 结论：历史 Java 自动化基线为 30/30；第 2 轮反馈修复后为 36/36；任务 3 新增 AUTH-07/AUTH-08 注销审计用例后为 38/38 通过；任务 5 新增 AUTH-09/AUTH-10/AUTH-11 登录失败短时锁定用例后，执行 `mvn clean package` 为 41/41 通过并生成 WAR，`scripts/verify-layering.ps1` 与 `scripts/verify-mysql.ps1` 均通过。原生 MySQL 8.0.46 校验和 12 项 Playwright 矩阵（Chromium/Firefox/WebKit/Edge × 三视口）均已在最终依赖组合上重新通过；大数据量性能基准已于 2026-12-30 在当前最终基线重跑（AL-13）：100,006 个纳税人、500,012 张申报单；待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms。同日治理实验（AL-14）采用 MySQL 统计查询索引提示后：待审核中位数 0.240 ms，全量统计中位数 3,086.136 ms（接近历史基线 2,940.683 ms），经办员统计 1,549.101 ms，退化已缓解；历史退化记录与单机边界保留。OSV 重扫 24 个精确依赖后仅剩 1 条 Struts 公告，按公告适用条件确认项目未使用相关 HTTP 方法注解。
 
 ## 0. 2026-12-30 第 2 轮反馈增量证据
 
@@ -14,12 +14,13 @@
 | 分层与审计统一 | `LogoutAction` 不再直接使用 JDBC/AuditService，改调 `AuthService.logout`；Action 包无 JDBC 连接代码，业务审计均由 Service 写入 | `AuthService`、`LogoutAction`、源码检索 |
 | 申报状态机边界 | 活动重复判断覆盖 `DRAFT/PENDING_REVIEW/RETURNED/APPROVED`；曾退回的申报重新提交后仍可撤回；审核更新加入 `version` 条件 | `DeclarationDao`、`DeclarationServiceTest` DECL-05/06、`ReviewServiceTest` REVIEW-05 |
 | 演示数据链 | 12 张申报单、7 条审核记录、14 条审计日志；`TD20261003-000012` 包含提交→退回→重新提交→审核通过链 | `db/seed-demo.sql`、`seed-h2.sql`、数据库设计 §7 |
+| 登录失败短时锁定 | `sys_user` 增加 `failed_login_count`、`locked_until`；同一账号连续 5 次密码错误锁定 10 分钟，成功登录或锁定到期后清除；锁定期内写失败审计且不含密码 | `db/schema.sql`、`schema-h2.sql`、`AuthService`、`UserDao`、`AuthServiceTest` AUTH-09/10/11、`docs/测试/evidence/security/` |
 | 原生 MySQL | 最终依赖组合下 MySQL 8.0.46 的 schema、seed、`db.properties`、`TAX_DB_*`、JVM 优先级和集成查询通过 | [MySQL 原生验证报告](mysql-native-verification.md) |
 | MySQL 性能 | 2026-12-30 最终基线重跑（AL-13）：待审核 P95 726.025 → 1.584 ms；全量统计中位数 3,933.281 → 13,324.216 ms。同日治理实验（AL-14，MySQL 统计查询索引提示）：待审核中位数 0.240 ms，全量统计 3,086.136 ms（接近历史基线 2,940.683 ms），经办员统计 1,549.101 ms | [MySQL 性能报告](mysql-performance-report.md)、`docs/测试/evidence/mysql-performance/` |
 | 跨浏览器 | Playwright 1.66.1，Chromium/Firefox/WebKit/Edge（`msedge`）× 390×844、768×900、1440×900，12/12 通过 | [跨浏览器与响应式视口报告](cross-browser-mobile-report.md) |
 | 依赖安全 | OSV 重扫最终 24 个精确依赖（21 Maven + 3 npm）：OGNL 固定 3.3.6 后仅剩 Struts 6.13.0 公告；公告声明未使用 HTTP 方法注解的应用不受影响，源码无此类注解 | [安全测试报告](security-test-report.md) |
-| 最终 Java 回归 | 2026-12-30 执行 `mvn clean package`：38/38 通过，WAR 构建成功；`verify-baseline.ps1` 与新增 `verify-layering.ps1` 通过 | `target/surefire-reports/*.txt`、`target/tax-business-system.war`、`docs/测试/evidence/testing/`、`docs/测试/evidence/layering/` |
-| 文档一致性 | 2026-12-30 执行 `scripts/verify-docs-consistency.ps1`：33 项全部 PASS（POM Struts 6.13.0/OGNL 3.3.6、surefire 38/38、E2E 12/12、两份种子完整审核链、README 链接、无错误 Struts 旧版本号、性能脚本存在） | `docs/测试/evidence/consistency/` |
+| 最终 Java 回归 | 2026-12-30 执行 `mvn clean package`：41/41 通过，WAR 构建成功；`verify-baseline.ps1`、`verify-layering.ps1` 与原生 MySQL schema 复测通过（任务 5 增补 AUTH-09/10/11） | `target/surefire-reports/*.txt`、`target/tax-business-system.war`、`docs/测试/evidence/testing/`、`docs/测试/evidence/layering/` |
+| 文档一致性 | 2026-12-30 执行 `scripts/verify-docs-consistency.ps1`：33 项全部 PASS（POM Struts 6.13.0/OGNL 3.3.6、surefire 41/41、E2E 12/12、两份种子完整审核链、README 链接、无错误 Struts 旧版本号、性能脚本存在） | `docs/测试/evidence/consistency/` |
 
 证据边界：WebKit 是 Safari 兼容引擎，不等同于 macOS 真实 Safari；三个视口不等同于物理真机。性能数据来自 2026-12-30 当前最终基线的重跑（AL-13），重新生成 100,006 个纳税人、500,012 张申报单数据，并与 AL-04 历史时点结果分开记录。OSV 剩余 Struts 公告未通过升级消除（6.x 无修复版，修复版 7.5.0 需升级到 Jakarta 体系），按公告说明不适用于当前未使用 HTTP 方法注解的代码，但保留为依赖扫描记录。
 
@@ -69,14 +70,14 @@ mvn clean package
 实际结果（Surefire 报告）：
 
 ```text
-Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
 ```
 
-历史 V1.0 基线为 30/30；第 2 轮新增 DECL-05、DECL-06、REVIEW-05 等用例后为 36 个用例；任务 3 新增 AUTH-07、AUTH-08 后为 9 个测试类、38 个用例全部通过。`scripts/verify-layering.ps1` 输出 `CHECK ... : 0 matches in 17 action files` 与 `Layering check PASSED.`。
+历史 V1.0 基线为 30/30；第 2 轮新增 DECL-05、DECL-06、REVIEW-05 等用例后为 36 个用例；任务 3 新增 AUTH-07、AUTH-08 后为 9 个测试类、38 个用例；任务 5 新增 AUTH-09、AUTH-10、AUTH-11 登录失败短时锁定用例后为 9 个测试类、41 个用例全部通过。`scripts/verify-layering.ps1` 输出 `CHECK ... : 0 matches in 17 action files` 与 `Layering check PASSED.`。
 
 | 测试类 | 用例数 | 覆盖点 |
 | --- | ---: | --- |
-| `AuthServiceTest` | 8 | 登录成功加载角色/权限；密码错误写审计且不含密码；停用账号拒绝；未知账号统一错误；匿名注册创建只读账号并可登录；重复账号和弱密码校验；AUTH-07 注销写 LOGOUT 审计（operator_id/result/summary，不含密码、token、cookie）；AUTH-08 未登录注销不写审计 |
+| `AuthServiceTest` | 11 | 登录成功加载角色/权限；密码错误写审计且不含密码；停用账号拒绝；未知账号统一错误；匿名注册创建只读账号并可登录；重复账号和弱密码校验；AUTH-07 注销写 LOGOUT 审计（operator_id/result/summary，不含密码、token、cookie）；AUTH-08 未登录注销不写审计；AUTH-09 连续 5 次错误后锁定并审计；AUTH-10 成功登录重置失败次数；AUTH-11 锁定到期后允许登录并清除锁定 |
 | `PermissionServiceTest` | 4 | VIEWER 不能保存草稿；VIEWER 不能审核；ADMIN 不含 `review:manage`；CLERK 不能管理用户 |
 | `TaxpayerServiceTest` | 3 | 编号重复拒绝且数量不变；新增后可检索；停用纳税人不能新建申报 |
 | `DeclarationServiceTest` | 6 | 草稿快照与金额汇总；提交后进入待审核且重复期间被拒；撤回与已通过不可编辑；退回后可改并重提；RETURNED 仍占用活动名额；曾退回申报重提后仍可撤回 |
@@ -98,6 +99,9 @@ Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
 | AUTH-06 | 已存在账号/弱密码 | 再次注册 | 拒绝重复账号与弱密码（12345678） | 通过 |
 | AUTH-07 | CLERK 登录 | 调用 `logout(user, trace-logout-07)` | 写入 LOGOUT 审计：operator_id=2、result=SUCCESS、summary=退出登录，不含密码/token/cookie | 通过 |
 | AUTH-08 | 未登录（null 用户） | 调用 `logout(null, trace-logout-null)` | 审计总数不变，无 LOGOUT 记录 | 通过 |
+| AUTH-09 | 种子 CLERK 账号 | 连续 5 次错误密码后再用正确密码登录 | 第 6 次提示“登录失败次数过多，请稍后再试”；`failed_login_count=5` 且 `locked_until` 非空；5 条密码错误审计 + 1 条账号锁定审计，均不含密码 | 通过 |
+| AUTH-10 | 4 次错误密码 | 使用正确密码登录 | 登录成功；`failed_login_count=0` 且 `locked_until IS NULL` | 通过 |
+| AUTH-11 | 连续 5 次错误后锁定到期 | 将 `locked_until` 置为过去时间后用正确密码登录 | 登录成功并清除失败次数与锁定时间 | 通过 |
 | PERM-01 | VIEWER 登录 | 保存草稿 | `AccessDeniedException` | 通过 |
 | PERM-02 | VIEWER 登录 | 审核通过 | 拒绝 | 通过 |
 | PERM-03 | ADMIN 登录 | 审核 | 拒绝（管理员无审核权限） | 通过 |
@@ -202,13 +206,14 @@ Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
 | 多浏览器自动化 | 已执行 | 2026-12-30 最终依赖组合：Chromium、Firefox、WebKit、Edge × 三视口共 12/12 通过 |
 | 真实 Safari 与物理真机 | 未执行 | Playwright WebKit 不等同于真实 Safari；视口不等同于物理设备 |
 | 正式第三方渗透测试 | 未执行 | 已做自动化安全边界、人工复核与依赖扫描，不构成第三方认证 |
-| 最终依赖组合 Java 回归 | 已执行 | Struts 6.13.0、OGNL 3.3.6、Connector/J 8.2.0、Protobuf 3.25.5 下 `mvn clean package` 38/38 通过，WAR、基线检查与 `verify-layering.ps1` 通过 |
+| 最终依赖组合 Java 回归 | 已执行 | Struts 6.13.0、OGNL 3.3.6、Connector/J 8.2.0、Protobuf 3.25.5 下 `mvn clean package` 41/41 通过，WAR、基线检查、`verify-layering.ps1` 与原生 MySQL schema 复测通过；新增登录失败短时锁定 AUTH-09/10/11 |
+| IP/分布式登录限流、验证码、管理员解锁页面 | 未实现 | 当前仅实现单账号数据库短时锁定（5 次/10 分钟），不替代反向代理/WAF 的 IP 与分布式限流；正式部署检查清单见安全测试报告 |
 | 最终依赖组合的原生 MySQL / 浏览器 / OSV 复测 | 已执行 | MySQL 8.0.46 通过；12 项浏览器矩阵通过；OSV 24 个依赖仅剩 1 条 Struts 公告，已记录适用性边界 |
 | 邮件/短信/真实税局接口 | 不涉及 | 课程项目不接外部系统 |
 
 ## 7. 退出标准
 
-- [x] 最终 Java 自动化测试通过（38/38，9 个测试类）；Action 分层检查通过
+- [x] 最终 Java 自动化测试通过（41/41，9 个测试类）；Action 分层检查通过
 - [x] WAR 在 Tomcat 9 启动，核心页面 200
 - [x] 角色越权返回 403
 - [x] CSRF 缺失被拒绝

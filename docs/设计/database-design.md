@@ -46,6 +46,8 @@ erDiagram
         varchar password_hash
         varchar display_name
         varchar status
+        int failed_login_count
+        datetime locked_until
         datetime last_login_at
         tinyint deleted
     }
@@ -170,7 +172,7 @@ erDiagram
 
 | 表名 | 用途 | 关键约束/索引 |
 | --- | --- | --- |
-| `sys_user` | 登录账号、BCrypt 摘要、状态 | `username` 唯一；`(status, deleted)` |
+| `sys_user` | 登录账号、BCrypt 摘要、状态、连续登录失败次数、短时锁定截止时间 | `username` 唯一；`(status, deleted)` |
 | `sys_role` | 角色 ADMIN/CLERK/REVIEWER/ANALYST/VIEWER | `role_code` 唯一 |
 | `sys_permission` | 权限点，含分组与 URL 前缀 | `permission_code` 唯一；自关联父级 |
 | `sys_user_role` | 用户-角色 M:N | 复合主键；双向索引 |
@@ -183,6 +185,8 @@ erDiagram
 | `declaration_review` | 审核历史 | 申报单+审核时间索引；随申报单级联删除（仅测试/清理场景） |
 | `sys_operation_log` | 操作审计 | 时间、类型、操作人索引；操作人删除时置空 |
 | `sys_dict` | 枚举展示字典 | `(dict_type, dict_key)` 唯一 |
+
+> 登录锁定字段：`sys_user.failed_login_count INT NOT NULL DEFAULT 0` 与 `sys_user.locked_until DATETIME NULL`（H2 测试脚本为 `TIMESTAMP NULL`）用于同一账号连续 5 次密码错误后的 10 分钟短时锁定；种子脚本使用显式列清单插入，旧数据按默认值 0/NULL 兼容。该机制为应用内单账号锁定，不替代反向代理/WAF 的 IP 或分布式限流。
 
 ## 4. 关键设计决策
 
@@ -320,7 +324,8 @@ flowchart LR
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
 | MySQL 8 DDL 与演示数据 | 已通过 | 2026-12-30 `verify-mysql.ps1` 在 MySQL 8.0.46 原生实例执行 `schema.sql`、`seed-demo.sql` 及集成查询 |
-| H2 MySQL 模式建表 | 已通过 | 自动化测试使用同构脚本重建库 |
+| H2 MySQL 模式建表 | 已通过 | 自动化测试使用同构脚本重建库；登录锁定字段变更后 H2 41/41 通过 |
+| 原生 MySQL 登录锁定 schema | 已通过 | 2026-12-30 任务 5 增加 `failed_login_count`、`locked_until` 后 `verify-mysql.ps1` 复测 MySQL 8.0.46 schema/seed/Integration 1/1 通过 |
 | 外键/唯一约束 | 已通过 | 重复编号、重复提交、并发审核测试覆盖 |
 | 事务回滚 | 已通过 | 审核失败不产生半成品记录 |
 | 索引效果 | 已实测并记录取舍与缓解 | 2026-12-30 重跑（AL-13）验证待审核改善与统计退化；同日 AL-14 通过 MySQL 统计索引提示缓解退化（统计中位数 3,086.136 ms） |
