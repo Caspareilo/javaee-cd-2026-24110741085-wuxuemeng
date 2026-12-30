@@ -98,12 +98,15 @@
                             </form>
                         </c:if>
                         <form class="inline-form" method="post" action="${ctx}/admin/users/reset-password.action"
-                              data-confirm="确认重置该账号密码？若密码框留空，系统会生成一次性临时密码。">
+                              data-confirm="确认重置该账号密码？需输入当前管理员密码；若新密码框留空，系统会生成一次性临时密码。">
                             <input type="hidden" name="csrfToken" value="${csrfToken}">
                             <input type="hidden" name="id" value="${row.id}">
                             <input class="form-control form-control-sm reset-password-input" type="text"
                                    name="password" maxlength="100" placeholder="新密码（可留空）"
                                    autocomplete="new-password">
+                            <input class="form-control form-control-sm reset-password-input" type="password"
+                                   name="adminPassword" maxlength="100" placeholder="管理员当前密码" required
+                                   autocomplete="current-password">
                             <button class="btn btn-sm btn-outline-secondary" type="submit">重置密码</button>
                         </form>
                     </td>

@@ -45,12 +45,12 @@
                                 || entry.key == 'fields'
                                 || entry.key == 'approveComment'
                                 || entry.key == 'returnComment'}">
-                            <a href="#${entry.key}" data-error-link="target:${entry.key}">
+                            <a href="#<c:out value='${entry.key}'/>" data-error-link="target:<c:out value='${entry.key}'/>">
                                 <c:out value="${entry.value}"/>
                             </a>
                         </c:when>
                         <c:otherwise>
-                            <a href="#field_${entry.key}" data-error-link="target:field_${entry.key}">
+                            <a href="#field_<c:out value='${entry.key}'/>" data-error-link="target:field_<c:out value='${entry.key}'/>">
                                 <c:out value="${entry.value}"/>
                             </a>
                         </c:otherwise>

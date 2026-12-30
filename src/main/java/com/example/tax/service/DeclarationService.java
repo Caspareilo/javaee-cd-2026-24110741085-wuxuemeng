@@ -342,87 +342,91 @@ public class DeclarationService {
                 }
                 continue;
             }
-            if (value.length() > 2000) {
-                errors.put(field.getFieldCode(), field.getFieldLabel() + "内容过长");
-                continue;
-            }
-            switch (field.getFieldType()) {
-                case FormField.TYPE_TEXT:
-                    int maxLength = field.getMaxLength() == null ? 2000 : field.getMaxLength();
-                    if (value.length() > maxLength) {
-                        errors.put(field.getFieldCode(), field.getFieldLabel()
-                                + "不能超过 " + maxLength + " 个字符");
-                    }
-                    break;
-                case FormField.TYPE_INTEGER:
-                    if (!INTEGER_PATTERN.matcher(value).matches()) {
-                        errors.put(field.getFieldCode(), field.getFieldLabel() + "必须为整数");
-                    } else {
-                        checkRange(field, new BigDecimal(value), errors);
-                    }
-                    break;
-                case FormField.TYPE_AMOUNT:
-                    if (!AMOUNT_PATTERN.matcher(value).matches()) {
-                        errors.put(field.getFieldCode(),
-                                field.getFieldLabel() + "必须为不超过两位小数的非负金额");
-                    } else {
-                        checkRange(field, new BigDecimal(value), errors);
-                    }
-                    break;
-                case FormField.TYPE_DATE:
-                    if (DateUtil.parseDate(value) == null) {
-                        errors.put(field.getFieldCode(), field.getFieldLabel() + "日期格式应为 yyyy-MM-dd");
-                    }
-                    break;
-                case FormField.TYPE_RADIO:
-                    if (!field.getOptionList().contains(value)) {
-                        errors.put(field.getFieldCode(), field.getFieldLabel() + "取值不在可选范围内");
-                    }
-                    break;
-                case FormField.TYPE_MULTI:
-                    List<String> selected = splitMulti(value);
-                    if (selected.isEmpty()) {
-                        errors.put(field.getFieldCode(), field.getFieldLabel() + "至少选择一项");
-                    } else if (!field.getOptionList().containsAll(selected)) {
-                        errors.put(field.getFieldCode(), field.getFieldLabel() + "包含无效选项");
-                    }
-                    break;
-                case FormField.TYPE_BOOLEAN:
-                    if (!"true".equals(value) && !"false".equals(value)) {
-                        errors.put(field.getFieldCode(), field.getFieldLabel() + "取值不合法");
-                    }
-                    break;
-                default:
-                    errors.put(field.getFieldCode(), "不支持的字段类型");
+            String error = validateNonEmptyValue(field, value);
+            if (error != null) {
+                errors.put(field.getFieldCode(), error);
             }
         }
         return errors;
     }
 
-    private void checkRange(FormField field, BigDecimal value, Map<String, String> errors) {
+    private String validateNonEmptyValue(FormField field, String value) {
+        if (value.length() > 2000) {
+            return field.getFieldLabel() + "内容过长";
+        }
+        switch (field.getFieldType()) {
+            case FormField.TYPE_TEXT:
+                int maxLength = field.getMaxLength() == null ? 2000 : field.getMaxLength();
+                if (value.length() > maxLength) {
+                    return field.getFieldLabel() + "不能超过 " + maxLength + " 个字符";
+                }
+                return null;
+            case FormField.TYPE_INTEGER:
+                if (!INTEGER_PATTERN.matcher(value).matches()) {
+                    return field.getFieldLabel() + "必须为整数";
+                }
+                return rangeError(field, new BigDecimal(value));
+            case FormField.TYPE_AMOUNT:
+                if (!AMOUNT_PATTERN.matcher(value).matches()) {
+                    return field.getFieldLabel() + "必须为不超过两位小数的非负金额";
+                }
+                return rangeError(field, new BigDecimal(value));
+            case FormField.TYPE_DATE:
+                if (DateUtil.parseDate(value) == null) {
+                    return field.getFieldLabel() + "日期格式应为 yyyy-MM-dd";
+                }
+                return null;
+            case FormField.TYPE_RADIO:
+                if (!field.getOptionList().contains(value)) {
+                    return field.getFieldLabel() + "取值不在可选范围内";
+                }
+                return null;
+            case FormField.TYPE_MULTI:
+                List<String> selected = splitMulti(value);
+                if (selected.isEmpty()) {
+                    return field.getFieldLabel() + "至少选择一项";
+                }
+                if (!field.getOptionList().containsAll(selected)) {
+                    return field.getFieldLabel() + "包含无效选项";
+                }
+                return null;
+            case FormField.TYPE_BOOLEAN:
+                if (!"true".equals(value) && !"false".equals(value)) {
+                    return field.getFieldLabel() + "取值不合法";
+                }
+                return null;
+            default:
+                return "不支持的字段类型";
+        }
+    }
+
+    private String rangeError(FormField field, BigDecimal value) {
         if (field.getMinValue() != null && value.compareTo(field.getMinValue()) < 0) {
-            errors.put(field.getFieldCode(), field.getFieldLabel()
-                    + "不能小于 " + field.getMinValue().toPlainString());
+            return field.getFieldLabel() + "不能小于 " + field.getMinValue().toPlainString();
         }
         if (field.getMaxValue() != null && value.compareTo(field.getMaxValue()) > 0) {
-            errors.put(field.getFieldCode(), field.getFieldLabel()
-                    + "不能大于 " + field.getMaxValue().toPlainString());
+            return field.getFieldLabel() + "不能大于 " + field.getMaxValue().toPlainString();
         }
+        return null;
     }
 
     private Map<String, String> normalizeValues(List<FormField> fields,
                                                 Map<String, String> input) {
         Map<String, String> values = new LinkedHashMap<>();
         Map<String, String> errors = new LinkedHashMap<>();
+        Map<String, String> source = input == null ? Map.of() : input;
         for (FormField field : fields) {
             if (!field.isEnabled()) {
                 continue;
             }
-            String raw = input.get(field.getFieldCode());
+            String raw = source.get(field.getFieldCode());
             String value = raw == null ? "" : raw.trim();
-            if (value.length() > 2000) {
-                errors.put(field.getFieldCode(), field.getFieldLabel() + "内容过长");
-                continue;
+            if (!value.isEmpty()) {
+                String error = validateNonEmptyValue(field, value);
+                if (error != null) {
+                    errors.put(field.getFieldCode(), error);
+                    continue;
+                }
             }
             values.put(field.getFieldCode(), value);
         }
@@ -434,15 +438,25 @@ public class DeclarationService {
 
     public BigDecimal computeAmount(List<FormField> fields, Map<String, String> values) {
         BigDecimal total = BigDecimal.ZERO;
+        Map<String, String> errors = new LinkedHashMap<>();
         for (FormField field : fields) {
             if (!field.isEnabled() || !FormField.TYPE_AMOUNT.equals(field.getFieldType())) {
                 continue;
             }
             String raw = values.get(field.getFieldCode());
-            if (raw == null || !AMOUNT_PATTERN.matcher(raw.trim()).matches()) {
+            if (raw == null || raw.trim().isEmpty()) {
                 continue;
             }
-            total = total.add(new BigDecimal(raw.trim()));
+            String value = raw.trim();
+            if (!AMOUNT_PATTERN.matcher(value).matches()) {
+                errors.put(field.getFieldCode(),
+                        field.getFieldLabel() + "必须为不超过两位小数的非负金额");
+                continue;
+            }
+            total = total.add(new BigDecimal(value));
+        }
+        if (!errors.isEmpty()) {
+            throw new ValidationException("申报表单内容有误", errors);
         }
         return total.setScale(2, RoundingMode.HALF_UP);
     }

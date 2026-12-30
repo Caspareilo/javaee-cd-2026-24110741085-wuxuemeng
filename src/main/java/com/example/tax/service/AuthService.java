@@ -4,6 +4,7 @@ import com.example.tax.dao.PermissionDao;
 import com.example.tax.dao.RoleDao;
 import com.example.tax.dao.UserDao;
 import com.example.tax.exception.BusinessException;
+import com.example.tax.exception.ErrorCode;
 import com.example.tax.exception.ValidationException;
 import com.example.tax.model.Role;
 import com.example.tax.model.User;
@@ -37,13 +38,14 @@ public class AuthService {
             if (!optionalUser.isPresent()) {
                 auditService.record(connection, null, "LOGIN", "SESSION", null, false,
                         "登录失败：账号或密码错误 " + trimmedUsername, traceId);
-                throw new BusinessException("账号或密码错误");
+                throw new BusinessException(ErrorCode.AUTH_INVALID_CREDENTIALS, "账号或密码错误");
             }
             User user = optionalUser.get();
             if (user.getLockedUntil() != null && user.getLockedUntil().after(now)) {
                 auditService.record(connection, null, "LOGIN", "SESSION", String.valueOf(user.getId()),
                         false, "登录失败：账号已锁定 " + trimmedUsername, traceId);
-                throw new BusinessException("登录失败次数过多，请稍后再试");
+                throw new BusinessException(ErrorCode.AUTH_ACCOUNT_LOCKED,
+                        "登录失败次数过多，请稍后再试");
             }
             boolean lockExpired = user.getLockedUntil() != null;
             int previousFailures = lockExpired ? 0 : user.getFailedLoginCount();
@@ -54,18 +56,20 @@ public class AuthService {
                 userDao.updateLoginFailure(connection, user.getId(), nextFailures, lockedUntil);
                 auditService.record(connection, null, "LOGIN", "SESSION", String.valueOf(user.getId()),
                         false, "登录失败：账号或密码错误 " + trimmedUsername, traceId);
-                throw new BusinessException("账号或密码错误");
+                throw new BusinessException(ErrorCode.AUTH_INVALID_CREDENTIALS, "账号或密码错误");
             }
             if (!user.isActive()) {
                 auditService.record(connection, null, "LOGIN", "SESSION", String.valueOf(user.getId()),
                         false, "登录失败：账号已停用 " + trimmedUsername, traceId);
-                throw new BusinessException("账号已停用，请联系系统管理员");
+                throw new BusinessException(ErrorCode.AUTH_ACCOUNT_DISABLED,
+                        "账号已停用，请联系系统管理员");
             }
             List<String> roleCodes = permissionDao.listRoleCodesByUserId(connection, user.getId());
             if (roleCodes.isEmpty()) {
                 auditService.record(connection, null, "LOGIN", "SESSION", String.valueOf(user.getId()),
                         false, "登录失败：账号无有效角色 " + trimmedUsername, traceId);
-                throw new BusinessException("账号未分配有效角色，请联系系统管理员");
+                throw new BusinessException(ErrorCode.AUTH_NO_ROLE,
+                        "账号未分配有效角色，请联系系统管理员");
             }
             List<String> permissionCodes =
                     permissionDao.listCodesByUserId(connection, user.getId());

@@ -7,13 +7,14 @@
 - 所有响应默认 `text/html;charset=UTF-8`；CSV 导出为 `text/csv;charset=UTF-8`
 - 受保护路由由 `AuthFilter` 统一拦截：未登录 GET 重定向登录页，未登录非 GET 返回 401；权限不足返回 403
 - 业务级权限（数据归属、审核人不能审核自己的申报等）在 Service 层再次校验
+- 分页统一使用 `offset`（从 0 开始）/`limit`；`page`/`size` 作为兼容参数保留，`WebUtil.pageParam` 会按 `offset` 换算页码，分页链接由 `pagination.jspf` 统一输出 `offset`/`limit`
 
 ## 1. 认证与个人中心
 
 | 方法 | 路径 | 权限 | 说明 | 成功响应 |
 | --- | --- | --- | --- | --- |
 | GET | `/auth/login.action` | 匿名 | 登录页；已登录用户直接跳转工作台 | 200 HTML |
-| POST | `/auth/login.action` | 匿名 + CSRF | 校验账号密码；停用账号拒绝；成功后轮换 Session ID | 302 `/dashboard.action` |
+| POST | `/auth/login.action` | 匿名 + CSRF | 校验账号密码；停用/锁定/无角色拒绝；成功后轮换 Session ID | 302 `/dashboard.action`；保持登录页时返回 401/423/403 |
 | GET | `/auth/register.action` | 匿名 | 打开登录页并定位“注册账号”页签 | 200 HTML |
 | POST | `/auth/register.action` | 匿名 + CSRF | 创建只读账号并固定分配 `VIEWER` 角色 | 302 登录页并预填账号 |
 | POST | `/auth/logout.action` | 登录 + CSRF | 记录退出日志、`session.invalidate()` | 302 `/auth/login.action?logout=1` |
@@ -21,7 +22,7 @@
 | GET | `/profile.action` | 登录 | 个人资料与修改密码表单 | 200 HTML |
 | POST | `/profile/password.action` | 登录 + CSRF | 校验旧密码、新密码强度与确认密码 | 302 `/profile.action` |
 
-登录失败统一提示“账号或密码错误”，不区分账号不存在与密码错误；停用账号单独提示。审计日志只记录用户名、结果、IP/追踪号，不记录密码。
+登录失败统一提示“账号或密码错误”，不区分账号不存在与密码错误，并返回 401 `AUTH_INVALID_CREDENTIALS`；连续失败锁定返回 423 `AUTH_ACCOUNT_LOCKED`；停用账号返回 403 `AUTH_ACCOUNT_DISABLED`；无有效角色返回 403 `AUTH_NO_ROLE`；空账号或空密码返回 400。审计日志只记录用户名、结果、IP/追踪号，不记录密码。
 
 注册字段为 `displayName`、`username`、`password`、`confirmPassword`。账号长度 3-64，密码至少 8 位且包含字母和数字；客户端不能提交角色字段。
 
@@ -37,15 +38,15 @@
 
 | 方法 | 路径 | 权限 | 说明 | 成功响应 |
 | --- | --- | --- | --- | --- |
-| GET | `/declarations.action` | `declaration:view` | 我的申报列表，支持 `keyword`、`status`、`page`、`size` | 200 HTML |
+| GET | `/declarations.action` | `declaration:view` | 我的申报列表，支持 `keyword`、`status`、`offset`、`limit`（兼容 `page`、`size`） | 200 HTML |
 | GET | `/declarations/create.action` | `declaration:create` | 新建表单；`taxpayerId`、`typeId` 预选 | 200 HTML |
 | GET | `/declarations/edit.action?id=` | `declaration:submit` + 数据归属 | 编辑草稿或已退回申报 | 200 HTML |
 | GET | `/declarations/detail.action?id=` | `declaration:view` + 数据范围 | 详情、表单快照、审核进度 | 200 HTML |
-| POST | `/declarations/save.action` | `declaration:create` / `declaration:submit` | 新建或更新草稿，服务端按模板校验字段 | 302 `/declarations/detail.action?id=` |
+| POST | `/declarations/save.action` | `declaration:create` / `declaration:submit` | 新建或更新草稿，服务端对非空字段校验类型、格式与范围，金额非法返回字段级错误 | 302 `/declarations/detail.action?id=` |
 | POST | `/declarations/submit.action` | `declaration:submit` + 数据归属 | 草稿/退回 → 待审核；检查重复活动申报 | 302 详情页 |
 | POST | `/declarations/withdraw.action` | `declaration:submit` + 数据归属 | 待审核 → 已撤回；已通过不可撤回 | 302 详情页 |
 
-字段命名：固定字段 `taxpayerId`、`declarationTypeId`、`periodStart`、`periodEnd`、`id`；动态字段 `field_<field_code>`。金额字段按 `DECIMAL(18,2)` 解析，空值与非法数字返回字段级错误。
+字段命名：固定字段 `taxpayerId`、`declarationTypeId`、`periodStart`、`periodEnd`、`id`；动态字段 `field_<field_code>`。金额字段按 `DECIMAL(18,2)` 解析，必须为非负且不超过两位小数并位于模板范围内；草稿与提交的非法输入均返回字段级错误。
 
 状态机：`DRAFT → PENDING_REVIEW → APPROVED | RETURNED | WITHDRAWN`，`RETURNED → PENDING_REVIEW`。已通过、已撤回不可编辑。
 
@@ -53,12 +54,12 @@
 
 | 方法 | 路径 | 权限 | 说明 | 成功响应 |
 | --- | --- | --- | --- | --- |
-| GET | `/reviews/pending.action` | `review:manage` | 待审核列表，支持分页 | 200 HTML |
+| GET | `/reviews/pending.action` | `review:manage` | 待审核列表，支持 `offset`/`limit` 分页（兼容 `page`/`size`） | 200 HTML |
 | GET | `/reviews/detail.action?id=` | `review:manage` | 审核详情：摘要、表单内容、审核历史 | 200 HTML |
 | POST | `/reviews/approve.action` | `review:manage` | 通过；审核人不得为申报创建人 | 302 `/reviews/pending.action` |
-| POST | `/reviews/return.action` | `review:manage` | 退回；`comment` 必填 | 302 `/reviews/pending.action` |
+| POST | `/reviews/return.action` | `review:manage` | 退回；`comment` 必填；同一申报累计退回最多 3 次 | 302 `/reviews/pending.action` |
 
-审核操作使用事务 + 条件更新（`WHERE status='PENDING_REVIEW' AND version=?`）。受影响行数为 0 时提示“申报状态已变化，请刷新后重试”，不产生半成品审核记录。
+审核操作使用事务 + 条件更新（`WHERE status='PENDING_REVIEW' AND version=?`）。受影响行数为 0 时提示“申报状态已变化，请刷新后重试”，不产生半成品审核记录。同一申报累计退回达到 3 次后，第 4 次退回返回业务错误“该申报退回次数已达上限（最多 3 次），不能继续退回”；`declaration_review.reject_count` 记录累计退回次数。
 
 ## 5. 统计与综合查询
 
@@ -85,7 +86,7 @@ CSV 规则：
 | GET | `/taxpayers/edit.action?id=` | `taxpayer:manage` | 编辑表单 |
 | GET | `/taxpayers/detail.action?id=` | `taxpayer:view` | 详情与相关申报 |
 | POST | `/taxpayers/save.action` | `taxpayer:manage` + CSRF | 新建/更新；编号唯一 |
-| POST | `/taxpayers/status.action` | `taxpayer:manage` + CSRF | 启用/停用；停用后不能新建申报 |
+| POST | `/taxpayers/status.action` | `taxpayer:manage` + CSRF | 启用/停用；停用后不能新建申报；`DISABLED` 不能直接改回 `ACTIVE`，需走复核流程 |
 
 ## 7. 申报类型
 
@@ -119,7 +120,7 @@ CSV 规则：
 | GET | `/admin/users/edit.action?id=` | `user:manage` | 新建/编辑用户 |
 | POST | `/admin/users/save.action` | `user:manage` + CSRF | 保存用户与角色 |
 | POST | `/admin/users/status.action` | `user:manage` + CSRF | 启用/停用；不能停用自己 |
-| POST | `/admin/users/reset-password.action` | `user:manage` + CSRF | 重置为临时密码，返回一次性提示 |
+| POST | `/admin/users/reset-password.action` | `user:manage` + CSRF | 需提交 `adminPassword` 校验管理员当前密码；重置为临时密码并返回一次性提示 |
 | GET | `/admin/roles.action` | `role:manage` | 角色列表 |
 | GET | `/admin/roles/edit.action?id=` | `role:manage` | 编辑角色与权限勾选 |
 | POST | `/admin/roles/save.action` | `role:manage` + CSRF | 保存角色权限 |
@@ -136,8 +137,9 @@ CSV 规则：
 | 200 | 正常页面 | 对应 JSP |
 | 302 | POST 成功或需要登录跳转 | `Location` 指向列表/详情/登录页 |
 | 400 | 参数格式错误（如非法 ID） | 403/404/500 错误页或表单回显 |
-| 401 | 未登录访问非 GET 受保护路由 | 登录页或 403 页 |
-| 403 | 权限不足、CSRF 校验失败 | `error/403.jsp` |
+| 401 | 未登录访问非 GET 受保护路由；登录账号不存在或密码错误（`AUTH_INVALID_CREDENTIALS`） | 登录页或 403 页 |
+| 403 | 权限不足、CSRF 校验失败；登录账号停用（`AUTH_ACCOUNT_DISABLED`）或无有效角色（`AUTH_NO_ROLE`） | `error/403.jsp` 或登录页错误提示 |
+| 423 | 登录连续失败触发账号短时锁定（`AUTH_ACCOUNT_LOCKED`） | 登录页错误提示 |
 | 404 | 未知路由/资源不存在 | `error/404.jsp` |
 | 500 | 未预期异常 | `error/500.jsp`，仅显示追踪号，不输出堆栈/SQL |
 

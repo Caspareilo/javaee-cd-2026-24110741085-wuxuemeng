@@ -2,6 +2,7 @@ package com.example.tax.service;
 
 import com.example.tax.dto.AuditLogFilter;
 import com.example.tax.exception.BusinessException;
+import com.example.tax.exception.ErrorCode;
 import com.example.tax.exception.ValidationException;
 import com.example.tax.model.OperationLog;
 import com.example.tax.security.SessionUser;
@@ -198,6 +199,31 @@ class AuthServiceTest extends DatabaseTestBase {
         assertEquals(1L, TestDatabase.count(
                 "SELECT COUNT(*) FROM sys_user WHERE id = 2 AND failed_login_count = 0 "
                         + "AND locked_until IS NULL"));
+    }
+
+    @Test
+    @DisplayName("AUTH-12 登录失败异常携带错误码与 HTTP 状态")
+    void auth12LoginErrorCodeAndHttpStatus() throws Exception {
+        AuthService service = new AuthService();
+
+        BusinessException unknown = assertThrows(BusinessException.class,
+                () -> service.login("nobody", "Nobody@123", "test-status"));
+        assertEquals(ErrorCode.AUTH_INVALID_CREDENTIALS.getCode(), unknown.getCode());
+        assertEquals(401, unknown.getHttpStatus());
+
+        BusinessException disabled = assertThrows(BusinessException.class,
+                () -> service.login("disabled1", "Disabled@123", "test-status"));
+        assertEquals(ErrorCode.AUTH_ACCOUNT_DISABLED.getCode(), disabled.getCode());
+        assertEquals(403, disabled.getHttpStatus());
+
+        for (int i = 0; i < 5; i++) {
+            assertThrows(BusinessException.class,
+                    () -> service.login("clerk1", "WrongPassword1", "test-status"));
+        }
+        BusinessException locked = assertThrows(BusinessException.class,
+                () -> service.login("clerk1", "Clerk@123", "test-status"));
+        assertEquals(ErrorCode.AUTH_ACCOUNT_LOCKED.getCode(), locked.getCode());
+        assertEquals(423, locked.getHttpStatus());
     }
 
     @Test

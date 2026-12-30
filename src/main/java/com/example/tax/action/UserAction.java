@@ -55,9 +55,11 @@ public class UserAction extends BaseAction {
                         WebUtil.trim(request, "status"), traceId(request));
                 WebUtil.redirectWithSuccess(request, response, "/admin/users.action", "用户状态已更新");
             } else if ("/reset-password".equals(path)) {
+                String adminPassword = request.getParameter("adminPassword") == null
+                        ? "" : request.getParameter("adminPassword");
                 String generated = userService.resetPassword(actor,
                         WebUtil.longParam(request, "id", 0),
-                        WebUtil.trim(request, "password"), traceId(request));
+                        WebUtil.trim(request, "password"), adminPassword, traceId(request));
                 WebUtil.redirectWithSuccess(request, response, "/admin/users.action",
                         "密码已重置。新密码（仅显示一次）：" + generated);
             } else {

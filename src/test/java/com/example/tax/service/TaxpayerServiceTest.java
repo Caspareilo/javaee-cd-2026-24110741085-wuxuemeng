@@ -3,6 +3,7 @@ package com.example.tax.service;
 import com.example.tax.dto.DeclarationForm;
 import com.example.tax.dto.Page;
 import com.example.tax.dto.TaxpayerFilter;
+import com.example.tax.exception.BusinessException;
 import com.example.tax.exception.ValidationException;
 import com.example.tax.model.Taxpayer;
 import com.example.tax.support.DatabaseTestBase;
@@ -70,5 +71,17 @@ class TaxpayerServiceTest extends DatabaseTestBase {
                 () -> new DeclarationService().saveDraft(clerk(), form, "test-trace"));
         assertEquals("纳税人已停用", exception.getMessage());
         assertNotNull(exception.getFieldErrors().get("taxpayerId"));
+    }
+
+    @Test
+    @DisplayName("TAX-04 已停用纳税人不能直接恢复启用")
+    void tax04DisabledCannotReactivate() throws Exception {
+        TaxpayerService service = new TaxpayerService();
+        service.setStatus(admin(), 3L, "DISABLED", "test-trace");
+
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> service.setStatus(admin(), 3L, "ACTIVE", "test-trace"));
+        assertTrue(exception.getMessage().contains("不能直接启用"));
+        assertEquals("DISABLED", service.findById(3L).getRegistrationStatus());
     }
 }

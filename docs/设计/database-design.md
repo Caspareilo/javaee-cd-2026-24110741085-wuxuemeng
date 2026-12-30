@@ -182,11 +182,13 @@ erDiagram
 | `form_template` | 模板主表，同编码多版本 | `(template_code, version_no)` 唯一；`(type,status)` |
 | `form_field` | 动态字段定义 | `(template_id, field_code)` 唯一；模板删除级联字段 |
 | `tax_declaration` | 申报单 | `declaration_no` 唯一；纳税人+类型+期间索引；状态索引；待审核复合索引 `idx_declaration_pending_review (deleted, status, submitted_at, id)` |
-| `declaration_review` | 审核历史 | 申报单+审核时间索引；随申报单级联删除（仅测试/清理场景） |
+| `declaration_review` | 审核历史，含累计退回次数 `reject_count` | 申报单+审核时间索引；随申报单级联删除（仅测试/清理场景） |
 | `sys_operation_log` | 操作审计 | 时间、类型、操作人索引；操作人删除时置空 |
 | `sys_dict` | 枚举展示字典 | `(dict_type, dict_key)` 唯一 |
 
 > 登录锁定字段：`sys_user.failed_login_count INT NOT NULL DEFAULT 0` 与 `sys_user.locked_until DATETIME NULL`（H2 测试脚本为 `TIMESTAMP NULL`）用于同一账号连续 5 次密码错误后的 10 分钟短时锁定；种子脚本使用显式列清单插入，旧数据按默认值 0/NULL 兼容。该机制为应用内单账号锁定，不替代反向代理/WAF 的 IP 或分布式限流。
+>
+> 退回次数字段：`declaration_review.reject_count INT NOT NULL DEFAULT 0`（`db/schema.sql` 与 `src/test/resources/schema-h2.sql` 同步）。`RETURN` 记录写入累计退回次数，`APPROVE` 记录保留此前累计值；同一申报累计退回最多 3 次，由 `ReviewService` 在事务内校验。
 
 ## 4. 关键设计决策
 
@@ -247,7 +249,8 @@ stateDiagram-v2
 4. 同一纳税人 + 同一申报类型 + 同一所属期，只能存在一条“活动”申报（`DRAFT/PENDING_REVIEW/RETURNED/APPROVED`）；`WITHDRAWN` 不占用名额。
 5. 审核人不能审核自己创建的申报。
 6. 审核通过/退回使用条件更新：`UPDATE ... WHERE id=? AND status='PENDING_REVIEW' AND version=?`，受影响行数为 0 视为并发冲突。
-7. 所有状态变更在一个事务内完成：更新申报单 + 插入审核记录 + 写操作日志。
+7. 同一申报累计退回最多 3 次；第 4 次退回被拒绝，`declaration_review.reject_count` 记录累计退回次数。
+8. 所有状态变更在一个事务内完成：更新申报单 + 插入审核记录 + 写操作日志。
 
 ### 4.4 唯一性与并发
 
@@ -324,7 +327,7 @@ flowchart LR
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
 | MySQL 8 DDL 与演示数据 | 已通过 | 2026-12-30 `verify-mysql.ps1` 在 MySQL 8.0.46 原生实例执行 `schema.sql`、`seed-demo.sql` 及集成查询 |
-| H2 MySQL 模式建表 | 已通过 | 自动化测试使用同构脚本重建库；登录锁定字段变更后 H2 41/41 通过 |
+| H2 MySQL 模式建表 | 已通过 | 自动化测试使用同构脚本重建库；登录锁定、退回次数字段变更后 H2 46/46 通过 |
 | 原生 MySQL 登录锁定 schema | 已通过 | 2026-12-30 任务 5 增加 `failed_login_count`、`locked_until` 后 `verify-mysql.ps1` 复测 MySQL 8.0.46 schema/seed/Integration 1/1 通过 |
 | 外键/唯一约束 | 已通过 | 重复编号、重复提交、并发审核测试覆盖 |
 | 事务回滚 | 已通过 | 审核失败不产生半成品记录 |

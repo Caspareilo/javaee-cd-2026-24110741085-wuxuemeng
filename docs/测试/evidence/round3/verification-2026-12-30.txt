@@ -1,0 +1,46 @@
+Task 3rd-review remediation evidence - 2026-12-30
+Baseline commit: 1f572da (working tree changes not committed; PPT unchanged)
+
+Command: mvn -o clean package
+[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building war: E:\2026-2\Java EE\target\tax-business-system.war
+[INFO] BUILD SUCCESS
+
+Surefire suites:
+AuthServiceTest tests=12 failures=0 errors=0 skipped=0
+DeclarationServiceTest tests=7 failures=0 errors=0 skipped=0
+ReviewServiceTest tests=6 failures=0 errors=0 skipped=0
+TaxpayerServiceTest tests=4 failures=0 errors=0 skipped=0
+UserServiceTest tests=1 failures=0 errors=0 skipped=0
+AuditServiceTest tests=2 failures=0 errors=0 skipped=0
+PermissionServiceTest tests=4 failures=0 errors=0 skipped=0
+SearchServiceTest tests=4 failures=0 errors=0 skipped=0
+StatisticsServiceTest tests=5 failures=0 errors=0 skipped=0
+CsvUtilTest tests=1 failures=0 errors=0 skipped=0
+
+Total: 46 tests, 0 failures+errors+skipped across 10 suites.
+New tests: TAX-04, DECL-07, REVIEW-06, AUTH-12, USER-01.
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-layering.ps1
+CHECK Db.getConnection : 0 matches in 17 action files
+CHECK PreparedStatement : 0 matches in 17 action files
+CHECK java.sql.Connection : 0 matches in 17 action files
+CHECK auditService.record : 0 matches in 17 action files
+Layering check PASSED.
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-baseline.ps1
+Java EE 8 baseline check PASSED.
+Java 11 | Servlet 4.0 / javax.servlet | Tomcat 9.0.123 | Maven 3.8+ | MySQL 8.0.46
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-docs-consistency.ps1
+Docs consistency check PASSED. Checks: 33 | Java tests: 46/46 | E2E: 12/12
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-mysql.ps1
+Native MySQL 8 verification PASSED.
+Version: 8.0.46 | Schema/seed: PASS | db.properties: PASS | TAX_DB_*: PASS | JVM > environment > file: PASS | Integration: 1/1
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\run-e2e.ps1
+Running 12 tests using 3 workers
+12 passed (2.7m)
+Cross-browser E2E matrix PASSED.
+Runtime log sensitive-value check PASSED.

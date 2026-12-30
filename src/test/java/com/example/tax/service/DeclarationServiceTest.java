@@ -2,6 +2,7 @@ package com.example.tax.service;
 
 import com.example.tax.dto.DeclarationForm;
 import com.example.tax.exception.BusinessException;
+import com.example.tax.exception.ValidationException;
 import com.example.tax.model.TaxDeclaration;
 import com.example.tax.security.SessionUser;
 import com.example.tax.support.DatabaseTestBase;
@@ -125,6 +126,21 @@ class DeclarationServiceTest extends DatabaseTestBase {
         service.withdraw(actor, 3L, "test-trace");
         assertEquals(TaxDeclaration.STATUS_WITHDRAWN,
                 service.findDetail(3L, actor).getStatus());
+    }
+
+    @Test
+    @DisplayName("DECL-07 草稿保存校验金额格式、负数与范围")
+    void decl07DraftRejectsInvalidAmount() throws Exception {
+        SessionUser actor = clerk();
+        DeclarationService service = new DeclarationService();
+        for (String invalid : new String[]{"-100.00", "100.123", "1000000000.00"}) {
+            DeclarationForm form = newForm(null, 1L, 1L);
+            form.getFormValues().put("sales_amount", invalid);
+            ValidationException exception = assertThrows(ValidationException.class,
+                    () -> service.saveDraft(actor, form, "test-trace"));
+            assertEquals("申报表单内容有误", exception.getMessage());
+            assertTrue(exception.getFieldErrors().containsKey("sales_amount"));
+        }
     }
 
     private DeclarationForm newForm(Long id, Long taxpayerId, Long typeId) {

@@ -17,8 +17,10 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-outline-secondary" href="${ctx}/form-templates.action">返回列表</a>
-        <a class="btn btn-outline-secondary"
-           href="${ctx}/form-templates/versions.action?code=${template.templateCode}">版本历史</a>
+        <c:url var="versionsUrl" value="/form-templates/versions.action">
+            <c:param name="code" value="${template.templateCode}"/>
+        </c:url>
+        <a class="btn btn-outline-secondary" href="${versionsUrl}">版本历史</a>
         <c:if test="${template.draft}">
             <a class="btn btn-outline-secondary" href="${ctx}/form-templates/edit.action?id=${template.id}">编辑草稿</a>
             <form class="inline-form" method="post" action="${ctx}/form-templates/publish.action"

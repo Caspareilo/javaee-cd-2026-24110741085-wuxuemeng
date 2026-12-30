@@ -115,8 +115,10 @@
                                 <button class="btn btn-sm btn-outline-secondary" type="submit">新建版本</button>
                             </form>
                         </c:if>
-                        <a class="btn btn-sm btn-link"
-                           href="${ctx}/form-templates/versions.action?code=${row.templateCode}">版本历史</a>
+                        <c:url var="versionsUrl" value="/form-templates/versions.action">
+                            <c:param name="code" value="${row.templateCode}"/>
+                        </c:url>
+                        <a class="btn btn-sm btn-link" href="${versionsUrl}">版本历史</a>
                     </td>
                 </tr>
             </c:forEach>

@@ -44,11 +44,11 @@
         </div>
         <div class="filter-field">
             <label class="form-label" for="dateFrom">开始日期</label>
-            <input class="form-control" id="dateFrom" name="dateFrom" type="date" value="${filter.dateFrom}">
+            <input class="form-control" id="dateFrom" name="dateFrom" type="date" value="<c:out value='${filter.dateFrom}'/>">
         </div>
         <div class="filter-field">
             <label class="form-label" for="dateTo">结束日期</label>
-            <input class="form-control" id="dateTo" name="dateTo" type="date" value="${filter.dateTo}">
+            <input class="form-control" id="dateTo" name="dateTo" type="date" value="<c:out value='${filter.dateTo}'/>">
         </div>
         <div class="filter-actions">
             <button class="btn btn-primary" type="submit">查询</button>

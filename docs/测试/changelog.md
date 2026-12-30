@@ -1,5 +1,27 @@
 # 变更记录
 
+## 2026-12-30 — 第 3 轮评审整改（业务规则、接口一致性、安全与测试）
+
+### 业务规则
+
+- 纳税人状态机：`TaxpayerService.validateStatusTransition` 拒绝 `DISABLED → ACTIVE`，`setStatus` 与 `update` 均校验，提示“已停用纳税人不能直接启用，请通过复核流程处理”；允许 `ACTIVE → DISABLED`。
+- 申报草稿与金额校验：`DeclarationService` 抽取 `validateNonEmptyValue`/`rangeError`，草稿对非空字段校验类型、格式与范围（不强制必填）；`computeAmount` 对非法金额抛出字段级 `ValidationException`，不再静默跳过。
+- 审核退回上限：`declaration_review` 新增 `reject_count INT NOT NULL DEFAULT 0`（MySQL 与 H2 schema 同步）；`DeclarationReview`、`ReviewDao`、`ReviewService` 支持累计退回次数，同一申报累计退回最多 3 次，第 4 次返回业务错误。
+
+### 接口与安全
+
+- 新增 `ErrorCode` 枚举；`AppException`/`BusinessException` 携带错误码与 HTTP 状态；登录失败返回 401 `AUTH_INVALID_CREDENTIALS`、423 `AUTH_ACCOUNT_LOCKED`、403 `AUTH_ACCOUNT_DISABLED`/`AUTH_NO_ROLE`，原有文案保持不变；`LoginAction` 设置响应状态与 `errorCode`，空账号/密码返回 400。
+- 管理员重置密码二次验证：`UserService.resetPassword` 新增 `adminPassword` 校验，错误或为空时拒绝且不写审计；`UserAction`、`admin/users.jsp` 增加管理员当前密码输入框。
+- 分页统一 `offset`/`limit`：`WebUtil` 新增 `limitParam`/`offsetParam`，优先解析 `offset`/`limit` 并兼容 `page`/`size`；`pagination.jspf` 输出统一分页链接。
+- JSP 输出转义加固：`search.jsp`、`admin/audit-logs.jsp` 日期回显使用 `<c:out>`；`messages.jspf` 错误键在 `href`/`data-error-link` 使用 `<c:out>`；表单模板版本历史链接使用 `<c:url>`+`<c:param>`；动态字段 `for/id/name/error id` 使用 `fn:escapeXml`。
+
+### 测试与验证
+
+- 新增 5 个用例：TAX-04、DECL-07、REVIEW-06、AUTH-12、USER-01（新增 `UserServiceTest`）；测试类由 9 个增至 10 个，`mvn clean package` 为 46/46 通过、WAR 构建成功。
+- 需求、路由接口、数据库设计、9 份终态文档同步为 46/46 与第 3 轮规则；`verify-docs-consistency.ps1` 33 项通过（`46/46`、`12/12`）。
+- 验证证据：`docs/测试/evidence/round3/verification-2026-12-30.txt`（Maven 46/46、分层、基线、文档一致性 33 项、原生 MySQL 8.0.46、E2E 12/12 与敏感日志检查）。
+- 按用户要求 PPT 暂不修改，保留原版本，待三次评语逐项复核后再处理。
+
 ## 2026-12-30 — 修复旧 Docker 数据卷 500（AL-19）
 
 - 现象：登录页/工作台 500；应用日志为旧数据卷 `tax_app` 密码与自动生成 `.env` 不一致，且旧卷缺少 `sys_user.failed_login_count`、`locked_until` 与 `tax_declaration.idx_declaration_pending_review`。

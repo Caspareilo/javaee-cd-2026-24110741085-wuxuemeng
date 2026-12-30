@@ -15,6 +15,7 @@ public class DeclarationReview {
     private String reviewComment;
     private String fromStatus;
     private String toStatus;
+    private int rejectCount;
     private Timestamp reviewedAt;
 
     public long getId() {
@@ -79,6 +80,14 @@ public class DeclarationReview {
 
     public void setToStatus(String toStatus) {
         this.toStatus = toStatus;
+    }
+
+    public int getRejectCount() {
+        return rejectCount;
+    }
+
+    public void setRejectCount(int rejectCount) {
+        this.rejectCount = rejectCount;
     }
 
     public Timestamp getReviewedAt() {

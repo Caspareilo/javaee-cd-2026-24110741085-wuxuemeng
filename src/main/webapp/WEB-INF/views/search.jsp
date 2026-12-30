@@ -77,21 +77,21 @@
         </div>
         <div class="filter-field">
             <label class="form-label" for="periodFrom">申报期间起</label>
-            <input class="form-control" id="periodFrom" name="periodFrom" type="date" value="${filter.periodFrom}">
+            <input class="form-control" id="periodFrom" name="periodFrom" type="date" value="<c:out value='${filter.periodFrom}'/>">
         </div>
         <div class="filter-field">
             <label class="form-label" for="periodTo">申报期间止</label>
-            <input class="form-control" id="periodTo" name="periodTo" type="date" value="${filter.periodTo}">
+            <input class="form-control" id="periodTo" name="periodTo" type="date" value="<c:out value='${filter.periodTo}'/>">
         </div>
         <div class="filter-field">
             <label class="form-label" for="submittedFrom">提交日期起</label>
             <input class="form-control" id="submittedFrom" name="submittedFrom" type="date"
-                   value="${filter.submittedFrom}">
+                   value="<c:out value='${filter.submittedFrom}'/>">
         </div>
         <div class="filter-field">
             <label class="form-label" for="submittedTo">提交日期止</label>
             <input class="form-control" id="submittedTo" name="submittedTo" type="date"
-                   value="${filter.submittedTo}">
+                   value="<c:out value='${filter.submittedTo}'/>">
         </div>
         <div class="filter-field">
             <label class="form-label" for="sort">排序</label>
