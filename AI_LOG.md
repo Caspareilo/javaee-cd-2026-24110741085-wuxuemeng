@@ -85,7 +85,7 @@
 | AL-15 | 2026-12-30 | L2 | Freecode | 注销审计用例与 Action 分层边界检查 | `3cb7197`；PR #7 |
 | AL-16 | 2026-12-30 | L2 | Freecode | 文档一致性与真实测试数量校验脚本 | `df4726d`、`e4a4156`；PR #8 |
 | AL-17 | 2026-12-30 | L2 | Freecode | 登录失败短时锁定与生产部署安全边界 | `4abc561`；PR #9 |
-| AL-18 | 2026-12-30 | L2 | Freecode | 启动脚本自动准备本地 .env 与仓库清理 | 分支 `chore/repo-cleanup`；PR 记录见 §4 |
+| AL-18 | 2026-12-30 | L2 | Freecode | 启动脚本自动准备本地 .env 与仓库清理 | `5dbdd10`；PR #10 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -114,6 +114,8 @@
 | PR #8 | 2026-12-30 | Merge pull request #8 from Caspareilo/chore/docs-consistency（`6508db9`） | AL-16 |
 | `4abc561` | 2026-12-30 | security(auth): add short login lockout and deployment security checklist | AL-17 |
 | PR #9 | 2026-12-30 | Merge pull request #9 from Caspareilo/security/login-lockout-hardening | AL-17 |
+| `5dbdd10` | 2026-12-30 | chore(cleanup): auto-generate local env for START.bat and clean repo artifacts | AL-18 |
+| PR #10 | 2026-12-30 | Merge pull request #10 from Caspareilo/chore/repo-cleanup | AL-18 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -383,7 +385,7 @@
 - **时间**：2026-12-30
 - **AI 工具**：Freecode（编程代理）
 - **使用级别**：L2 须声明
-- **对应提交 / PR**：分支 `chore/repo-cleanup`；提交与 PR 记录见 §4 与 `按评语修改情况.md`。
+- **对应提交 / PR**：`5dbdd10`（分支 `chore/repo-cleanup`）；PR #10 已创建并合并到 `main`。
 - **我的目标与判断**：修复 `START.bat` 因本地缺少 `.env` 直接报“缺少必填配置 MYSQL_PASSWORD”的问题，同时保持两项数据库密码必填、不提供可用的仓库默认密码、不把密码写入仓库或文档；按用户要求任务 6 不创建 `清理记录.md`，清理结果直接在聊天中报告。清理前先审计引用与占用进程，只删除已确认的临时目录、合并分支和 Maven 构建产物，保留受保护资料、历史证据与 `.work/mysql8` 缓存。
 - **我的提示与边界**：不把用户聊天中提到的密码写入仓库或脚本；不把真实密码打印到终端、日志或证据；不删除 `实验报告/`、`docs/`、`AI_LOG.md`、`按评语修改情况.md`、`DEPLOY.md`、历史证据与 `.env` 忽略规则；不删除远程 PR 分支；不重写历史或强推；清理后必须重跑全部验证。
 - **AI 给出了什么**：`scripts/start-docker.ps1` 新增 `New-RandomPassword`（RNGCryptoServiceProvider 随机字母数字 32 位）与 `Ensure-LocalEnv`：本地缺少 `.env` 时按 `.env.docker.example` 生成，仅为空白的 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 填入随机强密码并以无 BOM UTF-8 写入；已有非空值不覆盖，生成时不回显密码；保留后续必填校验。同步更新 `.env.docker.example`、README、DEPLOY、架构文档、缺陷回归 DEF-010 说明。清理阶段终止仅指向 `.work/mysql-native-*` 的遗留 mysqld 进程，删除历史 MySQL 临时目录、`e2e/test-results`、多余本地分支，并保留远程分支、受保护目录、历史证据与 `.work/mysql8`。
