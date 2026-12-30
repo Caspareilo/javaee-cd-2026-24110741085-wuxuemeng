@@ -28,7 +28,7 @@
 - `scripts/verify-baseline.ps1`：`Java EE 8 baseline check PASSED`。
 - `scripts/verify-mysql.ps1`：MySQL 8.0.46 原生验证通过，Integration 1/1。
 - `scripts/run-e2e.ps1`：`12 passed (1.7m)`，运行日志敏感值检查通过。
-- AL-04 的 500,000 行 MySQL 性能基准属于历史实测，本轮未重跑；真实 Safari、物理真机与正式第三方渗透测试仍未执行。
+- AL-04 的 500,000 行 MySQL 性能基准已由 AL-13（2026-12-30）在当前最终基线重跑；真实 Safari、物理真机与正式第三方渗透测试仍未执行。
 
 ## 2026-12-28 — 课程历史缺口整改
 

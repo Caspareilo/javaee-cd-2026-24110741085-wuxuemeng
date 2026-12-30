@@ -40,7 +40,7 @@
 | DEF-013 | 表单只有顶部消息和字段内联错误，缺少统一摘要、自动聚焦、字段跳转和完整 ARIA 关联。 | 增加可聚焦错误摘要、`data-error-link`、稳定错误 ID、`aria-invalid`、`aria-describedby`；JS 首次进入错误页聚焦摘要，点击链接聚焦字段。 | 第 1 轮九个项目覆盖摘要自动聚焦、锚点跳转、申报/审核错误和字段 ARIA 关联，9/9 通过；第 2 轮矩阵扩展为 12 项目后 12/12 通过。 |
 | DEF-014 | 审核退回意见为空时前端或路径行为不一致，错误页无法稳定保留已填内容。 | `ReviewService` 以 `ValidationException` 执行服务端必填校验；Action 通过 flash 错误保留意见并回显摘要。 | Playwright 空意见退回显示 `returnComment` 摘要错误；填写意见后审核流程成功。 |
 | DEF-015 | Playwright 旧测试点击纳税人保存时误匹配顶栏“退出”，WebKit 登录后立即读取 Cookie 存在竞态；会话固定步骤直接 GET 退出不符合真实 POST 流程。 | 限定保存按钮表单作用域；登录后等待 `dashboard.action` 再读取 Cookie；改用顶栏 POST 退出表单。 | 第 1 轮修复后九项目矩阵 9/9 通过；第 2 轮最终依赖组合 12/12 通过，运行日志敏感值检查通过。 |
-| DEF-016 | 数据库统计迁移和待审核索引优化后，全量统计查询因优化器选择新索引而退化。 | 唯一保留 `idx_declaration_pending_review` 解决待审核列表；撤掉无收益或造成退化的其他候选索引。 | AL-04 历史实测：100,006 个纳税人、500,012 张申报单；待审核 P95 从 1,005.600 ms 降至 1.196 ms，但全量统计中位数从 2,940.683 ms 升至 8,393.996 ms；作为真实性能取舍保留并记录，本轮未重跑该基准。 |
+| DEF-016 | 数据库统计迁移和待审核索引优化后，全量统计查询因优化器选择新索引而退化。 | 唯一保留 `idx_declaration_pending_review` 解决待审核列表；撤掉无收益或造成退化的其他候选索引。 | AL-04 历史实测（2026-12-28）：100,006 个纳税人、500,012 张申报单；待审核 P95 从 1,005.600 ms 降至 1.196 ms，但全量统计中位数从 2,940.683 ms 升至 8,393.996 ms。2026-12-30 当前最终基线重跑（AL-13）：待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms，结论方向一致；作为真实性能取舍保留并记录。 |
 | DEF-017 | OSV 首次依赖查询发现 22 个 Maven 漏洞记录，涉及 Struts、Commons、MySQL Connector/J、Protobuf 等，其中 4 个 Critical、14 个 High、4 个 Moderate；升级 Struts 后首轮重扫又发现 OGNL 3.3.5 的 Moderate 公告 GHSA-crwc-vw2r-qr6m。 | Struts 升至 6.13.0，Connector/J 升至 8.2.0，Protobuf 固定到 3.25.5，OGNL 通过 `dependencyManagement` 固定到 3.3.6。 | 2026-12-30 最终依赖组合：`mvn clean package` 36/36、WAR 与基线通过；原生 MySQL 通过；12 项浏览器矩阵通过；OSV 重扫 24 个依赖仅剩 Struts 6.13.0 的 GHSA-c4ww-8wjx-7f4w。公告说明未使用 HTTP 方法注解的应用不受影响，源码检索未使用相关注解；保留 1 条扫描记录，不宣称零漏洞。 |
 | DEF-018 | 注销审计写在 `LogoutAction` 中，Action 直接接触 JDBC/AuditService，破坏“Action 只编排、Service 处理业务与审计”的分层边界。 | 新增 `AuthService.logout(SessionUser, traceId)` 统一写 LOGOUT 审计；`LogoutAction` 改调 Service，移除直接 JDBC/AuditService 依赖。 | 源码检索 Action 包不再包含 JDBC 连接代码；登录/退出及会话轮换由最终 Playwright 矩阵覆盖通过。 |
 | DEF-019 | 活动重复判断未包含 `RETURNED`，同主体、同类型、同期间已有退回申报时仍可提交新申报，绕过活动名额约束。 | `DeclarationDao.existsActiveDuplicate` 覆盖 `DRAFT/PENDING_REVIEW/RETURNED/APPROVED`。 | 新增 `DECL-05`：同期间已有 RETURNED 申报时提交被拒，最终 36/36 通过。 |
@@ -66,7 +66,7 @@
 - 统计已迁移到数据库聚合，但新增待审核索引使全量统计查询退化；后续应采用独立汇总表、缓存或经测量的查询策略。
 - OSV 最终重扫仍保留 1 条 Struts 6.13.0 公告 GHSA-c4ww-8wjx-7f4w；按公告说明未使用 HTTP 方法注解的应用不受影响且源码未使用，但不能宣称“扫描零记录”，7.5.0 修复版需另行评估 Jakarta 迁移。
 - 未接入真实税务机关、海外/真实税务接口、支付、电子签章、邮件或短信服务。
-- 大数据量 MySQL 性能基准为 AL-04 历史实测结果，本轮未重新生成 500,000 行数据复测。
+- 大数据量 MySQL 性能基准已按 AL-04 历史时点与 2026-12-30 重跑（AL-13）分开记录；重跑仍在单机隔离 MySQL 上完成，不等同于生产容量测试。
 
 ## 5. 本轮执行结果（2026-12-30 最终状态）
 
@@ -77,7 +77,7 @@
 | 最终依赖组合基线 | `scripts/verify-baseline.ps1`：`Java EE 8 baseline check PASSED` |
 | Playwright | Chromium/Firefox/WebKit/Edge × 三视口，`12 passed (1.7m)`，0 失败 |
 | 原生 MySQL | 最终依赖组合下 MySQL 8.0.46；schema、seed、配置文件、环境变量、JVM 优先级及真实查询通过，Integration 1/1 |
-| MySQL 性能 | AL-04 历史实测：100,006 个纳税人、500,012 张申报单；本轮未重跑 |
+| MySQL 性能 | 2026-12-30 当前最终基线重跑（AL-13）：100,006 个纳税人、500,012 张申报单；待审核 P95 726.025 → 1.584 ms；全量统计中位数 3,933.281 → 13,324.216 ms；证据 `docs/测试/evidence/mysql-performance/` |
 | 依赖漏洞扫描 | 最终 24 个精确依赖（21 Maven + 3 npm）：仅 1 条 Struts 6.13.0 公告；OGNL 3.3.6 无命中 |
 | 运行日志敏感值 | 最终 12 项矩阵结束后检查通过 |
 | Compose 配置 | 缺密码拒绝配置、临时占位值展开与挂载路径检查为历史已执行项；本轮未重复启动容器 |
