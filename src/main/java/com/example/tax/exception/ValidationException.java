@@ -15,7 +15,7 @@ public class ValidationException extends AppException {
     }
 
     public ValidationException(String message, Map<String, String> fieldErrors) {
-        super("VALIDATION_ERROR", message);
+        super(ErrorCode.VALIDATION_ERROR, message);
         this.fieldErrors = Collections.unmodifiableMap(new LinkedHashMap<>(fieldErrors));
     }
 

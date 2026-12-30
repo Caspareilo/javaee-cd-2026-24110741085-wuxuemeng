@@ -44,6 +44,7 @@ public class LoginAction extends BaseAction {
         request.setAttribute("username", username);
         if (username.isEmpty() || password.isEmpty()) {
             request.setAttribute("errorMessage", "请输入账号和密码");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             forward(request, response, "login.jsp");
             return;
         }
@@ -67,7 +68,9 @@ public class LoginAction extends BaseAction {
                 WebUtil.redirect(request, response, "/dashboard.action");
             }
         } catch (BusinessException e) {
+            response.setStatus(e.getHttpStatus());
             request.setAttribute("errorMessage", e.getMessage());
+            request.setAttribute("errorCode", e.getCode());
             forward(request, response, "login.jsp");
         } catch (SQLException e) {
             renderServerError(request, response, e);

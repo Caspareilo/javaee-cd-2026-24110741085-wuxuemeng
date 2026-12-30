@@ -184,6 +184,7 @@ CREATE TABLE declaration_review (
     review_comment VARCHAR(1000) NULL,
     from_status    VARCHAR(20)   NOT NULL,
     to_status      VARCHAR(20)   NOT NULL,
+    reject_count   INT           NOT NULL DEFAULT 0,
     reviewed_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_review_declaration FOREIGN KEY (declaration_id)

@@ -39,7 +39,7 @@ public class DeclarationTypeAction extends BaseAction {
                 String keyword = WebUtil.trim(request, "keyword");
                 String enabled = WebUtil.trim(request, "enabled");
                 Page<DeclarationType> pageData = typeService.list(keyword, enabled,
-                        WebUtil.pageParam(request), WebUtil.pageSizeParam(request));
+                        WebUtil.offsetParam(request), WebUtil.limitParam(request));
                 request.setAttribute("pageData", pageData);
                 request.setAttribute("keyword", keyword);
                 request.setAttribute("enabledFilter", enabled);

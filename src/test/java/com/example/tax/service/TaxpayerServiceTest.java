@@ -3,6 +3,7 @@ package com.example.tax.service;
 import com.example.tax.dto.DeclarationForm;
 import com.example.tax.dto.Page;
 import com.example.tax.dto.TaxpayerFilter;
+import com.example.tax.exception.BusinessException;
 import com.example.tax.exception.ValidationException;
 import com.example.tax.model.Taxpayer;
 import com.example.tax.support.DatabaseTestBase;
@@ -30,7 +31,7 @@ class TaxpayerServiceTest extends DatabaseTestBase {
         ValidationException exception = assertThrows(ValidationException.class,
                 () -> new TaxpayerService().create(admin(), taxpayer, "test-trace"));
         assertEquals("纳税人编号已存在", exception.getMessage());
-        assertEquals(6L, new TaxpayerService().list(new TaxpayerFilter(), 1, 20).getTotal());
+        assertEquals(6L, new TaxpayerService().list(new TaxpayerFilter(), 0, 20).getTotal());
     }
 
     @Test
@@ -50,7 +51,7 @@ class TaxpayerServiceTest extends DatabaseTestBase {
 
         TaxpayerFilter filter = new TaxpayerFilter();
         filter.setKeyword("新程测试");
-        Page<Taxpayer> page = new TaxpayerService().list(filter, 1, 10);
+        Page<Taxpayer> page = new TaxpayerService().list(filter, 0, 10);
         assertEquals(1L, page.getTotal());
         assertEquals("DEMO-NEW-001", page.getItems().get(0).getTaxpayerCode());
     }
@@ -70,5 +71,17 @@ class TaxpayerServiceTest extends DatabaseTestBase {
                 () -> new DeclarationService().saveDraft(clerk(), form, "test-trace"));
         assertEquals("纳税人已停用", exception.getMessage());
         assertNotNull(exception.getFieldErrors().get("taxpayerId"));
+    }
+
+    @Test
+    @DisplayName("TAX-04 已停用纳税人不能直接恢复启用")
+    void tax04DisabledCannotReactivate() throws Exception {
+        TaxpayerService service = new TaxpayerService();
+        service.setStatus(admin(), 3L, "DISABLED", "test-trace");
+
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> service.setStatus(admin(), 3L, "ACTIVE", "test-trace"));
+        assertTrue(exception.getMessage().contains("不能直接启用"));
+        assertEquals("DISABLED", service.findById(3L).getRegistrationStatus());
     }
 }

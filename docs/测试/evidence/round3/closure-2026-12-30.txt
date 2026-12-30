@@ -1,0 +1,39 @@
+Third-review closure evidence - 2026-12-30
+Implementation commit: 486e30b (follow-up to 5153331)
+
+Command: mvn -o clean package
+Result:
+- Tests run: 46, Failures: 0, Errors: 0, Skipped: 0
+- Building war: E:\2026-2\Java EE\target\tax-business-system.war
+- BUILD SUCCESS
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-mysql.ps1
+Result:
+- Native MySQL 8 verification PASSED.
+- Version: 8.0.46 | Schema/seed: PASS | Legacy-migration: PASS
+- db.properties: PASS | TAX_DB_*: PASS | JVM > environment > file: PASS
+- Integration: 1/1
+- The verification drops declaration_review.reject_count to simulate an old
+  database, executes the migration twice, and checks cumulative values on all
+  seven seeded review rows.
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-layering.ps1
+Result: Layering check PASSED.
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-baseline.ps1
+Result: Java EE 8 baseline check PASSED.
+
+Command: powershell -ExecutionPolicy Bypass -File .\scripts\verify-docs-consistency.ps1
+Result:
+- Docs consistency check PASSED.
+- Checks: 33 | Java tests: 46/46 | E2E: 12/12
+
+Targeted regression assertions:
+- SEARCH-03 calls the declaration service with offset=1 and limit=3 and checks
+  that the returned records equal positions 2-4 of the unfiltered offset=0 list.
+- REVIEW-06 checks the seeded RETURN and APPROVE records for declaration 12 both
+  retain cumulative reject_count=1 before exercising the fourth-return limit.
+
+Boundary: E2E and the 500,000-row performance benchmark were not rerun for this
+follow-up; their existing 12/12 and performance evidence remains separately
+recorded. No claim is made that Playwright WebKit is macOS Safari.

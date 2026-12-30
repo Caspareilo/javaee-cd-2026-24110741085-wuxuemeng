@@ -242,7 +242,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 
 - 密码 BCrypt cost 10；数据库只存 `password_hash`。
 - 登录成功先 `request.changeSessionId()`，再写入 `currentUser`，防会话固定。
-- 登录失败统一提示“账号或密码错误”；停用账号单独提示；未知账号与密码错误文案一致，降低枚举风险。
+- 登录失败统一提示“账号或密码错误”，返回 401 `AUTH_INVALID_CREDENTIALS`；停用账号返回 403 `AUTH_ACCOUNT_DISABLED`；无有效角色返回 403 `AUTH_NO_ROLE`；连续失败锁定返回 423 `AUTH_ACCOUNT_LOCKED`；未知账号与密码错误文案一致，降低枚举风险。`LoginAction` 将 `AppException` 的 HTTP 状态与错误码写入响应；空账号或空密码返回 400。
 - 同一账号连续 5 次密码错误后写入 `failed_login_count` 并在达到阈值时设置 `locked_until`（当前时间 + 10 分钟）；锁定期内拒绝登录并写失败审计（不含密码）；成功登录或锁定到期后清除失败次数与锁定时间。该机制为单账号数据库短时锁定，不替代网关级 IP/分布式限流。
 - 会话 Cookie `HttpOnly`；生产 HTTPS 时应加 `Secure`（由容器配置）。
 - 退出使用 POST + CSRF，记录日志后 `session.invalidate()`；GET 退出只重定向，不变更状态。
@@ -258,7 +258,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 ### 5.4 SQL 注入与 XSS
 
 - 所有值使用 `PreparedStatement` 参数绑定；动态 SQL 只拼接固定片段与白名单排序。
-- JSP 使用 `<c:out>` 输出用户数据；表单回显同样转义。
+- JSP 使用 `<c:out>` 输出用户数据；表单回显同样转义；日期筛选回显、错误摘要锚点与 `data-error-link` 使用 `<c:out>`；链接参数使用 `<c:url>`+`<c:param>`；动态字段 `for/id/name/aria-describedby/error id` 使用 `fn:escapeXml`。
 - 动态字段选项来自模板配置，不执行配置中的 JS/SQL/表达式。
 - CSP：`default-src 'self'`，脚本仅允许本地资源；无内联事件处理器。
 
@@ -268,6 +268,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
   - `ValidationException` → 表单回显 + 字段错误（400/200）
   - `ForbiddenException` → 403 页面
   - `NotFoundException` → 404 页面
+  - `AppException`/`BusinessException` 携带 `ErrorCode` 与 HTTP 状态（如登录失败 401/403/423），`LoginAction` 原样设置响应状态并保留错误文案
   - `SQLException` / 其他 → 500 页面，仅显示 TraceId
 - 服务端日志记录异常堆栈与 TraceId；页面不输出 SQL、路径、堆栈。
 - 审计日志字段：操作人、操作类型、对象、结果、摘要、TraceId、时间。
@@ -299,13 +300,14 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 - 用户名校验唯一；停用用户不能登录；不能停用自己。
 - 角色权限保存使用事务：先删旧关联再批量插入。
 - 角色权限编辑页按 `group_name` 分组展示，避免一长串复选框。
-- 重置密码生成临时密码，仅在 flash 中显示一次；数据库存 BCrypt 摘要。
+- 重置密码需再次提交管理员当前密码并校验，空或错误时拒绝且不写审计；通过后生成临时密码，仅在 flash 中显示一次；数据库存 BCrypt 摘要。
 
 ### 6.3 纳税人
 
 - `TaxpayerAction`：列表、创建、编辑、详情、保存、启停。
 - 字段校验：编号必填/唯一、名称必填、类型枚举、登记状态枚举、联系方式长度。
 - 停用后 `DeclarationService` 在保存草稿时拒绝。
+- 状态机限制 `DISABLED → ACTIVE` 直接恢复：`setStatus` 与 `update` 均返回业务错误，需走复核流程；允许 `ACTIVE → DISABLED`。
 - 详情页展示该纳税人最近申报，便于追溯。
 
 ### 6.4 申报类型
@@ -333,7 +335,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 - 新建流程：
   1. 选择纳税人、类型、期间；切换类型时页面重载已发布模板。
   2. 服务端按模板渲染字段；字段名 `field_<code>`。
-  3. 保存草稿时校验纳税人/类型状态、期间、动态字段、重复活动申报。
+  3. 保存草稿时校验纳税人/类型状态、期间、动态字段、重复活动申报；草稿对非空字段校验类型、格式与范围，金额必须非负且不超过两位小数并位于模板范围内，非法值返回字段级错误。
   4. 生成唯一 `declaration_no`（日期 + 随机/序列片段）。
 - 提交：仅 DRAFT/RETURNED；事务内再次检查重复；写 `submitted_at`，`version+1`。
 - 撤回：仅 PENDING_REVIEW；状态改为 WITHDRAWN。
@@ -346,6 +348,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 - 详情页展示：申报摘要、动态表单内容、审核历史时间线。
 - 通过：可选意见；退回：意见必填。
 - 审核人不能审核自己创建的申报。
+- 同一申报累计退回最多 3 次，第 4 次退回返回业务错误；`declaration_review.reject_count` 记录累计退回次数。
 - 条件更新 + 事务 + 审计；并发冲突提示刷新重试。
 - 审核历史记录 from/to 状态、审核人、意见、时间。
 
@@ -364,6 +367,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 ### 6.9 综合查询、导出、审计
 
 - `SearchAction` 支持：关键字（申报编号/纳税人编号/名称）、纳税人、类型、状态、期间、经办人、提交日期范围、分页。
+- 分页统一 `offset`/`limit`：Action 将零基 `offset` 和 `limit` 直接传入 Service/DAO，支持非整页偏移；`page`/`size` 作为兼容参数换算为零基偏移，`pagination.jspf` 使用 Page 保存的真实偏移生成上一页/下一页。
 - 数据范围：CLERK 只看本人；REVIEWER/ANALYST/ADMIN 看全量。
 - CSV 导出使用同一筛选条件；权限与行数限制；审计留痕。
 - `AuditLogAction` 支持操作类型、结果、时间、关键字筛选。
@@ -392,12 +396,12 @@ stateDiagram-v2
 
 | 当前 | 操作 | 目标 | 校验 |
 | --- | --- | --- | --- |
-| DRAFT | 保存 | DRAFT | 创建人、模板有效、字段合法 |
+| DRAFT | 保存 | DRAFT | 创建人、模板有效、非空字段类型/格式/范围合法、金额非负且不超过两位小数 |
 | DRAFT | 提交 | PENDING_REVIEW | 无重复活动申报、字段完整 |
 | RETURNED | 保存 | RETURNED | 创建人、字段合法 |
 | RETURNED | 提交 | PENDING_REVIEW | 重新校验重复与字段 |
 | PENDING_REVIEW | 通过 | APPROVED | 有审核权限、非本人、version 匹配 |
-| PENDING_REVIEW | 退回 | RETURNED | 意见必填、version 匹配 |
+| PENDING_REVIEW | 退回 | RETURNED | 意见必填、version 匹配、同一申报累计退回未达 3 次 |
 | PENDING_REVIEW | 撤回 | WITHDRAWN | 创建人、当前为待审核；历史审核记录不阻止撤回 |
 | APPROVED | 编辑/撤回 | 禁止 | — |
 | WITHDRAWN | 编辑/恢复 | 禁止 | 需重新申报则新建 |
@@ -490,7 +494,7 @@ mvn clean package
 ### 10.1 自动化
 
 - JUnit 5 + H2 覆盖登录、停用、权限、纳税人、申报状态机、审核并发/自审、统计口径与数据范围、查询、审计和 CSV 转义。
-- 第 1 轮新增统计空范围、无数据月份、除零、月度左闭边界和金额精度测试，以及并发注册角色关联修复测试；第 2 轮新增 RETURNED 占活动名额（DECL-05）、曾退回申报重提后可撤回（DECL-06）、审核版本条件（REVIEW-05）；任务 3 新增 AUTH-07/AUTH-08 注销审计用例后为 38/38；任务 5 新增 AUTH-09/AUTH-10/AUTH-11 登录失败短时锁定用例后最终为 9 个测试类 41/41 通过。
+- 第 1 轮新增统计空范围、无数据月份、除零、月度左闭边界和金额精度测试，以及并发注册角色关联修复测试；第 2 轮新增 RETURNED 占活动名额（DECL-05）、曾退回申报重提后可撤回（DECL-06）、审核版本条件（REVIEW-05）；任务 3 新增 AUTH-07/AUTH-08 注销审计用例后为 38/38；任务 5 新增 AUTH-09/AUTH-10/AUTH-11 登录失败短时锁定用例后为 41/41；第 3 轮新增 TAX-04、DECL-07、REVIEW-06、AUTH-12、USER-01 后最终为 10 个测试类 46/46 通过。
 - `scripts/verify-mysql.ps1` 使用原生 MySQL 8 验证 schema、seed、三种配置来源及优先级，并运行 `MySqlIntegrationIT`。
 - `scripts/run-mysql-performance.ps1` 在 500,000 量级申报数据上比较待审核列表和九个代表查询；该基准为 AL-04 历史实测，第 2 轮未重跑。
 

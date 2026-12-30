@@ -85,6 +85,39 @@ class ReviewServiceTest extends DatabaseTestBase {
     }
 
     @Test
+    @DisplayName("REVIEW-06 同一申报累计退回超过三次时拒绝继续退回")
+    void review06ReturnLimit() throws Exception {
+        ReviewService service = new ReviewService();
+        DeclarationService declarationService = new DeclarationService();
+        SessionUser reviewer = reviewer();
+        SessionUser clerk = clerk();
+
+        assertEquals(1L, TestDatabase.count(
+                "SELECT MAX(reject_count) FROM declaration_review "
+                        + "WHERE declaration_id = 12"));
+        assertEquals(1L, TestDatabase.count(
+                "SELECT reject_count FROM declaration_review WHERE id = 7"));
+
+        for (int i = 1; i <= 3; i++) {
+            service.returnForRevision(reviewer, 2L, "第 " + i + " 次退回", "test-trace");
+            declarationService.submit(clerk, 2L, "test-trace");
+        }
+        assertEquals(TaxDeclaration.STATUS_PENDING,
+                service.findForReview(reviewer, 2L).getStatus());
+
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> service.returnForRevision(reviewer, 2L, "第 4 次退回", "test-trace"));
+        assertTrue(exception.getMessage().contains("退回次数已达上限"));
+        assertEquals(TaxDeclaration.STATUS_PENDING,
+                service.findForReview(reviewer, 2L).getStatus());
+        assertEquals(3L, TestDatabase.count(
+                "SELECT COUNT(*) FROM declaration_review "
+                        + "WHERE declaration_id = 2 AND review_action = 'RETURN'"));
+        assertEquals(3L, TestDatabase.count(
+                "SELECT MAX(reject_count) FROM declaration_review WHERE declaration_id = 2"));
+    }
+
+    @Test
     @DisplayName("REVIEW-05 审核条件更新必须匹配版本号")
     void review05VersionGuard() throws Exception {
         DeclarationDao dao = new DeclarationDao();

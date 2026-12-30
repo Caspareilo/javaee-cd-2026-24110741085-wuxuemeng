@@ -200,6 +200,29 @@ try {
     Invoke-MySql -Port $port -User root -Password $rootPassword -Sql $schema | Out-Null
     Invoke-MySql -Port $port -User root -Password $rootPassword `
         -Database 'tax_demo' -Sql $seed | Out-Null
+
+    Invoke-MySql -Port $port -User root -Password $rootPassword `
+        -Database 'tax_demo' -Sql 'ALTER TABLE declaration_review DROP COLUMN reject_count' |
+        Out-Null
+    $migration = [System.IO.File]::ReadAllText(
+        (Join-Path $ProjectRoot 'db\migrations\20261230-add-declaration-review-reject-count.sql'),
+        $utf8)
+    Invoke-MySql -Port $port -User root -Password $rootPassword `
+        -Database 'tax_demo' -Sql $migration | Out-Null
+    Invoke-MySql -Port $port -User root -Password $rootPassword `
+        -Database 'tax_demo' -Sql $migration | Out-Null
+    $migrationState = Invoke-MySql -Port $port -User root -Password $rootPassword `
+        -Database 'tax_demo' -Sql (
+            "SELECT 'MIGRATION_OK' WHERE " +
+            "(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='tax_demo' " +
+            "AND table_name='declaration_review' AND column_name='reject_count') = 1 " +
+            "AND (SELECT GROUP_CONCAT(CONCAT(id, ':', reject_count) ORDER BY id) " +
+            "FROM declaration_review) = '1:1,2:0,3:0,4:0,5:0,6:1,7:1';"
+        )
+    if ($migrationState -notmatch 'MIGRATION_OK') {
+        throw 'Legacy schema migration did not add or backfill reject_count correctly.'
+    }
+
     Invoke-MySql -Port $port -User root -Password $rootPassword -Sql (
         "GRANT SELECT, INSERT, UPDATE, DELETE ON tax_demo.* TO 'tax_app'@'127.0.0.1'; FLUSH PRIVILEGES;"
     ) | Out-Null
@@ -246,7 +269,7 @@ try {
     }
 
     Write-Output 'Native MySQL 8 verification PASSED.'
-    Write-Output "Version: $mysqlVersion | Schema/seed: PASS | db.properties: PASS | TAX_DB_*: PASS | JVM > environment > file: PASS | Integration: 1/1"
+    Write-Output "Version: $mysqlVersion | Schema/seed: PASS | Legacy-migration: PASS | db.properties: PASS | TAX_DB_*: PASS | JVM > environment > file: PASS | Integration: 1/1"
 } finally {
     foreach ($name in @('TAX_DB_URL', 'TAX_DB_USERNAME', 'TAX_DB_PASSWORD',
         'TAX_DB_DRIVER')) {

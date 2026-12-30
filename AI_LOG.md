@@ -1,7 +1,7 @@
 # AI 协作记录（AI_LOG）
 
 - 作者：吴学孟（24 软工 2 班，24110741085）
-- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2）；2026-12-30 第 2 轮反馈整改（AL-12，基于 `main` 的 `d024734` 新建 `fix/feedback-round2` 分支，PR #3 已合并为 `b9dd1df`）
+- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2 `d024734`）；2026-12-30 第 2 轮反馈整改（AL-12，基于 `main` 的 `d024734` 新建 `fix/feedback-round2` 分支，PR #3 已合并为 `b9dd1df`）；2026-12-30 后续审计整改（AL-13 至 AL-19，分别经 PR #5 至 PR #11 合并到 `main`）；2026-12-30 第 3 轮评审整改（AL-20 提交 `5153331`，AL-21 闭环补丁 `486e30b`；PPT 按用户要求暂缓）
 - 课程依据：《Java EE 及高级开发课程设计》教学计划、设计方案（表 3 仓库必备文件、表 9 AI 使用分级规范）、考核内容及评分要点（“AI 使用留痕”A 档标准、表 14 合规判定）、考核大纲、`JAVA EE实验报告要求.docx`
 - **我的基本立场**：AI 是我的“候选方案生成器”和“提速工具”，不是技术决策者，更不是代做者。技术边界由我按课程要求确定，方案取舍由我判断，AI 输出由我逐行审查、修改或拒绝，结论只在我完成编译、测试、页面或数据库验证后才成立。
 - 合规声明：实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex；2026-12-30 第 2 轮反馈整改使用 Freecode 编程代理）。本文件只记录仓库中存在可核实证据的实质性协作（L2），不包含原始敏感提示、密码、令牌、Cookie、Session ID、私钥或私密账号；代码补全、语法查询、报错解释、注释与文档润色、单测骨架等 L1 使用不逐条登记，工具已在 README 声明。
@@ -33,7 +33,7 @@
 | 级别 | 课程定义 | 本仓库处理 |
 | --- | --- | --- |
 | L1 自由使用 | 代码补全、语法/API 查询、报错解释、注释与文档润色、单元测试骨架 | 不逐条登记；工具与使用范围在 README“AI 工具使用声明”中说明 |
-| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库/接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录（AL-01 至 AL-12） |
+| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库/接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录（AL-01 至 AL-21） |
 | L3 禁止 | 整包提交 AI 项目、伪造运行结果/测试数据/缺陷记录、AI 代写答辩陈述照读、隐瞒工具使用 | 我未采用；全部结论以真实执行记录为准 |
 
 ### 1.4 评分观测点对照
@@ -41,9 +41,9 @@
 | 课程评分观测点（A 档） | 本文件对应位置 |
 | --- | --- |
 | `AI_LOG` 条目与提交时间、内容匹配 | 第 3 节条目总览；第 4 节提交与条目逐条匹配核对表 |
-| 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-12 每条均含“我的提示与边界”“我的审查、修改与取舍” |
-| 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（18 项） |
-| 实质性协作逐条记录，条数与提交匹配 | 12 条 L2 记录覆盖初始 7 个提交、PR #1 `511ec88`、验证补证 PR #2、2026-12-30 的 `fix/feedback-round2` 整改提交及 PR #3 `b9dd1df`，逐条对应见第 4 节 |
+| 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-21 每条均含“我的提示与边界”“我的审查、修改与取舍” |
+| 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（按条目汇总） |
+| 实质性协作逐条记录，条数与提交匹配 | 21 条 L2 记录（AL-01 至 AL-21）覆盖初始 7 个提交、PR #1 `511ec88`、PR #2 `d024734`、PR #3 `b9dd1df`、后续 PR #4 至 PR #11，以及第 3 轮提交 `5153331` 和闭环补丁 `486e30b`，逐条对应见第 4 节 |
 | README 声明所用 AI 工具（L1 要求） | `README.md`“AI 工具使用声明” |
 
 ## 2. 我的关键决策与取舍
@@ -57,12 +57,14 @@
 | 表单错误 | 要求错误摘要 + 字段锚点 + 自动聚焦 + ARIA + 非法数字原样回显；不把完整表单值放进 Session | 给出摘要与回显实现草稿 | Playwright 覆盖错误摘要与回显（AL-05） |
 | 并发注册 | 最小改动修复，不重建工作树、不扩大锁定范围 | 定位到 `replaceRoles` 先删后插的问题 | `UserDao.addRole`，`AuthServiceTest` 通过（AL-06） |
 | 验证方式 | 不接受只用 H2，要求原生 MySQL 8 与跨浏览器三视口；隔离环境、随机端口、精确清理 | 生成验证脚本与 E2E 用例 | 历史时点：原生 MySQL 通过；E2E 9/9（AL-07、AL-08，依赖升级前结果）；第 2 轮扩为四引擎 12/12（AL-12） |
-| 依赖安全 | 只升级能验证的版本；拒绝未验证的 OGNL 升级；最终仍不得编造结果 | 查询 OSV、给出升级建议 | AL-09/AL-11 时点：最终组合 33/33 Java 与 WAR 通过，OSV/MySQL/浏览器专项未复测；已由 AL-12 于 2026-12-30 更新为 36/36、原生 MySQL 通过、12 项 E2E 通过，OSV 剩 1 条 Struts 适用性公告 |
+| 依赖安全 | 只升级能验证的版本；拒绝未验证的 OGNL 升级；最终仍不得编造结果 | 查询 OSV、给出升级建议 | AL-09/AL-11 时点：最终组合 33/33 Java 与 WAR 通过，OSV/MySQL/浏览器专项未复测；已由 AL-12 于 2026-12-30 更新为 36/36、原生 MySQL 通过、12 项 E2E 通过，OSV 剩 1 条 Struts 适用性公告；后续 AL-15/AL-17 增至 41/41（见第 8 节） |
 | 文档证据 | 旧结果不冒充最终复测，不写“全部改善/依赖清零”，不编造未执行项 | 起草文档修订 | 证据边界写清（AL-10） |
 | 最终交付复核 | 用户追问后重新按反馈审计，不把“已合并”当作“全部完成” | 指出 AI_LOG 与最终验证缺口并给出补证草案 | 新增 AL-11；最终依赖 Java 测试、WAR 与基线实测通过（AL-11） |
 | 部署与报告 | 拒绝 Tomcat 10、拒绝“容器 Running=可用”、废弃早期模拟证据图 | 给出部署与排查建议 | 双向部署成功；报告只保留真实证据（见 `实验报告/实验六` 至 `实验报告/实验八`） |
 | 第 2 轮反馈整改 | 按反馈逐项核实并真实修复；反馈与仓库不符处按源码记录，不重造历史、不伪造 PR/Safari | 定位分层、申报边界、种子链、Edge 矩阵与依赖问题并提交差异 | 注销审计下沉 Service；DECL-05/06、REVIEW-05；种子 7 审核/14 日志；12/12 浏览器；OSV 剩 1 条 Struts 适用性公告（AL-12） |
 | 第 2 轮最终验证 | 依赖变更后必须重跑 Java、构建、基线、原生 MySQL、浏览器矩阵和 OSV | 执行命令并同步报告，保留真实边界 | 36/36、基线通过、MySQL 8.0.46 通过、E2E 12 passed、OSV 24 依赖 1 条记录（AL-12） |
+| 第 3 轮评审整改 | 按评语补齐纳税人状态机、金额与草稿强校验、退回上限、分页 offset/limit、登录错误码与管理员重置密码二次验证、JSP 转义；PPT 暂不动 | 定位真实服务/DAO/异常体系/JSP，补充规则与回归用例并同步文档 | 新增 TAX-04、DECL-07、REVIEW-06、AUTH-12、USER-01；46/46 通过；文档一致性 33 项通过（AL-20） |
+| 第 3 轮闭环复核 | 不把“新库测试通过”等同于旧卷升级和非整页 offset 正确；迁移必须保留旧数据并可重复执行 | 对旧表删列后连续执行迁移两次，以非整页偏移查询原序列并核对累计种子值 | `486e30b`；H2 46/46；原生 MySQL `Legacy-migration: PASS`、Integration 1/1（AL-21） |
 
 ## 3. 条目总览
 
@@ -87,6 +89,8 @@
 | AL-17 | 2026-12-30 | L2 | Freecode | 登录失败短时锁定与生产部署安全边界 | `4abc561`；PR #9 |
 | AL-18 | 2026-12-30 | L2 | Freecode | 启动脚本自动准备本地 .env 与仓库清理 | `5dbdd10`；PR #10 |
 | AL-19 | 2026-12-30 | L2 | Freecode | 修复旧 Docker 数据卷导致的登录/工作台 500 | `6a5f679`；PR #11 |
+| AL-20 | 2026-12-30 | L2 | Freecode | 第 3 轮评审整改：业务规则、接口一致性、安全与测试 | `5153331` |
+| AL-21 | 2026-12-30 | L2 | Codex | 第 3 轮闭环：旧库迁移、种子累计值与真实零基分页 | `486e30b` |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -100,9 +104,10 @@
 | `ff44f24` | 2026-12-28 10:50 | fix(security): upgrade vulnerable runtime dependencies | AL-09 |
 | `3960cec` | 2026-12-28 10:50 | docs(course): document v1.1 verification evidence | AL-10 |
 | PR #1 / `511ec88` | 2026-12-28 15:26 | docs(course): address delivery feedback (#1) | AL-11 |
-| PR #2 | 2026-12-28 15:58 | docs(verification): record final Java regression | AL-11 |
+| PR #2 / `d024734` | 2026-12-28 15:58 | docs(verification): record final Java regression (#2) | AL-11 |
 | `fix/feedback-round2` 本轮提交 | 2026-12-30 | fix(feedback-round2): harden declaration rules, audit layering and verification；docs(feedback): add evaluation response matrix | AL-12 |
 | PR #3 | 2026-12-30 | Merge pull request #3 from Caspareilo/fix/feedback-round2（`b9dd1df`） | AL-12 |
+| `b729faf` / PR #4 | 2026-12-30 | docs(feedback): record PR 3 merge status；Merge pull request #4 from Caspareilo/docs/record-pr3（`c1c2c72`） | AL-12 |
 | `a818509` | 2026-12-30 | perf(mysql): rerun 500k benchmark on final baseline | AL-13 |
 | PR #5 | 2026-12-30 | Merge pull request #5 from Caspareilo/perf/mysql-benchmark-rerun（`aa826c9`） | AL-13 |
 | `19f8bbf` | 2026-12-30 | perf(statistics): reduce full aggregate regression | AL-14 |
@@ -114,9 +119,13 @@
 | `e4a4156` | 2026-12-30 | docs: avoid quoting wrong Struts version in consistency notes | AL-16 |
 | PR #8 | 2026-12-30 | Merge pull request #8 from Caspareilo/chore/docs-consistency（`6508db9`） | AL-16 |
 | `4abc561` | 2026-12-30 | security(auth): add short login lockout and deployment security checklist | AL-17 |
-| PR #9 | 2026-12-30 | Merge pull request #9 from Caspareilo/security/login-lockout-hardening | AL-17 |
+| PR #9 | 2026-12-30 | Merge pull request #9 from Caspareilo/security/login-lockout-hardening（`bf04203`） | AL-17 |
 | `5dbdd10` | 2026-12-30 | chore(cleanup): auto-generate local env for START.bat and clean repo artifacts | AL-18 |
-| PR #10 | 2026-12-30 | Merge pull request #10 from Caspareilo/chore/repo-cleanup | AL-18 |
+| PR #10 | 2026-12-30 | Merge pull request #10 from Caspareilo/chore/repo-cleanup（`8c173d3`） | AL-18 |
+| `6a5f679` | 2026-12-30 | fix(startup): repair legacy volume credentials and schema compatibility | AL-19 |
+| PR #11 | 2026-12-30 | Merge pull request #11 from Caspareilo/fix/startup-legacy-volume-compat（`1f572da`） | AL-19 |
+| `5153331` | 2026-12-30 | fix(feedback-round3): enforce business rules, error codes and JSP escaping | AL-20 |
+| `486e30b` | 2026-12-30 | fix(feedback-round3): close migration and pagination gaps | AL-21 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -408,6 +417,34 @@
 - **我的验证与结论**：登录页 200；登录后工作台 200（含工作台/退出登录内容，无 500）；`docker compose logs --since=30s app` 无 ERROR/Access denied；旧卷表列与索引均存在。详细记录见 `docs/测试/evidence/cleanup/legacy-volume-repair-2026-12-30.txt`。
 - **我的产出与证据**：`scripts/start-docker.ps1`；`docs/测试/evidence/cleanup/startup-legacy-volume-fix-2026-12-30.log`；`docs/测试/evidence/cleanup/legacy-volume-repair-2026-12-30.txt`。
 
+### AL-20 第 3 轮评审整改：业务规则、接口一致性、安全与测试
+
+- **时间**：2026-12-30
+- **AI 工具**：Freecode（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：`5153331`；PPT 按用户要求暂不修改。
+- **我的目标与判断**：按第 3 轮评审意见逐项修复真实代码、JSP、schema、测试与文档，保持 Java EE 8 / `javax.servlet` / Tomcat 9 / JDK 11 / MySQL 8 技术栈；不把评语中不存在的 `TaxpayerAction` 等文件名当成真实入口。
+- **我的提示与边界**：不引入新框架；不改变既有错误文案；不伪造测试结果；PPT 暂缓；修改后同步 9 份终态文档测试计数并通过一致性脚本。
+- **AI 给出了什么**：纳税人状态机拒绝 `DISABLED → ACTIVE`；`DeclarationService` 抽取 `validateNonEmptyValue`/`rangeError`，草稿与 `computeAmount` 严格校验金额；`declaration_review.reject_count` 与 `ReviewService` 退回上限 3 次；`WebUtil` 与 `pagination.jspf` 统一 `offset`/`limit`；新增 `ErrorCode` 并让登录失败返回 401/423/403、空输入 400；`UserService.resetPassword` 二次校验管理员当前密码并更新 `UserAction`/`admin/users.jsp`；对 `search.jsp`、`audit-logs.jsp`、`messages.jspf`、表单模板与申报表单动态属性做输出转义；新增 TAX-04、DECL-07、REVIEW-06、AUTH-12、USER-01。
+- **我的审查、修改与取舍**：核对真实服务与 JSP 入口；保留旧 4 参 `resetPassword` 重载但委托到 5 参实现，不能绕过校验；保留 `page`/`size` 作为兼容参数；`reject_count` 以 RETURN 记录累计，种子默认值 0；更新需求、路由接口、数据库设计、测试计划、安全报告、版本基线、开发文档、缺陷回归、跨浏览器报告、MySQL 报告与 README；追加变更记录、评语回应与 AI_LOG。
+- **我未采纳的 AI 建议及原因**：未按评审中不存在的 `TaxpayerAction.java` 等文件名改代码，而是改真实 `TaxpayerService`、`DeclarationService`、`ReviewService`、`LoginAction`、`UserService`；未改 PPT；未为通过文档脚本而篡改历史测试记录。
+- **我的验证与结论**：`mvn -o clean package` 输出 `Tests run: 46, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`，WAR 构建成功；`scripts/verify-layering.ps1` 输出 `Layering check PASSED.`；`scripts/verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED.`；`scripts/verify-docs-consistency.ps1` 输出 `Docs consistency check PASSED. Checks: 33 | Java tests: 46/46 | E2E: 12/12`；`scripts/verify-mysql.ps1` 在 MySQL 8.0.46 上输出 `Native MySQL 8 verification PASSED.`（schema/seed 通过，Integration 1/1）；`scripts/run-e2e.ps1` 输出 `12 passed (2.7m)`、`Cross-browser E2E matrix PASSED.`、`Runtime log sensitive-value check PASSED.`。证据见 `docs/测试/evidence/round3/verification-2026-12-30.txt`。
+- **我的产出与证据**：`ErrorCode.java`、`AppException.java`、`BusinessException.java`、`AuthService.java`、`LoginAction.java`、`TaxpayerService.java`、`DeclarationService.java`、`DeclarationReview.java`、`ReviewDao.java`、`ReviewService.java`、`UserService.java`、`UserAction.java`、`WebUtil.java`、相关 JSP、`db/schema.sql`、`src/test/resources/schema-h2.sql`、`UserServiceTest.java` 与各 Service 测试、9 份终态文档、`按评语修改情况.md`、`docs/测试/changelog.md`。
+
+### AL-21 第 3 轮闭环：旧库迁移、种子累计值与真实零基分页
+
+- **时间**：2026-12-30
+- **AI 工具**：Codex（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：`486e30b`，位于 `docs/fix-audit-references` 分支。
+- **我的目标与判断**：前一轮复核发现实现与新库测试虽通过，但旧卷迁移、种子累计值和非整页 offset 仍有缺口，不能算闭环；要求全部以代码、可重复迁移和实跑数据库验证解决，不能用文档措辞掩盖。
+- **我的提示与边界**：保持 Java EE 8/JDK 11/JDBC 技术栈；迁移必须幂等且不删除旧数据；分页不得再把非整页 offset 压缩成页码；历史证据和测试数量不伪造。
+- **AI 给出了什么**：幂等迁移脚本、旧卷启动调用、两份 seed 累计值、Service/DAO 直接偏移参数、Page 真实偏移模型、分页链接更新，以及 H2/MySQL 回归断言。
+- **我的审查、修改与取舍**：保留 `page`/`size` 兼容入口但移除 Action 的页号压缩；迁移按 `reviewed_at, id` 回填 RETURN 累计值，APPROVE 保留此前值；原生 MySQL 验证先删除列，再连续执行迁移两次并核对 7 条种子审核记录。
+- **我未采纳的 AI 建议及原因**：不采纳只改文档说明 offset 必须整页对齐、只在 seed 写默认 0、或只在启动脚本加列不回填历史数据的简化方案；这些仍会造成接口语义或旧数据不一致。
+- **我的验证与结论**：`mvn -o test` 为 46/46；`scripts/verify-mysql.ps1` 输出 `Schema/seed: PASS | Legacy-migration: PASS | Integration: 1/1`；SEARCH-03 验证 `offset=1, limit=3` 返回原序列第 2–4 条，REVIEW-06 验证种子 ID 12 的 RETURN/APPROVE 累计值均为 1。
+- **我的产出与证据**：`db/migrations/20261230-add-declaration-review-reject-count.sql`、`scripts/start-docker.ps1`、`scripts/verify-mysql.ps1`、两份 seed、`Page.java`、各 Service/Action、`pagination.jspf`、`SearchServiceTest.java`、`ReviewServiceTest.java`、相关接口与数据库文档，以及 `docs/测试/evidence/round3/closure-2026-12-30.txt`。
+
 ## 7. 我未采纳的 AI 建议汇总
 
 | 编号 | AI 建议 / 输出 | 我未采纳的原因 | 我的处置 / 替代方案 |
@@ -435,15 +472,17 @@
 | AL-12 | 宣称 OSV 依赖清零或把性能提交对应关系改为 AL-11 | 与真实扫描和提交历史不符 | 如实记录 1 条 Struts 公告；`91ba697` 保持对应 AL-04 |
 | AL-17 | 引入 Redis/Spring Security 或把单账号锁定表述为完整防暴力破解 | 保持 Java EE 8/JDBC 技术栈，本地演示不等于生产加固 | 采用数据库字段实现单账号 5 次/10 分钟短时锁定；IP/分布式限流、验证码、HTTPS/HSTS、禁用演示账号等列入部署建议 |
 | AL-18 | 把用户提供的数据库密码写入仓库/脚本/证据，或创建 `清理记录.md` | 密码只能保存在被忽略的本地 `.env`；用户要求改为聊天汇报 | 启动脚本生成本地随机强密码且不回显；文档只说明机制；清理结果直接在聊天汇报 |
-| AL-18 清理结果 | 已删除历史 `.work/mysql-native-*`、`.work/mysql-performance-*` 临时目录、`e2e/test-results` 与已合并本地分支；保留远程 PR 分支、受保护资料、历史证据和 `.work/mysql8`；未创建 `清理记录.md` | `docs/测试/evidence/cleanup/`、聊天汇报 |
-| AL-19 旧卷 500 修复 | 旧数据卷密码已与本地 `.env` 同步，补齐 `sys_user` 锁定列与 `idx_declaration_pending_review` 索引；真实登录后工作台返回 200；启动脚本已兼容旧卷 | `docs/测试/evidence/cleanup/legacy-volume-repair-2026-12-30.txt`、聊天汇报 |
+| AL-20 | 按评审中不存在的 `TaxpayerAction.java` 等文件名修改，或为凑测试数篡改历史记录 | 真实入口是 Service/DAO/异常体系/JSP；历史结果必须可追溯 | 修改真实服务与 JSP；只追加第 3 轮用例和文档，不改写历史结果 |
+| AL-20 | 在第 3 轮同时重做 PPT | 用户明确要求 PPT 暂不动，待三次评语逐项复核后再做 | 保留原 PPT 与 `PPT/`、`ppt内容.md` 不动 |
+
+> 补充：AL-13 至 AL-16 的未采纳建议见第 6 节对应条目；AL-18 清理结果与 AL-19 旧卷修复的验证证据见 `docs/测试/evidence/cleanup/`，不在本表重复列出。
 
 ## 8. 我的验证状态与证据边界
 
 | 验证项 | 状态 | 证据 |
 | --- | --- | --- |
 | 历史 Java 自动化基线 | 30/30 通过（V1.0，依赖升级前） | `docs/测试/test-plan.md` |
-| 最终依赖组合 Java 测试 | 41/41 通过（9 个测试类，0 失败、0 错误、0 跳过；任务 5 新增 AUTH-09/10/11 登录锁定用例）；`verify-layering.ps1` 通过 | 2026-12-30 `mvn clean package`；`target/surefire-reports/*.txt`；`docs/测试/evidence/testing/`、`docs/测试/evidence/layering/`、`docs/测试/evidence/security/` |
+| 最终依赖组合 Java 测试 | 46/46 通过（10 个测试类，0 失败、0 错误、0 跳过；第 3 轮新增 TAX-04、DECL-07、REVIEW-06、AUTH-12、USER-01）；`verify-layering.ps1` 通过 | 2026-12-30 `mvn clean package`；`target/surefire-reports/*.txt`；`docs/测试/evidence/testing/`、`docs/测试/evidence/layering/`、`docs/测试/evidence/security/` |
 | 最终依赖组合 WAR 与基线 | WAR 构建成功；Java EE 8 baseline check PASSED | `target/tax-business-system.war`；`scripts/verify-baseline.ps1` |
 | 四引擎 × 三视口 Playwright | 12/12 通过（Chromium/Firefox/WebKit/Edge，`12 passed (1.7m)`）；运行日志敏感值检查通过 | `docs/测试/cross-browser-mobile-report.md`；`scripts/run-e2e.ps1` 输出 |
 | 原生 MySQL 8 验证 | 通过（MySQL 8.0.46，最终依赖组合，Integration 1/1；任务 5 登录锁定字段变更后复测 schema/seed/配置优先级通过） | `docs/测试/mysql-native-verification.md`；`docs/测试/evidence/security/verify-mysql-2026-12-30.log`；`scripts/verify-mysql.ps1` 输出 |
@@ -465,11 +504,14 @@
 | `StatisticsServiceTest` | `src/test/java/com/example/tax/service/StatisticsServiceTest.java` |
 | `AuthService` | `src/main/java/com/example/tax/service/AuthService.java` |
 | `AuthServiceTest` | `src/test/java/com/example/tax/service/AuthServiceTest.java` |
+| `UserService` / `UserServiceTest` | `src/main/java/com/example/tax/service/UserService.java`、`src/test/java/com/example/tax/service/UserServiceTest.java` |
+| `ErrorCode` | `src/main/java/com/example/tax/exception/ErrorCode.java` |
 | `DeclarationAction` | `src/main/java/com/example/tax/action/DeclarationAction.java` |
 | `ReviewAction` | `src/main/java/com/example/tax/action/ReviewAction.java` |
 | `ReviewService` | `src/main/java/com/example/tax/service/ReviewService.java` |
 | `ReviewServiceTest` | `src/test/java/com/example/tax/service/ReviewServiceTest.java` |
 | `WebUtil` | `src/main/java/com/example/tax/util/WebUtil.java` |
+| 分页模型 | `src/main/java/com/example/tax/dto/Page.java` |
 | `messages.jspf` | `src/main/webapp/WEB-INF/views/common/messages.jspf` |
 | `app.js` | `src/main/webapp/assets/js/app.js` |
 | `app.css` | `src/main/webapp/assets/css/app.css` |
@@ -480,6 +522,7 @@
 | 浏览器隔离验证脚本 | `scripts/run-e2e.ps1` |
 | Struts 路由 | `src/main/resources/struts.xml` |
 | 数据库结构 / 演示数据 | `db/schema.sql`、`db/seed-demo.sql` |
+| 审核退回次数旧库迁移 | `db/migrations/20261230-add-declaration-review-reject-count.sql` |
 
 ## 10. 合规声明
 

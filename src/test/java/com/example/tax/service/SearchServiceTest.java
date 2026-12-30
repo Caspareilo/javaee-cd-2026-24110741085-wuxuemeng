@@ -21,7 +21,7 @@ class SearchServiceTest extends DatabaseTestBase {
         filter.setStatus(TaxDeclaration.STATUS_PENDING);
         filter.setDeclarationTypeId(2L);
 
-        Page<TaxDeclaration> page = new DeclarationService().list(analyst(), filter, 1, 10);
+        Page<TaxDeclaration> page = new DeclarationService().list(analyst(), filter, 0, 10);
 
         assertEquals(1L, page.getTotal());
         assertEquals("TD20261012-000006", page.getItems().get(0).getDeclarationNo());
@@ -35,7 +35,7 @@ class SearchServiceTest extends DatabaseTestBase {
         DeclarationFilter filter = new DeclarationFilter();
         filter.setKeyword("青禾");
 
-        Page<TaxDeclaration> page = new DeclarationService().list(analyst(), filter, 1, 20);
+        Page<TaxDeclaration> page = new DeclarationService().list(analyst(), filter, 0, 20);
 
         assertEquals(2L, page.getTotal());
     }
@@ -43,12 +43,24 @@ class SearchServiceTest extends DatabaseTestBase {
     @Test
     @DisplayName("SEARCH-03 经办员只能看到本人创建的申报")
     void search03ClerkScope() throws Exception {
-        Page<TaxDeclaration> page = new DeclarationService()
-                .list(clerk(), new DeclarationFilter(), 1, 50);
+        DeclarationService service = new DeclarationService();
+        Page<TaxDeclaration> page = service
+                .list(clerk(), new DeclarationFilter(), 0, 50);
 
         assertEquals(12L, page.getTotal());
         assertEquals(12L, page.getItems().stream()
                 .filter(item -> item.getCreatedBy() == 2L).count());
+
+        Page<TaxDeclaration> shifted = service
+                .list(clerk(), new DeclarationFilter(), 1, 3);
+        assertEquals(12L, shifted.getTotal());
+        assertEquals(1, shifted.getOffset());
+        assertEquals(2, shifted.getFromRow());
+        assertEquals(4, shifted.getToRow());
+        for (int i = 0; i < shifted.getItems().size(); i++) {
+            assertEquals(page.getItems().get(i + 1).getId(),
+                    shifted.getItems().get(i).getId());
+        }
     }
 
     @Test

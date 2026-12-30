@@ -28,12 +28,13 @@ public class UserService {
     private final RoleDao roleDao = new RoleDao();
     private final AuditService auditService = new AuditService();
 
-    public Page<User> list(UserFilter filter, int page, int size) throws SQLException {
-        int safePage = Math.max(page, 1);
+    public Page<User> list(UserFilter filter, int offset, int limit) throws SQLException {
+        int safeOffset = Math.max(offset, 0);
+        int safeLimit = Math.max(limit, 1);
         try (Connection connection = Db.getConnection()) {
             long total = userDao.count(connection, filter);
-            List<User> rows = userDao.search(connection, filter, (safePage - 1) * size, size);
-            return new Page<>(rows, safePage, size, total);
+            List<User> rows = userDao.search(connection, filter, safeOffset, safeLimit);
+            return Page.ofOffset(rows, safeOffset, safeLimit, total);
         }
     }
 
@@ -169,20 +170,33 @@ public class UserService {
 
     public String resetPassword(SessionUser actor, long id, String requestedPassword,
                                 String traceId) throws SQLException {
+        return resetPassword(actor, id, requestedPassword, null, traceId);
+    }
+
+    public String resetPassword(SessionUser actor, long id, String requestedPassword,
+                                String adminPassword, String traceId) throws SQLException {
         requireManagePermission(actor);
-        String newPassword = requestedPassword == null || requestedPassword.trim().isEmpty()
-                ? PasswordUtil.generateTemporaryPassword() : requestedPassword.trim();
-        if (!PasswordUtil.isStrongEnough(newPassword)) {
-            throw new BusinessException("新密码至少 8 位，且必须同时包含字母和数字");
+        if (adminPassword == null || adminPassword.trim().isEmpty()) {
+            throw new BusinessException("请输入管理员当前密码");
         }
         try (Connection connection = Db.getConnection()) {
+            User admin = userDao.findById(connection, actor.getId())
+                    .orElseThrow(() -> new NotFoundException("管理员账号不存在"));
+            if (!PasswordUtil.matches(adminPassword, admin.getPasswordHash())) {
+                throw new BusinessException("管理员当前密码不正确");
+            }
+            String newPassword = requestedPassword == null || requestedPassword.trim().isEmpty()
+                    ? PasswordUtil.generateTemporaryPassword() : requestedPassword.trim();
+            if (!PasswordUtil.isStrongEnough(newPassword)) {
+                throw new BusinessException("新密码至少 8 位，且必须同时包含字母和数字");
+            }
             User target = userDao.findById(connection, id)
                     .orElseThrow(() -> new NotFoundException("用户不存在"));
             userDao.updatePassword(connection, id, PasswordUtil.hash(newPassword));
             auditService.record(connection, actor, "USER_RESET_PASSWORD", "USER",
                     String.valueOf(id), true, "重置用户密码 " + target.getUsername(), traceId);
+            return newPassword;
         }
-        return newPassword;
     }
 
     private List<Long> actorRoleIds(User user) {

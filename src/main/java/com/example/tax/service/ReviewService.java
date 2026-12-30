@@ -23,20 +23,23 @@ import java.util.Map;
 
 public class ReviewService {
 
+    private static final int MAX_RETURN_COUNT = 3;
+
     private final DeclarationDao declarationDao = new DeclarationDao();
     private final ReviewDao reviewDao = new ReviewDao();
     private final FormTemplateDao templateDao = new FormTemplateDao();
     private final AuditService auditService = new AuditService();
 
-    public Page<TaxDeclaration> listPending(SessionUser reviewer, int page, int size)
+    public Page<TaxDeclaration> listPending(SessionUser reviewer, int offset, int limit)
             throws SQLException {
         requireReviewPermission(reviewer);
-        int safePage = Math.max(page, 1);
+        int safeOffset = Math.max(offset, 0);
+        int safeLimit = Math.max(limit, 1);
         try (Connection connection = Db.getConnection()) {
             long total = declarationDao.countPending(connection);
             List<TaxDeclaration> rows = declarationDao.findPending(connection,
-                    (safePage - 1) * size, size);
-            return new Page<>(rows, safePage, size, total);
+                    safeOffset, safeLimit);
+            return Page.ofOffset(rows, safeOffset, safeLimit, total);
         }
     }
 
@@ -100,6 +103,11 @@ public class ReviewService {
                 if (declaration.getCreatedBy() == reviewer.getId()) {
                     throw new BusinessException("经办人不能审核本人提交的申报");
                 }
+                int previousReturns = reviewDao.countReturns(connection, id);
+                if (DeclarationReview.ACTION_RETURN.equals(action)
+                        && previousReturns >= MAX_RETURN_COUNT) {
+                    throw new BusinessException("该申报退回次数已达上限（最多 3 次），不能继续退回");
+                }
                 String toStatus = DeclarationReview.ACTION_APPROVE.equals(action)
                         ? TaxDeclaration.STATUS_APPROVED : TaxDeclaration.STATUS_RETURNED;
                 int rows = declarationDao.markReviewed(connection, id, toStatus,
@@ -114,6 +122,8 @@ public class ReviewService {
                 review.setReviewComment(safeComment.isEmpty() ? null : safeComment);
                 review.setFromStatus(TaxDeclaration.STATUS_PENDING);
                 review.setToStatus(toStatus);
+                review.setRejectCount(DeclarationReview.ACTION_RETURN.equals(action)
+                        ? previousReturns + 1 : previousReturns);
                 reviewDao.insert(connection, review);
                 auditService.record(connection, reviewer,
                         DeclarationReview.ACTION_APPROVE.equals(action)

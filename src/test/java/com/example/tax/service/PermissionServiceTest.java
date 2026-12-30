@@ -30,14 +30,14 @@ class PermissionServiceTest extends DatabaseTestBase {
     @DisplayName("PERM-02 只读用户不能进入审核列表")
     void perm02ViewerCannotReview() {
         assertThrows(ForbiddenException.class,
-                () -> new ReviewService().listPending(viewer(), 1, 10));
+                () -> new ReviewService().listPending(viewer(), 0, 10));
     }
 
     @Test
     @DisplayName("PERM-03 系统管理员默认不具备审核权限")
     void perm03AdminHasNoReviewPermission() throws Exception {
         assertThrows(ForbiddenException.class,
-                () -> new ReviewService().listPending(admin(), 1, 10));
+                () -> new ReviewService().listPending(admin(), 0, 10));
     }
 
     @Test

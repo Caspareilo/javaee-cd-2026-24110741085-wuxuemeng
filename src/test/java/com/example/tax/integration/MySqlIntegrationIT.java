@@ -57,13 +57,13 @@ class MySqlIntegrationIT {
 
         TaxpayerFilter taxpayerFilter = new TaxpayerFilter();
         taxpayerFilter.setKeyword("DEMO-COMP-001");
-        Page<Taxpayer> taxpayers = new TaxpayerService().list(taxpayerFilter, 1, 10);
+        Page<Taxpayer> taxpayers = new TaxpayerService().list(taxpayerFilter, 0, 10);
         assertEquals(1L, taxpayers.getTotal());
         assertEquals("晨星数字科技（演示）有限公司",
                 taxpayers.getItems().get(0).getTaxpayerName());
 
         Page<TaxDeclaration> declarations = new DeclarationService().listMine(
-                clerk, new DeclarationFilter(), 1, 100);
+                clerk, new DeclarationFilter(), 0, 100);
         assertEquals(12L, declarations.getTotal());
 
         StatisticsSummary summary = new StatisticsService().summary(clerk, 6);

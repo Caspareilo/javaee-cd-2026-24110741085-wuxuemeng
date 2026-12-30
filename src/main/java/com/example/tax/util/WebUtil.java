@@ -53,18 +53,47 @@ public final class WebUtil {
         return value > 0 ? value : null;
     }
 
-    /** 1-based page number, clamped to a sane range. */
+    /**
+     * 1-based page number. Prefers the unified {@code offset}/{@code limit}
+     * contract and falls back to the legacy {@code page}/{@code size} pair.
+     */
     public static int pageParam(HttpServletRequest request) {
+        long offset = longParam(request, "offset", -1L);
+        if (offset >= 0) {
+            long page = offset / limitParam(request) + 1;
+            return (int) Math.min(page, Integer.MAX_VALUE);
+        }
         int page = intParam(request, "page", 1);
         return Math.max(page, 1);
     }
 
     public static int pageSizeParam(HttpServletRequest request) {
-        int size = intParam(request, "size", DEFAULT_PAGE_SIZE);
-        if (size < 1) {
+        return limitParam(request);
+    }
+
+    /** Unified page limit parameter, with legacy {@code size} fallback. */
+    public static int limitParam(HttpServletRequest request) {
+        int limit;
+        String rawLimit = trim(request, "limit");
+        if (!rawLimit.isEmpty()) {
+            limit = intParam(request, "limit", DEFAULT_PAGE_SIZE);
+        } else {
+            limit = intParam(request, "size", DEFAULT_PAGE_SIZE);
+        }
+        if (limit < 1) {
             return DEFAULT_PAGE_SIZE;
         }
-        return Math.min(size, MAX_PAGE_SIZE);
+        return Math.min(limit, MAX_PAGE_SIZE);
+    }
+
+    /** Unified zero-based offset parameter, derived from legacy page when absent. */
+    public static int offsetParam(HttpServletRequest request) {
+        long offset = longParam(request, "offset", -1L);
+        if (offset >= 0) {
+            return (int) Math.min(offset, Integer.MAX_VALUE);
+        }
+        int page = Math.max(intParam(request, "page", 1), 1);
+        return offset(page, limitParam(request));
     }
 
     public static int offset(int page, int size) {
@@ -140,7 +169,7 @@ public final class WebUtil {
     }
 
     /**
-     * Rebuilds the current filter query string for pagination links, dropping page/size.
+     * Rebuilds the current filter query string for pagination links, dropping offset/limit/page/size.
      * Values are URL-encoded; only whitelisted parameter names are preserved.
      */
     public static String filterQuery(HttpServletRequest request, String... names) {

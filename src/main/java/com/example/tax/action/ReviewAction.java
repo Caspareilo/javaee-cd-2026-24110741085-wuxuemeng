@@ -32,7 +32,7 @@ public class ReviewAction extends BaseAction {
                 forward(request, response, "reviews/detail.jsp");
             } else if (path.isEmpty() || "/pending".equals(path)) {
                 Page<TaxDeclaration> pageData = reviewService.listPending(user,
-                        WebUtil.pageParam(request), WebUtil.pageSizeParam(request));
+                        WebUtil.offsetParam(request), WebUtil.limitParam(request));
                 request.setAttribute("pageData", pageData);
                 request.setAttribute("filterQuery", "");
                 forward(request, response, "reviews/pending.jsp");

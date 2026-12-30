@@ -126,7 +126,7 @@
                     <c:forEach var="field" items="${template.fields}">
                         <c:if test="${field.enabled}">
                             <div class="form-field ${field.fieldType == 'TEXT' ? 'form-field-wide' : ''}">
-                                <label class="form-label" for="field_${field.fieldCode}">
+                                <label class="form-label" for="field_${fn:escapeXml(field.fieldCode)}">
                                     <c:out value="${field.fieldLabel}"/>
                                     <c:if test="${field.required}"><span class="required-mark">*</span></c:if>
                                 </label>
@@ -134,45 +134,45 @@
                                 <c:choose>
                                     <c:when test="${field.fieldType == 'TEXT'}">
                                         <textarea class="form-control ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
-                                                  id="field_${field.fieldCode}" name="field_${field.fieldCode}"
+                                                  id="field_${fn:escapeXml(field.fieldCode)}" name="field_${fn:escapeXml(field.fieldCode)}"
                                                   aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
-                                                  aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
+                                                  aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(fn:escapeXml(field.fieldCode)) : ''}"
                                                   rows="3" maxlength="${empty field.maxLength ? 2000 : field.maxLength}"
                                                   placeholder="<c:out value='${field.helpText}'/>"><c:out value="${value}"/></textarea>
                                     </c:when>
                                     <c:when test="${field.fieldType == 'INTEGER'}">
                                         <input class="form-control ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
-                                               id="field_${field.fieldCode}" name="field_${field.fieldCode}"
+                                               id="field_${fn:escapeXml(field.fieldCode)}" name="field_${fn:escapeXml(field.fieldCode)}"
                                                aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
-                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
+                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(fn:escapeXml(field.fieldCode)) : ''}"
                                                type="${empty fieldErrors[field.fieldCode] ? 'number' : 'text'}"
                                                step="1" value="<c:out value='${value}'/>">
                                     </c:when>
                                     <c:when test="${field.fieldType == 'AMOUNT'}">
                                         <input class="form-control ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
-                                               id="field_${field.fieldCode}" name="field_${field.fieldCode}"
+                                               id="field_${fn:escapeXml(field.fieldCode)}" name="field_${fn:escapeXml(field.fieldCode)}"
                                                aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
-                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
+                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(fn:escapeXml(field.fieldCode)) : ''}"
                                                type="${empty fieldErrors[field.fieldCode] ? 'number' : 'text'}"
                                                step="0.01" min="0" value="<c:out value='${value}'/>">
                                     </c:when>
                                     <c:when test="${field.fieldType == 'DATE'}">
                                         <input class="form-control ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
-                                               id="field_${field.fieldCode}" name="field_${field.fieldCode}"
+                                               id="field_${fn:escapeXml(field.fieldCode)}" name="field_${fn:escapeXml(field.fieldCode)}"
                                                aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
-                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
+                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(fn:escapeXml(field.fieldCode)) : ''}"
                                                type="date" value="<c:out value='${value}'/>">
                                     </c:when>
                                     <c:when test="${field.fieldType == 'RADIO'}">
                                         <div class="option-group ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
-                                             id="field_${field.fieldCode}" tabindex="-1" role="radiogroup"
+                                             id="field_${fn:escapeXml(field.fieldCode)}" tabindex="-1" role="radiogroup"
                                              aria-label="<c:out value='${field.fieldLabel}'/>"
                                              aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
-                                             aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}">
+                                             aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(fn:escapeXml(field.fieldCode)) : ''}">
                                             <c:forEach var="option" items="${field.optionList}">
                                                 <label class="form-check form-check-inline">
                                                     <input class="form-check-input" type="radio"
-                                                           name="field_${field.fieldCode}"
+                                                           name="field_${fn:escapeXml(field.fieldCode)}"
                                                            value="<c:out value='${option}'/>"
                                                            ${value == option ? 'checked' : ''}>
                                                     <span class="form-check-label"><c:out value="${option}"/></span>
@@ -183,15 +183,15 @@
                                     <c:when test="${field.fieldType == 'MULTI'}">
                                         <c:set var="selectedRaw" value=",${value},"/>
                                         <div class="option-group ${not empty fieldErrors[field.fieldCode] ? 'is-invalid' : ''}"
-                                             id="field_${field.fieldCode}" tabindex="-1" role="group"
+                                             id="field_${fn:escapeXml(field.fieldCode)}" tabindex="-1" role="group"
                                              aria-label="<c:out value='${field.fieldLabel}'/>"
                                              aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
-                                             aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}">
+                                             aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(fn:escapeXml(field.fieldCode)) : ''}">
                                             <c:forEach var="option" items="${field.optionList}">
                                                 <c:set var="optionToken" value=",${option},"/>
                                                 <label class="form-check form-check-inline">
                                                     <input class="form-check-input" type="checkbox"
-                                                           name="field_${field.fieldCode}"
+                                                           name="field_${fn:escapeXml(field.fieldCode)}"
                                                            value="<c:out value='${option}'/>"
                                                            ${fn:contains(selectedRaw, optionToken) ? 'checked' : ''}>
                                                     <span class="form-check-label"><c:out value="${option}"/></span>
@@ -202,19 +202,19 @@
                                     <c:when test="${field.fieldType == 'BOOLEAN'}">
                                         <label class="form-check">
                                             <input class="form-check-input" type="checkbox"
-                                                   id="field_${field.fieldCode}"
-                                                   name="field_${field.fieldCode}" value="true"
+                                                   id="field_${fn:escapeXml(field.fieldCode)}"
+                                                   name="field_${fn:escapeXml(field.fieldCode)}" value="true"
                                                    aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
-                                                   aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
+                                                   aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(fn:escapeXml(field.fieldCode)) : ''}"
                                                    ${value == 'true' ? 'checked' : ''}>
                                             <span class="form-check-label">是</span>
                                         </label>
                                     </c:when>
                                     <c:otherwise>
-                                        <input class="form-control" id="field_${field.fieldCode}"
-                                               name="field_${field.fieldCode}" type="text"
+                                        <input class="form-control" id="field_${fn:escapeXml(field.fieldCode)}"
+                                               name="field_${fn:escapeXml(field.fieldCode)}" type="text"
                                                aria-invalid="${not empty fieldErrors[field.fieldCode] ? 'true' : 'false'}"
-                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(field.fieldCode) : ''}"
+                                               aria-describedby="${not empty fieldErrors[field.fieldCode] ? 'error_'.concat(fn:escapeXml(field.fieldCode)) : ''}"
                                                value="<c:out value='${value}'/>">
                                     </c:otherwise>
                                 </c:choose>
@@ -230,7 +230,7 @@
                                     </div>
                                 </c:if>
                                 <c:if test="${not empty fieldErrors[field.fieldCode]}">
-                                    <div class="field-error" id="error_${field.fieldCode}"><c:out value="${fieldErrors[field.fieldCode]}"/></div>
+                                    <div class="field-error" id="error_${fn:escapeXml(field.fieldCode)}"><c:out value="${fieldErrors[field.fieldCode]}"/></div>
                                 </c:if>
                             </div>
                         </c:if>

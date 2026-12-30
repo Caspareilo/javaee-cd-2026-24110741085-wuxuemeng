@@ -12,10 +12,18 @@ public class ReviewDao {
     public long insert(Connection connection, DeclarationReview review) throws SQLException {
         return Jdbc.insert(connection,
                 "INSERT INTO declaration_review (declaration_id, reviewer_id, review_action, "
-                        + "review_comment, from_status, to_status, reviewed_at, created_at) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+                        + "review_comment, from_status, to_status, reject_count, reviewed_at, "
+                        + "created_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                 review.getDeclarationId(), review.getReviewerId(), review.getReviewAction(),
-                review.getReviewComment(), review.getFromStatus(), review.getToStatus());
+                review.getReviewComment(), review.getFromStatus(), review.getToStatus(),
+                review.getRejectCount());
+    }
+
+    public int countReturns(Connection connection, long declarationId) throws SQLException {
+        return (int) Jdbc.queryCount(connection,
+                "SELECT COUNT(*) FROM declaration_review "
+                        + "WHERE declaration_id = ? AND review_action = ?",
+                declarationId, DeclarationReview.ACTION_RETURN);
     }
 
     public List<DeclarationReview> listByDeclaration(Connection connection, long declarationId)
@@ -43,6 +51,7 @@ public class ReviewDao {
         review.setReviewComment(rs.getString("review_comment"));
         review.setFromStatus(rs.getString("from_status"));
         review.setToStatus(rs.getString("to_status"));
+        review.setRejectCount(rs.getInt("reject_count"));
         review.setReviewedAt(rs.getTimestamp("reviewed_at"));
         return review;
     }
