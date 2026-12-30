@@ -97,6 +97,8 @@
 | PR #2 | 2026-12-28 15:58 | docs(verification): record final Java regression | AL-11 |
 | `fix/feedback-round2` 本轮提交 | 2026-12-30 | fix(feedback-round2): harden declaration rules, audit layering and verification；docs(feedback): add evaluation response matrix | AL-12 |
 | PR #3 | 2026-12-30 | Merge pull request #3 from Caspareilo/fix/feedback-round2（`b9dd1df`） | AL-12 |
+| `a818509` | 2026-12-30 | perf(mysql): rerun 500k benchmark on final baseline | AL-13 |
+| PR #5 | 2026-12-30 | Merge pull request #5 from Caspareilo/perf/mysql-benchmark-rerun | AL-13 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -291,7 +293,7 @@
 - **时间**：2026-12-30
 - **AI 工具**：Freecode（编程代理）
 - **使用级别**：L2 须声明
-- **对应提交 / PR**：分支 `perf/mysql-benchmark-rerun`；PR 号与合并提交见 §4 与 `按评语修改情况.md`。
+- **对应提交 / PR**：`a818509`（分支 `perf/mysql-benchmark-rerun`）；PR #5 已创建并合并到 `main`，合并提交见 §4 与 `按评语修改情况.md`。
 - **我的目标与判断**：把 AL-04 的历史性能数据升级为当前最终基线（Struts 6.13.0、OGNL 3.3.6、Connector/J 8.2.0、Protobuf 3.25.5）上的真实重跑结果，消除“大数据量基准本轮未重跑”的旧终态表述；AL-04 历史数字保持不变。
 - **我的提示与边界**：保持 Java EE 8 / JDK 11 / Tomcat 9 / Struts 6.13.0 / OGNL 3.3.6 / MySQL 8.0.46 / JSP / JDBC 技术栈不变；只运行真实脚本并保留原始日志、JSON 与截图；不篡改 AL-04 历史记录；不把单机隔离基准表述为生产压测。
 - **AI 给出了什么**：在 `perf/mysql-benchmark-rerun` 分支执行 `scripts/run-mysql-performance.ps1`，重新生成 100,006 个纳税人、500,012 张申报单数据，输出新的 `docs/测试/mysql-performance-summary.json`，保存运行日志、EXPLAIN 摘录与截图，并同步性能报告、测试计划、缺陷回归、数据库设计、README 与按评语修改情况文档。
