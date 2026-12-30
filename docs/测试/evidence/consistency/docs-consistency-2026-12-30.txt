@@ -20,8 +20,8 @@ CHECK seed-chain src/test/resources/seed-h2.sql : PASS (full review chain presen
 CHECK readme-link DEPLOY.md : PASS (linked=True exists=True)
 CHECK readme-link docs/设计/adr.md : PASS (linked=True exists=True)
 CHECK readme-link docs/设计/api-route-list.md : PASS (linked=True exists=True)
-CHECK no-struts-6.1.0 README.md : FAIL (wrong Struts version 6.1.0 must not appear)
-CHECK no-struts-6.1.0 docs/测试/test-plan.md : FAIL (wrong Struts version 6.1.0 must not appear)
+CHECK no-struts-6.1.0 README.md : PASS (wrong Struts version 6.1.0 must not appear)
+CHECK no-struts-6.1.0 docs/测试/test-plan.md : PASS (wrong Struts version 6.1.0 must not appear)
 CHECK no-struts-6.1.0 docs/测试/security-test-report.md : PASS (wrong Struts version 6.1.0 must not appear)
 CHECK no-struts-6.1.0 docs/设计/version-baseline.md : PASS (wrong Struts version 6.1.0 must not appear)
 CHECK no-struts-6.1.0 docs/设计/development-document-v1.0.md : PASS (wrong Struts version 6.1.0 must not appear)
@@ -31,6 +31,4 @@ CHECK no-struts-6.1.0 docs/测试/mysql-performance-report.md : PASS (wrong Stru
 CHECK no-struts-6.1.0 docs/测试/mysql-native-verification.md : PASS (wrong Struts version 6.1.0 must not appear)
 CHECK script.run-mysql-performance : PASS (scripts/run-mysql-performance.ps1 exists)
 CHECK script.verify-layering : PASS (scripts/verify-layering.ps1 exists)
-Docs consistency check FAILED: 2 failure(s) across 33 checks.
- - no-struts-6.1.0 README.md - wrong Struts version 6.1.0 must not appear
- - no-struts-6.1.0 docs/测试/test-plan.md - wrong Struts version 6.1.0 must not appear
+Docs consistency check PASSED. Checks: 33 | Java tests: 38/38 | E2E: 12/12

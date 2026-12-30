@@ -19,7 +19,7 @@
 | 跨浏览器 | Playwright 1.66.1，Chromium/Firefox/WebKit/Edge（`msedge`）× 390×844、768×900、1440×900，12/12 通过 | [跨浏览器与响应式视口报告](cross-browser-mobile-report.md) |
 | 依赖安全 | OSV 重扫最终 24 个精确依赖（21 Maven + 3 npm）：OGNL 固定 3.3.6 后仅剩 Struts 6.13.0 公告；公告声明未使用 HTTP 方法注解的应用不受影响，源码无此类注解 | [安全测试报告](security-test-report.md) |
 | 最终 Java 回归 | 2026-12-30 执行 `mvn clean package`：38/38 通过，WAR 构建成功；`verify-baseline.ps1` 与新增 `verify-layering.ps1` 通过 | `target/surefire-reports/*.txt`、`target/tax-business-system.war`、`docs/测试/evidence/testing/`、`docs/测试/evidence/layering/` |
-| 文档一致性 | 2026-12-30 执行 `scripts/verify-docs-consistency.ps1`：33 项全部 PASS（POM Struts 6.13.0/OGNL 3.3.6、surefire 38/38、E2E 12/12、两份种子完整审核链、README 链接、无 6.1.0、性能脚本存在） | `docs/测试/evidence/consistency/` |
+| 文档一致性 | 2026-12-30 执行 `scripts/verify-docs-consistency.ps1`：33 项全部 PASS（POM Struts 6.13.0/OGNL 3.3.6、surefire 38/38、E2E 12/12、两份种子完整审核链、README 链接、无错误 Struts 旧版本号、性能脚本存在） | `docs/测试/evidence/consistency/` |
 
 证据边界：WebKit 是 Safari 兼容引擎，不等同于 macOS 真实 Safari；三个视口不等同于物理真机。性能数据来自 2026-12-30 当前最终基线的重跑（AL-13），重新生成 100,006 个纳税人、500,012 张申报单数据，并与 AL-04 历史时点结果分开记录。OSV 剩余 Struts 公告未通过升级消除（6.x 无修复版，修复版 7.5.0 需升级到 Jakarta 体系），按公告说明不适用于当前未使用 HTTP 方法注解的代码，但保留为依赖扫描记录。
 
