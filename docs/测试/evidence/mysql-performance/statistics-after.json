@@ -1,0 +1,503 @@
+{
+    "generated_at":  "2026-12-30T10:00:38+08:00",
+    "mysql":  {
+                  "version":  "8.0.46",
+                  "transaction_isolation":  "REPEATABLE-READ",
+                  "innodb_buffer_pool_size":  134217728
+              },
+    "dataset":  {
+                    "users":  6,
+                    "taxpayers":  100006,
+                    "declarations":  500012
+                },
+    "cache_state":  {
+                        "mode":  "warm",
+                        "warmup_queries":  "statistics=1; other=3",
+                        "command":  "FLUSH TABLES before each phase; InnoDB buffer pool warmed by warmup"
+                    },
+    "query_count":  {
+                        "before_application_statistics":  5,
+                        "after_application_statistics":  1
+                    },
+    "statistics_index_hint":  "ignore-pending-review-and-taxpayer-period",
+    "measurements":  {
+                         "login":  {
+                                       "baseline":  {
+                                                        "samples":  15,
+                                                        "median_ms":  0.115,
+                                                        "p95_ms":  0.234,
+                                                        "samples_ms":  [
+                                                                           0.038,
+                                                                           0.081,
+                                                                           0.094,
+                                                                           0.098,
+                                                                           0.098,
+                                                                           0.105,
+                                                                           0.109,
+                                                                           0.115,
+                                                                           0.118,
+                                                                           0.135,
+                                                                           0.143,
+                                                                           0.146,
+                                                                           0.148,
+                                                                           0.192,
+                                                                           0.234
+                                                                       ]
+                                                    },
+                                       "indexed":  {
+                                                       "samples":  15,
+                                                       "median_ms":  0.091,
+                                                       "p95_ms":  0.118,
+                                                       "samples_ms":  [
+                                                                          0.04,
+                                                                          0.068,
+                                                                          0.075,
+                                                                          0.077,
+                                                                          0.081,
+                                                                          0.082,
+                                                                          0.085,
+                                                                          0.091,
+                                                                          0.096,
+                                                                          0.097,
+                                                                          0.099,
+                                                                          0.102,
+                                                                          0.109,
+                                                                          0.117,
+                                                                          0.118
+                                                                      ]
+                                                   }
+                                   },
+                         "taxpayer_search":  {
+                                                 "baseline":  {
+                                                                  "samples":  15,
+                                                                  "median_ms":  0.142,
+                                                                  "p95_ms":  0.317,
+                                                                  "samples_ms":  [
+                                                                                     0.05,
+                                                                                     0.1,
+                                                                                     0.112,
+                                                                                     0.112,
+                                                                                     0.113,
+                                                                                     0.121,
+                                                                                     0.138,
+                                                                                     0.142,
+                                                                                     0.143,
+                                                                                     0.155,
+                                                                                     0.164,
+                                                                                     0.189,
+                                                                                     0.19,
+                                                                                     0.193,
+                                                                                     0.317
+                                                                                 ]
+                                                              },
+                                                 "indexed":  {
+                                                                 "samples":  15,
+                                                                 "median_ms":  0.107,
+                                                                 "p95_ms":  0.224,
+                                                                 "samples_ms":  [
+                                                                                    0.05,
+                                                                                    0.086,
+                                                                                    0.09,
+                                                                                    0.094,
+                                                                                    0.094,
+                                                                                    0.097,
+                                                                                    0.1,
+                                                                                    0.107,
+                                                                                    0.109,
+                                                                                    0.11,
+                                                                                    0.111,
+                                                                                    0.113,
+                                                                                    0.14,
+                                                                                    0.174,
+                                                                                    0.224
+                                                                                ]
+                                                             }
+                                             },
+                         "clerk_declaration_list":  {
+                                                        "baseline":  {
+                                                                         "samples":  15,
+                                                                         "median_ms":  0.197,
+                                                                         "p95_ms":  0.268,
+                                                                         "samples_ms":  [
+                                                                                            0.134,
+                                                                                            0.165,
+                                                                                            0.166,
+                                                                                            0.18,
+                                                                                            0.183,
+                                                                                            0.184,
+                                                                                            0.186,
+                                                                                            0.197,
+                                                                                            0.199,
+                                                                                            0.199,
+                                                                                            0.208,
+                                                                                            0.217,
+                                                                                            0.219,
+                                                                                            0.242,
+                                                                                            0.268
+                                                                                        ]
+                                                                     },
+                                                        "indexed":  {
+                                                                        "samples":  15,
+                                                                        "median_ms":  0.197,
+                                                                        "p95_ms":  0.449,
+                                                                        "samples_ms":  [
+                                                                                           0.115,
+                                                                                           0.169,
+                                                                                           0.185,
+                                                                                           0.186,
+                                                                                           0.186,
+                                                                                           0.19,
+                                                                                           0.192,
+                                                                                           0.197,
+                                                                                           0.23,
+                                                                                           0.26,
+                                                                                           0.277,
+                                                                                           0.295,
+                                                                                           0.314,
+                                                                                           0.32,
+                                                                                           0.449
+                                                                                       ]
+                                                                    }
+                                                    },
+                         "status_filter":  {
+                                               "baseline":  {
+                                                                "samples":  15,
+                                                                "median_ms":  0.168,
+                                                                "p95_ms":  0.262,
+                                                                "samples_ms":  [
+                                                                                   0.115,
+                                                                                   0.144,
+                                                                                   0.149,
+                                                                                   0.151,
+                                                                                   0.158,
+                                                                                   0.162,
+                                                                                   0.168,
+                                                                                   0.168,
+                                                                                   0.17,
+                                                                                   0.195,
+                                                                                   0.204,
+                                                                                   0.218,
+                                                                                   0.227,
+                                                                                   0.229,
+                                                                                   0.262
+                                                                               ]
+                                                            },
+                                               "indexed":  {
+                                                               "samples":  15,
+                                                               "median_ms":  0.249,
+                                                               "p95_ms":  0.412,
+                                                               "samples_ms":  [
+                                                                                  0.126,
+                                                                                  0.186,
+                                                                                  0.194,
+                                                                                  0.197,
+                                                                                  0.213,
+                                                                                  0.214,
+                                                                                  0.222,
+                                                                                  0.249,
+                                                                                  0.254,
+                                                                                  0.261,
+                                                                                  0.314,
+                                                                                  0.315,
+                                                                                  0.319,
+                                                                                  0.357,
+                                                                                  0.412
+                                                                              ]
+                                                           }
+                                           },
+                         "pending_review_list":  {
+                                                     "baseline":  {
+                                                                      "samples":  15,
+                                                                      "median_ms":  785.791,
+                                                                      "p95_ms":  906.406,
+                                                                      "samples_ms":  [
+                                                                                         212.539,
+                                                                                         238.538,
+                                                                                         373.862,
+                                                                                         750.861,
+                                                                                         754.144,
+                                                                                         754.462,
+                                                                                         780.858,
+                                                                                         785.791,
+                                                                                         787.172,
+                                                                                         802.551,
+                                                                                         842.017,
+                                                                                         852.311,
+                                                                                         859.583,
+                                                                                         881.377,
+                                                                                         906.406
+                                                                                     ]
+                                                                  },
+                                                     "indexed":  {
+                                                                     "samples":  15,
+                                                                     "median_ms":  0.24,
+                                                                     "p95_ms":  0.897,
+                                                                     "samples_ms":  [
+                                                                                        0.165,
+                                                                                        0.212,
+                                                                                        0.214,
+                                                                                        0.215,
+                                                                                        0.219,
+                                                                                        0.228,
+                                                                                        0.237,
+                                                                                        0.24,
+                                                                                        0.242,
+                                                                                        0.245,
+                                                                                        0.248,
+                                                                                        0.254,
+                                                                                        0.325,
+                                                                                        0.337,
+                                                                                        0.897
+                                                                                    ]
+                                                                 }
+                                                 },
+                         "duplicate_check":  {
+                                                 "baseline":  {
+                                                                  "samples":  15,
+                                                                  "median_ms":  0.168,
+                                                                  "p95_ms":  0.313,
+                                                                  "samples_ms":  [
+                                                                                     0.083,
+                                                                                     0.128,
+                                                                                     0.142,
+                                                                                     0.157,
+                                                                                     0.159,
+                                                                                     0.163,
+                                                                                     0.166,
+                                                                                     0.168,
+                                                                                     0.205,
+                                                                                     0.209,
+                                                                                     0.21,
+                                                                                     0.215,
+                                                                                     0.264,
+                                                                                     0.287,
+                                                                                     0.313
+                                                                                 ]
+                                                              },
+                                                 "indexed":  {
+                                                                 "samples":  15,
+                                                                 "median_ms":  0.184,
+                                                                 "p95_ms":  0.318,
+                                                                 "samples_ms":  [
+                                                                                    0.093,
+                                                                                    0.147,
+                                                                                    0.151,
+                                                                                    0.153,
+                                                                                    0.154,
+                                                                                    0.162,
+                                                                                    0.163,
+                                                                                    0.184,
+                                                                                    0.184,
+                                                                                    0.186,
+                                                                                    0.2,
+                                                                                    0.21,
+                                                                                    0.213,
+                                                                                    0.241,
+                                                                                    0.318
+                                                                                ]
+                                                             }
+                                             },
+                         "statistics_global":  {
+                                                   "baseline":  {
+                                                                    "samples":  9,
+                                                                    "median_ms":  3103.549,
+                                                                    "p95_ms":  3198.755,
+                                                                    "samples_ms":  [
+                                                                                       2941.877,
+                                                                                       2978.029,
+                                                                                       3026.013,
+                                                                                       3089.625,
+                                                                                       3103.549,
+                                                                                       3112.743,
+                                                                                       3120.458,
+                                                                                       3147.147,
+                                                                                       3198.755
+                                                                                   ]
+                                                                },
+                                                   "indexed":  {
+                                                                   "samples":  9,
+                                                                   "median_ms":  3086.136,
+                                                                   "p95_ms":  3235.748,
+                                                                   "samples_ms":  [
+                                                                                      2753.462,
+                                                                                      2815.888,
+                                                                                      2942.251,
+                                                                                      2989.489,
+                                                                                      3086.136,
+                                                                                      3107.966,
+                                                                                      3150.154,
+                                                                                      3210.237,
+                                                                                      3235.748
+                                                                                  ]
+                                                               }
+                                               },
+                         "statistics_clerk":  {
+                                                  "baseline":  {
+                                                                   "samples":  9,
+                                                                   "median_ms":  2109.432,
+                                                                   "p95_ms":  2427.402,
+                                                                   "samples_ms":  [
+                                                                                      2010.262,
+                                                                                      2066.94,
+                                                                                      2087.723,
+                                                                                      2098.809,
+                                                                                      2109.432,
+                                                                                      2124.936,
+                                                                                      2216.913,
+                                                                                      2312.042,
+                                                                                      2427.402
+                                                                                  ]
+                                                               },
+                                                  "indexed":  {
+                                                                  "samples":  9,
+                                                                  "median_ms":  1549.101,
+                                                                  "p95_ms":  1624.61,
+                                                                  "samples_ms":  [
+                                                                                     1470.098,
+                                                                                     1499.171,
+                                                                                     1522.129,
+                                                                                     1545.213,
+                                                                                     1549.101,
+                                                                                     1549.632,
+                                                                                     1614.779,
+                                                                                     1618.373,
+                                                                                     1624.61
+                                                                                 ]
+                                                              }
+                                              },
+                         "csv_export_range":  {
+                                                  "baseline":  {
+                                                                   "samples":  15,
+                                                                   "median_ms":  11.678,
+                                                                   "p95_ms":  19.552,
+                                                                   "samples_ms":  [
+                                                                                      11.093,
+                                                                                      11.342,
+                                                                                      11.454,
+                                                                                      11.514,
+                                                                                      11.566,
+                                                                                      11.625,
+                                                                                      11.636,
+                                                                                      11.678,
+                                                                                      11.895,
+                                                                                      11.997,
+                                                                                      12.473,
+                                                                                      12.689,
+                                                                                      13.328,
+                                                                                      15.424,
+                                                                                      19.552
+                                                                                  ]
+                                                               },
+                                                  "indexed":  {
+                                                                  "samples":  15,
+                                                                  "median_ms":  13.655,
+                                                                  "p95_ms":  27.513,
+                                                                  "samples_ms":  [
+                                                                                     10.81,
+                                                                                     10.897,
+                                                                                     10.969,
+                                                                                     11.718,
+                                                                                     12.322,
+                                                                                     12.811,
+                                                                                     12.947,
+                                                                                     13.655,
+                                                                                     14.483,
+                                                                                     14.706,
+                                                                                     17.685,
+                                                                                     18.204,
+                                                                                     20.073,
+                                                                                     24.84,
+                                                                                     27.513
+                                                                                 ]
+                                                              }
+                                              }
+                     },
+    "explain_analyze":  {
+                            "baseline":  {
+                                             "login":  "-\u003e Nested loop left join  (cost=0.7 rows=1) (actual time=0.0137..0.0156 rows=1 loops=1)\r\n    -\u003e Nested loop left join  (cost=0.35 rows=1) (actual time=0.0066..0.0083 rows=1 loops=1)\r\n        -\u003e Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\r\n        -\u003e Covering index lookup on ur using PRIMARY (user_id=\u00272\u0027)  (cost=0.35 rows=1) (actual time=0.0048..0.0063 rows=1 loops=1)\r\n    -\u003e Single-row covering index lookup on r using PRIMARY (id=ur.role_id)  (cost=0.35 rows=1) (actual time=0.0065..0.0065 rows=1 loops=1)",
+                                             "taxpayer_search":  "-\u003e Limit: 20 row(s)  (cost=0.85 rows=1) (actual time=0.0305..0.0442 rows=20 loops=1)\r\n    -\u003e Filter: ((taxpayer.deleted = 0) and ((taxpayer.taxpayer_code like \u0027%PERF-0999%\u0027) or (taxpayer.taxpayer_name like \u0027%PERF-0999%\u0027) or (taxpayer.contact_name like \u0027%PERF-0999%\u0027) or (taxpayer.contact_phone like \u0027%PERF-0999%\u0027)))  (cost=0.85 rows=1) (actual time=0.0297..0.043 rows=20 loops=1)\r\n        -\u003e Index scan on taxpayer using PRIMARY (reverse)  (cost=0.85 rows=6) (actual time=0.0263..0.037 rows=20 loops=1)",
+                                             "clerk_declaration_list":  "-\u003e Limit: 20 row(s)  (cost=38482 rows=20) (actual time=0.153..0.157 rows=20 loops=1)\r\n    -\u003e Index lookup on d using idx_declaration_creator (created_by=2, deleted=0) (reverse)  (cost=38482 rows=211610) (actual time=0.152..0.155 rows=20 loops=1)",
+                                             "status_filter":  "-\u003e Limit: 20 row(s)  (cost=34983 rows=20) (actual time=0.115..0.121 rows=20 loops=1)\r\n    -\u003e Index lookup on d using idx_declaration_status (status=\u0027PENDING_REVIEW\u0027, deleted=0) (reverse)  (cost=34983 rows=176612) (actual time=0.114..0.12 rows=20 loops=1)",
+                                             "pending_review_list":  "-\u003e Limit: 20 row(s)  (cost=0.571 rows=19.7) (actual time=189..189 rows=20 loops=1)\r\n    -\u003e Filter: ((d.`status` = \u0027PENDING_REVIEW\u0027) and (d.deleted = 0))  (cost=0.571 rows=19.7) (actual time=189..189 rows=20 loops=1)\r\n        -\u003e Index scan on d using idx_declaration_submitted  (cost=0.571 rows=55) (actual time=0.0452..184 rows=100082 loops=1)",
+                                             "duplicate_check":  "-\u003e Aggregate: count(0)  (cost=1.22 rows=1) (actual time=0.0513..0.0514 rows=1 loops=1)\r\n    -\u003e Filter: ((tax_declaration.deleted = 0) and (tax_declaration.`status` in (\u0027PENDING_REVIEW\u0027,\u0027APPROVED\u0027)))  (cost=1.16 rows=0.53) (actual time=0.0497..0.0497 rows=0 loops=1)\r\n        -\u003e Index range scan on tax_declaration using idx_declaration_taxpayer_period over (taxpayer_id = 1000 AND declaration_type_id = 1 AND period_start \u003c= \u00272026-01-31\u0027), with index condition: ((tax_declaration.declaration_type_id = 1) and (tax_declaration.taxpayer_id = 1000) and (tax_declaration.period_start \u003c= DATE\u00272026-01-31\u0027) and (tax_declaration.period_end \u003e= DATE\u00272026-01-01\u0027))  (cost=1.16 rows=2) (actual time=0.0446..0.0465 rows=2 loops=1)",
+                                             "statistics_global":  "-\u003e Append  (cost=55970 rows=1) (actual time=288..3230 rows=24 loops=1)\r\n    -\u003e Stream results  (cost=55973 rows=4) (actual time=288..1308 rows=5 loops=1)\r\n        -\u003e Group aggregate: sum((case when (tax_declaration.`status` \u003c\u003e \u0027WITHDRAWN\u0027) then tax_declaration.declared_amount else 0 end)), count(0)  (cost=55973 rows=4) (actual time=288..1308 rows=5 loops=1)\r\n            -\u003e Filter: (tax_declaration.deleted = 0)  (cost=51040 rows=49333) (actual time=0.315..1226 rows=500012 loops=1)\r\n                -\u003e Index scan on tax_declaration using idx_declaration_status  (cost=51040 rows=493334) (actual time=0.312..1204 rows=500012 loops=1)\r\n    -\u003e Stream results  (actual time=498..498 rows=4 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=498..498 rows=4 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=498..498 rows=4 loops=1)\r\n                -\u003e Inner hash join (dt.id = d.declaration_type_id)  (cost=60917 rows=24667) (actual time=206..286 rows=400011 loops=1)\r\n                    -\u003e Table scan on dt  (cost=422e-6 rows=4) (actual time=0.593..0.613 rows=4 loops=1)\r\n                    -\u003e Hash\r\n                        -\u003e Filter: ((d.deleted = 0) and (d.`status` \u003c\u003e \u0027WITHDRAWN\u0027))  (cost=51040 rows=24667) (actual time=0.0787..157 rows=400011 loops=1)\r\n                            -\u003e Table scan on d  (cost=51040 rows=493334) (actual time=0.0774..121 rows=500012 loops=1)\r\n    -\u003e Stream results  (actual time=1058..1058 rows=3 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=1058..1058 rows=3 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=1058..1058 rows=3 loops=1)\r\n                -\u003e Nested loop inner join  (cost=65935 rows=24667) (actual time=13.7..889 rows=400011 loops=1)\r\n                    -\u003e Filter: ((d.deleted = 0) and (d.`status` \u003c\u003e \u0027WITHDRAWN\u0027))  (cost=51040 rows=24667) (actual time=0.131..356 rows=400011 loops=1)\r\n                        -\u003e Table scan on d  (cost=51040 rows=493334) (actual time=0.123..313 rows=500012 loops=1)\r\n                    -\u003e Single-row index lookup on t using PRIMARY (id=d.taxpayer_id)  (cost=0.504 rows=1) (actual time=0.00122..0.00124 rows=1 loops=400011)\r\n    -\u003e Stream results  (actual time=367..367 rows=12 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=367..367 rows=12 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=367..367 rows=12 loops=1)\r\n                -\u003e Filter: ((tax_declaration.deleted = 0) and (tax_declaration.created_at \u003e= TIMESTAMP\u00272026-01-01 00:00:00\u0027))  (cost=51040 rows=16443) (actual time=0.0747..221 rows=500012 loops=1)\r\n                    -\u003e Table scan on tax_declaration  (cost=51040 rows=493334) (actual time=0.0726..187 rows=500012 loops=1)",
+                                             "statistics_clerk":  "-\u003e Append  (actual time=242..2284 rows=24 loops=1)\r\n    -\u003e Stream results  (actual time=242..242 rows=5 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=242..242 rows=5 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=242..242 rows=5 loops=1)\r\n                -\u003e Index lookup on tax_declaration using idx_declaration_creator (created_by=2, deleted=0)  (cost=26280 rows=211610) (actual time=0.186..200 rows=100012 loops=1)\r\n    -\u003e Stream results  (actual time=298..298 rows=4 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=298..298 rows=4 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=298..298 rows=4 loops=1)\r\n                -\u003e Inner hash join (dt.id = d.declaration_type_id)  (cost=58066 rows=105805) (actual time=213..243 rows=100011 loops=1)\r\n                    -\u003e Table scan on dt  (cost=419e-6 rows=4) (actual time=0.678..0.699 rows=4 loops=1)\r\n                    -\u003e Hash\r\n                        -\u003e Filter: (d.`status` \u003c\u003e \u0027WITHDRAWN\u0027)  (cost=15700 rows=105805) (actual time=0.284..184 rows=100011 loops=1)\r\n                            -\u003e Index lookup on d using idx_declaration_creator (created_by=2, deleted=0)  (cost=15700 rows=211610) (actual time=0.282..178 rows=100012 loops=1)\r\n    -\u003e Stream results  (actual time=1269..1269 rows=3 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=1269..1269 rows=3 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=1269..1269 rows=3 loops=1)\r\n                -\u003e Nested loop inner join  (cost=99071 rows=105805) (actual time=0.238..1209 rows=100011 loops=1)\r\n                    -\u003e Filter: (d.`status` \u003c\u003e \u0027WITHDRAWN\u0027)  (cost=15705 rows=105805) (actual time=0.227..701 rows=100011 loops=1)\r\n                        -\u003e Index lookup on d using idx_declaration_creator (created_by=2, deleted=0)  (cost=15705 rows=211610) (actual time=0.224..692 rows=100012 loops=1)\r\n                    -\u003e Single-row index lookup on t using PRIMARY (id=d.taxpayer_id)  (cost=0.688 rows=1) (actual time=0.00495..0.00497 rows=1 loops=100011)\r\n    -\u003e Stream results  (actual time=475..475 rows=12 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=475..475 rows=12 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=475..475 rows=12 loops=1)\r\n                -\u003e Filter: (tax_declaration.created_at \u003e= TIMESTAMP\u00272026-01-01 00:00:00\u0027)  (cost=12177 rows=70530) (actual time=0.263..442 rows=100012 loops=1)\r\n                    -\u003e Index lookup on tax_declaration using idx_declaration_creator (created_by=2, deleted=0)  (cost=12177 rows=211610) (actual time=0.259..436 rows=100012 loops=1)",
+                                             "csv_export_range":  "-\u003e Limit: 5000 row(s)  (cost=512 rows=55.5) (actual time=0.0594..10.9 rows=5000 loops=1)\r\n    -\u003e Filter: ((d.deleted = 0) and (d.period_end \u003e= DATE\u00272026-09-01\u0027) and (d.period_start \u003c= DATE\u00272026-10-31\u0027))  (cost=512 rows=55.5) (actual time=0.0584..10.7 rows=5000 loops=1)\r\n        -\u003e Index scan on d using PRIMARY (reverse)  (cost=512 rows=5000) (actual time=0.0526..8.8 rows=30000 loops=1)"
+                                         },
+                            "indexed":  {
+                                            "login":  "-\u003e Nested loop left join  (cost=0.7 rows=1) (actual time=0.0101..0.0117 rows=1 loops=1)\r\n    -\u003e Nested loop left join  (cost=0.35 rows=1) (actual time=0.005..0.0064 rows=1 loops=1)\r\n        -\u003e Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\r\n        -\u003e Covering index lookup on ur using PRIMARY (user_id=\u00272\u0027)  (cost=0.35 rows=1) (actual time=0.0038..0.0051 rows=1 loops=1)\r\n    -\u003e Single-row covering index lookup on r using PRIMARY (id=ur.role_id)  (cost=0.35 rows=1) (actual time=0.0043..0.0044 rows=1 loops=1)",
+                                            "taxpayer_search":  "-\u003e Limit: 20 row(s)  (cost=2.13 rows=0.751) (actual time=0.108..0.229 rows=20 loops=1)\r\n    -\u003e Filter: ((taxpayer.deleted = 0) and ((taxpayer.taxpayer_code like \u0027%PERF-0999%\u0027) or (taxpayer.taxpayer_name like \u0027%PERF-0999%\u0027) or (taxpayer.contact_name like \u0027%PERF-0999%\u0027) or (taxpayer.contact_phone like \u0027%PERF-0999%\u0027)))  (cost=2.13 rows=0.751) (actual time=0.106..0.227 rows=20 loops=1)\r\n        -\u003e Index scan on taxpayer using PRIMARY (reverse)  (cost=2.13 rows=20) (actual time=0.0956..0.214 rows=20 loops=1)",
+                                            "clerk_declaration_list":  "-\u003e Limit: 20 row(s)  (cost=29180 rows=20) (actual time=0.129..0.133 rows=20 loops=1)\r\n    -\u003e Index lookup on d using idx_declaration_creator (created_by=2, deleted=0) (reverse)  (cost=29180 rows=211610) (actual time=0.127..0.13 rows=20 loops=1)",
+                                            "status_filter":  "-\u003e Limit: 20 row(s)  (cost=25681 rows=20) (actual time=0.147..0.154 rows=20 loops=1)\r\n    -\u003e Index lookup on d using idx_declaration_status (status=\u0027PENDING_REVIEW\u0027, deleted=0) (reverse)  (cost=25681 rows=176612) (actual time=0.146..0.152 rows=20 loops=1)",
+                                            "pending_review_list":  "-\u003e Limit: 20 row(s)  (cost=20330 rows=20) (actual time=0.243..0.246 rows=20 loops=1)\r\n    -\u003e Index lookup on d using idx_declaration_pending_review (deleted=0, status=\u0027PENDING_REVIEW\u0027)  (cost=20330 rows=123333) (actual time=0.242..0.244 rows=20 loops=1)",
+                                            "duplicate_check":  "-\u003e Aggregate: count(0)  (cost=1.63 rows=1) (actual time=0.0386..0.0387 rows=1 loops=1)\r\n    -\u003e Filter: ((tax_declaration.deleted = 0) and (tax_declaration.`status` in (\u0027PENDING_REVIEW\u0027,\u0027APPROVED\u0027)))  (cost=1.58 rows=0.53) (actual time=0.0375..0.0375 rows=0 loops=1)\r\n        -\u003e Index range scan on tax_declaration using idx_declaration_taxpayer_period over (taxpayer_id = 1000 AND declaration_type_id = 1 AND period_start \u003c= \u00272026-01-31\u0027), with index condition: ((tax_declaration.declaration_type_id = 1) and (tax_declaration.taxpayer_id = 1000) and (tax_declaration.period_start \u003c= DATE\u00272026-01-31\u0027) and (tax_declaration.period_end \u003e= DATE\u00272026-01-01\u0027))  (cost=1.58 rows=2) (actual time=0.0338..0.0355 rows=2 loops=1)",
+                                            "statistics_global":  "-\u003e Append  (cost=5594 rows=1) (actual time=243..3320 rows=24 loops=1)\r\n    -\u003e Stream results  (cost=5597 rows=4) (actual time=243..1110 rows=5 loops=1)\r\n        -\u003e Group aggregate: sum((case when (tax_declaration.`status` \u003c\u003e \u0027WITHDRAWN\u0027) then tax_declaration.declared_amount else 0 end)), count(0)  (cost=5597 rows=4) (actual time=243..1110 rows=5 loops=1)\r\n            -\u003e Filter: (tax_declaration.deleted = 0)  (cost=664 rows=49333) (actual time=0.328..1021 rows=500012 loops=1)\r\n                -\u003e Index scan on tax_declaration using idx_declaration_status  (cost=664 rows=493334) (actual time=0.326..996 rows=500012 loops=1)\r\n    -\u003e Stream results  (actual time=586..586 rows=4 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=586..586 rows=4 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=586..586 rows=4 loops=1)\r\n                -\u003e Inner hash join (dt.id = d.declaration_type_id)  (cost=149801 rows=246668) (actual time=240..321 rows=400011 loops=1)\r\n                    -\u003e Table scan on dt  (cost=382e-6 rows=4) (actual time=21.2..21.2 rows=4 loops=1)\r\n                    -\u003e Hash\r\n                        -\u003e Filter: ((d.deleted = 0) and (d.`status` \u003c\u003e \u0027WITHDRAWN\u0027))  (cost=51040 rows=246668) (actual time=0.0661..165 rows=400011 loops=1)\r\n                            -\u003e Table scan on d  (cost=51040 rows=493334) (actual time=0.0651..126 rows=500012 loops=1)\r\n    -\u003e Stream results  (actual time=1159..1159 rows=3 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=1159..1159 rows=3 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=1159..1159 rows=3 loops=1)\r\n                -\u003e Nested loop inner join  (cost=199809 rows=246668) (actual time=1.03..937 rows=400011 loops=1)\r\n                    -\u003e Filter: ((d.deleted = 0) and (d.`status` \u003c\u003e \u0027WITHDRAWN\u0027))  (cost=51040 rows=246668) (actual time=0.0784..388 rows=400011 loops=1)\r\n                        -\u003e Table scan on d  (cost=51040 rows=493334) (actual time=0.0742..326 rows=500012 loops=1)\r\n                    -\u003e Single-row index lookup on t using PRIMARY (id=d.taxpayer_id)  (cost=0.503 rows=1) (actual time=0.00124..0.00126 rows=1 loops=400011)\r\n    -\u003e Stream results  (actual time=465..465 rows=12 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=465..465 rows=12 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=465..465 rows=12 loops=1)\r\n                -\u003e Filter: ((tax_declaration.deleted = 0) and (tax_declaration.created_at \u003e= TIMESTAMP\u00272026-01-01 00:00:00\u0027))  (cost=51040 rows=164428) (actual time=0.0615..260 rows=500012 loops=1)\r\n                    -\u003e Table scan on tax_declaration  (cost=51040 rows=493334) (actual time=0.0595..203 rows=500012 loops=1)",
+                                            "statistics_clerk":  "-\u003e Append  (actual time=185..1634 rows=24 loops=1)\r\n    -\u003e Stream results  (actual time=185..185 rows=5 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=185..185 rows=5 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=185..185 rows=5 loops=1)\r\n                -\u003e Index lookup on tax_declaration using idx_declaration_creator (created_by=2, deleted=0)  (cost=26280 rows=211610) (actual time=0.187..139 rows=100012 loops=1)\r\n    -\u003e Stream results  (actual time=308..308 rows=4 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=308..308 rows=4 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=308..308 rows=4 loops=1)\r\n                -\u003e Inner hash join (dt.id = d.declaration_type_id)  (cost=58066 rows=105805) (actual time=201..240 rows=100011 loops=1)\r\n                    -\u003e Table scan on dt  (cost=419e-6 rows=4) (actual time=19.3..19.3 rows=4 loops=1)\r\n                    -\u003e Hash\r\n                        -\u003e Filter: (d.`status` \u003c\u003e \u0027WITHDRAWN\u0027)  (cost=15700 rows=105805) (actual time=0.152..156 rows=100011 loops=1)\r\n                            -\u003e Index lookup on d using idx_declaration_creator (created_by=2, deleted=0)  (cost=15700 rows=211610) (actual time=0.151..150 rows=100012 loops=1)\r\n    -\u003e Stream results  (actual time=793..793 rows=3 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=793..793 rows=3 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=793..793 rows=3 loops=1)\r\n                -\u003e Nested loop inner join  (cost=98534 rows=105805) (actual time=1.3..741 rows=100011 loops=1)\r\n                    -\u003e Filter: (d.`status` \u003c\u003e \u0027WITHDRAWN\u0027)  (cost=15700 rows=105805) (actual time=0.223..412 rows=100011 loops=1)\r\n                        -\u003e Index lookup on d using idx_declaration_creator (created_by=2, deleted=0)  (cost=15700 rows=211610) (actual time=0.22..404 rows=100012 loops=1)\r\n                    -\u003e Single-row index lookup on t using PRIMARY (id=d.taxpayer_id)  (cost=0.683 rows=1) (actual time=0.00316..0.00318 rows=1 loops=100011)\r\n    -\u003e Stream results  (actual time=347..347 rows=12 loops=1)\r\n        -\u003e Table scan on \u003ctemporary\u003e  (actual time=347..347 rows=12 loops=1)\r\n            -\u003e Aggregate using temporary table  (actual time=347..347 rows=12 loops=1)\r\n                -\u003e Filter: (tax_declaration.created_at \u003e= TIMESTAMP\u00272026-01-01 00:00:00\u0027)  (cost=12172 rows=70530) (actual time=1.03..312 rows=100012 loops=1)\r\n                    -\u003e Index lookup on tax_declaration using idx_declaration_creator (created_by=2, deleted=0)  (cost=12172 rows=211610) (actual time=1.03..306 rows=100012 loops=1)",
+                                            "csv_export_range":  "-\u003e Limit: 5000 row(s)  (cost=105 rows=555) (actual time=0.0485..13.5 rows=5000 loops=1)\r\n    -\u003e Filter: ((d.deleted = 0) and (d.period_end \u003e= DATE\u00272026-09-01\u0027) and (d.period_start \u003c= DATE\u00272026-10-31\u0027))  (cost=105 rows=555) (actual time=0.048..13.3 rows=5000 loops=1)\r\n        -\u003e Index scan on d using PRIMARY (reverse)  (cost=105 rows=10000) (actual time=0.0433..10.9 rows=30000 loops=1)"
+                                        }
+                        },
+    "indexes_after":  [
+                          {
+                              "name":  "fk_declaration_template",
+                              "columns":  [
+                                              "template_id"
+                                          ]
+                          },
+                          {
+                              "name":  "fk_declaration_type",
+                              "columns":  [
+                                              "declaration_type_id"
+                                          ]
+                          },
+                          {
+                              "name":  "idx_declaration_creator",
+                              "columns":  [
+                                              "created_by",
+                                              "deleted"
+                                          ]
+                          },
+                          {
+                              "name":  "idx_declaration_pending_review",
+                              "columns":  [
+                                              "deleted",
+                                              "status",
+                                              "submitted_at",
+                                              "id"
+                                          ]
+                          },
+                          {
+                              "name":  "idx_declaration_status",
+                              "columns":  [
+                                              "status",
+                                              "deleted"
+                                          ]
+                          },
+                          {
+                              "name":  "idx_declaration_submitted",
+                              "columns":  [
+                                              "submitted_at"
+                                          ]
+                          },
+                          {
+                              "name":  "idx_declaration_taxpayer_period",
+                              "columns":  [
+                                              "taxpayer_id",
+                                              "declaration_type_id",
+                                              "period_start",
+                                              "period_end"
+                                          ]
+                          },
+                          {
+                              "name":  "PRIMARY",
+                              "columns":  [
+                                              "id"
+                                          ]
+                          },
+                          {
+                              "name":  "uk_declaration_no",
+                              "columns":  [
+                                              "declaration_no"
+                                          ]
+                          }
+                      ]
+}

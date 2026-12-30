@@ -281,11 +281,11 @@ H2 测试覆盖了重复提交被拒绝（DECL-02）、`RETURNED` 仍占用活�
 | 待审核列表 | `deleted=0 AND status='PENDING_REVIEW' ORDER BY submitted_at, id` | `idx_declaration_pending_review` |
 | 审核历史 | `declaration_id = ? ORDER BY reviewed_at` | `idx_review_declaration` |
 | 审计列表 | `created_at BETWEEN ? AND ?` | `idx_log_created` |
-| 统计聚合 | 状态、金额、类型、主体类型和月度区间由数据库 `COUNT/SUM/GROUP BY` 完成 | 由 MySQL 优化器按数据范围选择；需关注新增索引对全量统计的影响 |
+| 统计聚合 | 状态、金额、类型、主体类型和月度区间由数据库 `COUNT/SUM/GROUP BY` 完成 | MySQL 路径显式 `IGNORE INDEX (idx_declaration_pending_review, idx_declaration_taxpayer_period)`，保持基线统计计划；H2 测试库不输出该提示 |
 
 模糊搜索使用 `LIKE '%关键字%'`，无法命中普通 B-Tree 索引；演示数据量下可接受。数据量大时应引入全文索引或搜索引擎，本项目不超出课程范围。
 
-`idx_declaration_pending_review` 是 500,000 量级基准后唯一新增并保留的候选索引。AL-04 历史实测（2026-12-28）中待审核列表 P95 从 1,005.600 ms 降至 1.196 ms，但优化器在全量统计查询中选择该复合索引的 `deleted=0` 前缀，使统计中位数从 2,940.683 ms 上升至 8,393.996 ms。2026-12-30 在当前最终基线重跑（AL-13）结果同一方向：待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms，经办员统计中位数 2,820.338 → 3,404.565 ms。这个退化属于真实测量结果，不能表述为“所有查询都改善”；详细数据与后续优化方向见 [MySQL 性能报告](../测试/mysql-performance-report.md)。
+`idx_declaration_pending_review` 是 500,000 量级基准后唯一新增并保留的候选索引。AL-04 历史实测（2026-12-28）中待审核列表 P95 从 1,005.600 ms 降至 1.196 ms，但优化器在全量统计查询中选择该复合索引的 `deleted=0` 前缀，使统计中位数从 2,940.683 ms 上升至 8,393.996 ms。2026-12-30 在当前最终基线重跑（AL-13）结果同一方向：待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms，经办员统计中位数 2,820.338 → 3,404.565 ms。同日通过独立实验（AL-14）采用 `IGNORE INDEX (idx_declaration_pending_review, idx_declaration_taxpayer_period)` 统计提示：待审核中位数 0.240 ms，全量统计中位数 3,086.136 ms，经办员统计中位数 1,549.101 ms；退化已缓解但历史退化记录保留，详细数据见 [MySQL 性能报告](../测试/mysql-performance-report.md) §8。
 
 ## 6. 权限模型
 
@@ -323,7 +323,7 @@ flowchart LR
 | H2 MySQL 模式建表 | 已通过 | 自动化测试使用同构脚本重建库 |
 | 外键/唯一约束 | 已通过 | 重复编号、重复提交、并发审核测试覆盖 |
 | 事务回滚 | 已通过 | 审核失败不产生半成品记录 |
-| 索引效果 | 已实测并记录取舍 | 2026-12-30 当前最终基线重跑（AL-13）：100,006 个纳税人、500,012 张申报单；待审核索引改善明显，全量统计出现退化 |
+| 索引效果 | 已实测并记录取舍与缓解 | 2026-12-30 重跑（AL-13）验证待审核改善与统计退化；同日 AL-14 通过 MySQL 统计索引提示缓解退化（统计中位数 3,086.136 ms） |
 
 后续如获得 MySQL 账号，应执行：
 

@@ -1,0 +1,5 @@
+command: powershell -ExecutionPolicy Bypass -File .\scripts\run-mysql-performance.ps1 -StatisticsIndexHint ignore-pending-review-and-taxpayer-period -OutputFile docs\测试\evidence\mysql-performance\statistics-after.json
+generated_at: 2026-12-30T10:00:38+08:00
+statistics_index_hint: ignore-pending-review-and-taxpayer-period
+MySQL performance test PASSED.
+Raw summary: docs\测试\evidence\mysql-performance\statistics-after.json

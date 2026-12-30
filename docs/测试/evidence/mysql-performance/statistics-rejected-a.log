@@ -1,0 +1,6 @@
+command: powershell -ExecutionPolicy Bypass -File .\scripts\run-mysql-performance.ps1 -StatisticsIndexHint ignore-pending-review -OutputFile docs\测试\evidence\mysql-performance\statistics-rejected-a.json
+generated_at: 2026-12-30T09:57:43+08:00
+statistics_index_hint: ignore-pending-review
+MySQL performance test PASSED.
+Raw summary: docs\测试\evidence\mysql-performance\statistics-rejected-a.json
+result: rejected - statistics_global still regressed versus baseline; see statistics-rejected-a-explain.txt
