@@ -26,6 +26,7 @@
 | MySQL 性能报告 | [docs/测试/mysql-performance-report.md](docs/测试/mysql-performance-report.md) |
 | 安全测试报告 | [docs/测试/security-test-report.md](docs/测试/security-test-report.md) |
 | AI 协作记录 | [AI_LOG.md](AI_LOG.md) |
+| 按评语修改情况 | [按评语修改情况.md](按评语修改情况.md) |
 | 课程八次实验报告 | [实验报告/](实验报告/) |
 
 ### AI 工具使用声明
