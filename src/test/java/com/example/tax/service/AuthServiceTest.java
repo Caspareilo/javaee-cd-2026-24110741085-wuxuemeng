@@ -89,6 +89,47 @@ class AuthServiceTest extends DatabaseTestBase {
     }
 
     @Test
+    @DisplayName("AUTH-07 注销写入 LOGOUT 审计且不含敏感信息")
+    void auth07LogoutAudit() throws Exception {
+        SessionUser user = login("clerk1", "Clerk@123");
+
+        new AuthService().logout(user, "trace-logout-07");
+
+        assertEquals(1L, TestDatabase.count(
+                "SELECT COUNT(*) FROM sys_operation_log WHERE operation_type = 'LOGOUT' "
+                        + "AND operator_id = 2 AND result = 'SUCCESS' "
+                        + "AND trace_id = 'trace-logout-07'"));
+        AuditLogFilter filter = new AuditLogFilter();
+        filter.setOperationType("LOGOUT");
+        List<OperationLog> logs = new AuditService().search(filter, 1, 20).getItems();
+        OperationLog log = logs.stream()
+                .filter(item -> "trace-logout-07".equals(item.getTraceId()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("LOGOUT audit log not found"));
+        assertEquals("LOGOUT", log.getOperationType());
+        assertEquals(2L, log.getOperatorId());
+        assertEquals("SUCCESS", log.getResult());
+        assertEquals("退出登录", log.getSummary());
+        String summary = log.getSummary().toLowerCase();
+        assertFalse(summary.contains("password"));
+        assertFalse(summary.contains("token"));
+        assertFalse(summary.contains("cookie"));
+        assertFalse(summary.contains("clerk@123"));
+    }
+
+    @Test
+    @DisplayName("AUTH-08 未登录注销不写入审计")
+    void auth08LogoutWithoutUserWritesNoAudit() throws Exception {
+        long before = TestDatabase.count("SELECT COUNT(*) FROM sys_operation_log");
+
+        new AuthService().logout(null, "trace-logout-null");
+
+        assertEquals(before, TestDatabase.count("SELECT COUNT(*) FROM sys_operation_log"));
+        assertEquals(0L, TestDatabase.count(
+                "SELECT COUNT(*) FROM sys_operation_log WHERE operation_type = 'LOGOUT'"));
+    }
+
+    @Test
     @DisplayName("AUTH-06 自助注册拒绝重复账号和弱密码")
     void auth06PublicRegistrationValidation() throws Exception {
         AuthService service = new AuthService();

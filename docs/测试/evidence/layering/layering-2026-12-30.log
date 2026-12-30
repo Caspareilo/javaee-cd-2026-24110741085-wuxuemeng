@@ -1,0 +1,6 @@
+﻿CHECK Db.getConnection : 0 matches in 17 action files
+CHECK PreparedStatement : 0 matches in 17 action files
+CHECK java.sql.Connection : 0 matches in 17 action files
+CHECK auditService.record : 0 matches in 17 action files
+Layering check PASSED.
+Action package: no Db.getConnection, PreparedStatement, java.sql.Connection, auditService.record

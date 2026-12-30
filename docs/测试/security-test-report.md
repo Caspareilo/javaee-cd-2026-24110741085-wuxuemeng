@@ -70,8 +70,9 @@
 
 最终依赖组合的验证结果：
 
-- `mvn clean package`：36/36 项 Java 测试通过，0 失败、0 错误、0 跳过，WAR 构建成功；
+- `mvn clean package`：38/38 项 Java 测试通过，0 失败、0 错误、0 跳过，WAR 构建成功（含 AUTH-07/AUTH-08 注销审计用例）；
 - `scripts/verify-baseline.ps1`：`Java EE 8 baseline check PASSED`；
+- `scripts/verify-layering.ps1`：`Layering check PASSED.`（17 个 Action 文件无直接 JDBC/AuditService 记录调用）；
 - `scripts/verify-mysql.ps1`：`Native MySQL 8 verification PASSED`（MySQL 8.0.46，Integration 1/1）；
 - `scripts/run-e2e.ps1`：Chromium/Firefox/WebKit/Edge × 三视口，`12 passed (1.7m)`，运行日志敏感值检查通过。
 

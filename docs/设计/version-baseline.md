@@ -30,7 +30,7 @@ docker compose ps
 
 成功标准：
 
-1. 最终依赖组合重新执行 `mvn clean package` 后，`target/surefire-reports` 为 36/36 通过，0 失败、0 错误、0 跳过。
+1. 最终依赖组合重新执行 `mvn clean package` 后，`target/surefire-reports` 为 38/38 通过，0 失败、0 错误、0 跳过；`scripts/verify-layering.ps1` 通过。
 2. `target/tax-business-system.war` 构建成功。
 3. 基线脚本输出 `Java EE 8 baseline check PASSED`。
 4. 原生 MySQL 验证脚本输出 `Native MySQL 8 verification PASSED`。
