@@ -5,7 +5,8 @@
 - 环境：Windows 11、InnoDB、128 MiB buffer pool、本地隔离实例
 - 原始数据：[mysql-performance-summary.json](mysql-performance-summary.json)
 - 本轮证据：[运行日志](evidence/mysql-performance/run-2026-12-30.log)、[EXPLAIN ANALYZE 摘录](evidence/mysql-performance/explain-statistics.txt)、截图 `evidence/mysql-performance/01-powershell-run.png`、`02-summary-json.png`、`03-performance-report.png`
-- 结论：统计已迁移为一条数据库聚合 SQL；唯一新增并保留的索引显著改善待审核列表，但使全量统计查询变慢，属于已知取舍和后续优化风险。2026-12-30 已在当前最终基线（Struts 6.13.0、OGNL 3.3.6、Connector/J 8.2.0、Protobuf 3.25.5）上重跑 500,000 量级基准，不再沿用“本轮未重跑”的旧表述。
+- 统计退化治理实验证据：[治理前后对比](evidence/mysql-performance/04-statistics-before-after.png)、`statistics-before.json`、`statistics-after.json`、`statistics-rejected-a.json`、`statistics-before-explain.txt`、`statistics-after-explain.txt`、`statistics-rejected-a-explain.txt`、`statistics-before-after.csv`
+- 结论：统计已迁移为一条数据库聚合 SQL；唯一新增并保留的索引显著改善待审核列表，但使全量统计查询变慢。2026-12-30 已在当前最终基线（Struts 6.13.0、OGNL 3.3.6、Connector/J 8.2.0、Protobuf 3.25.5）上重跑 500,000 量级基准，并随后通过独立实验用统计查询索引提示缓解退化（见 §8）；残余风险与边界仍保留。
 
 ## 1. 数据规模
 
@@ -74,7 +75,7 @@ idx_declaration_pending_review (deleted, status, submitted_at, id)
 
 它同时覆盖待审核列表的过滤顺序与排序键。其他候选索引因没有改善目标查询或在统计、筛选场景导致扫描成本上升而未保留，也没有写入最终 schema。
 
-新增索引使全量统计聚合的中位数由 3,933.281 ms 上升至 13,324.216 ms，经办员统计由 2,820.338 ms 上升至 3,404.565 ms。`EXPLAIN ANALYZE`（见 `evidence/mysql-performance/explain-statistics.txt`）显示优化器在统计查询中选择了新索引扫描 `deleted=0` 前缀（`Index lookup on tax_declaration using idx_declaration_pending_review (deleted=0)`），而非全表或原状态索引。本课程当前保留该索引以解决实际待审核列表的全表排序问题，并明确记录统计查询在大数据集上的后续优化方向：按查询拆分索引提示或为统计建立独立的汇总表/缓存。
+新增索引使全量统计聚合的中位数由 3,933.281 ms 上升至 13,324.216 ms，经办员统计由 2,820.338 ms 上升至 3,404.565 ms。`EXPLAIN ANALYZE`（见 `evidence/mysql-performance/explain-statistics.txt`）显示优化器在统计查询中选择了新索引扫描 `deleted=0` 前缀（`Index lookup on tax_declaration using idx_declaration_pending_review (deleted=0)`），而非全表或原状态索引。本课程保留该索引以解决实际待审核列表的全表排序问题；随后在 §8 用统计查询专用索引提示缓解该退化，未删除索引、未改写任务 1 的原始测量数据。
 
 ## 6. 与 AL-04（2026-12-28）历史实测的关系
 
@@ -94,4 +95,28 @@ AL-04 是历史时点记录，保留在 `AI_LOG.md` AL-04 与变更记录中，�
 - 未在公网、生产数据或不同磁盘配置上复测；
 - 128 MiB buffer pool 与单机测试结果只代表本轮环境；
 - 未将本报表述为正式容量压测或 SLA 承诺；
-- 统计查询退化（DEF-016）仍为真实取舍，后续专项治理另见对应 PR 与记录。
+- 统计查询退化（DEF-016）已通过 §8 的查询提示缓解，属于单机隔离实测范围内的缓解，不等同于生产容量结论。
+
+## 8. 统计查询退化治理（2026-12-30）
+
+在任务 1 重跑发现全量统计退化后，按“先独立实验、满足验收条件才改生产 SQL”的顺序验证了两个候选方案；所有实验仍使用 `scripts/run-mysql-performance.ps1` 在真实 MySQL 8.0.46 上重新生成 100,006 个纳税人、500,012 张申报单，仅对索引阶段的 `statistics_global` / `statistics_clerk` 添加 `IGNORE INDEX` 提示。
+
+| 方案 | 提示 | statistics_global 中位数（基线 → 索引阶段） | 判定 |
+| --- | --- | ---: | --- |
+| 治理前（任务 1 重跑） | 无 | 3,933.281 → 13,324.216 ms | 退化 |
+| 候选 A | `IGNORE INDEX (idx_declaration_pending_review)` | 3,235.225 → 6,946.463 ms | 拒绝：仍退化（优化器转而使用 `idx_declaration_taxpayer_period`） |
+| 候选 B（采用） | `IGNORE INDEX (idx_declaration_pending_review, idx_declaration_taxpayer_period)` | 3,103.549 → 3,086.136 ms | 接受 |
+
+候选 B 同轮实测（中位数 / P95，ms）：
+
+| 查询 | 基线 | 索引阶段（含提示） |
+| --- | ---: | ---: |
+| 待审核列表 | 785.791 / 906.406 | 0.240 / 0.897 |
+| 全量统计聚合 | 3,103.549 / 3,198.755 | 3,086.136 / 3,235.748 |
+| 经办员统计聚合 | 2,109.432 / 2,427.402 | 1,549.101 / 1,624.610 |
+
+验收对照：待审核列表未明显退化（中位数 0.240 ms，P95 0.897 ms）；全量统计中位数 3,086.136 ms 已回落到历史基线 2,940.683 ms 附近（约 +4.9%）；经办员统计未退化（1,549.101 ms，低于同轮基线与任务 1 索引后的 3,404.565 ms）；`StatisticsServiceTest` 5/5 通过且 `mvn clean package` 36/36 通过。
+
+实现：`StatisticsDao` 对四条聚合分支在 MySQL 连接上追加 `IGNORE INDEX (idx_declaration_pending_review, idx_declaration_taxpayer_period)`；H2 测试库不支持该语法，因此仅在数据库产品名为 MySQL 时输出。`scripts/run-mysql-performance.ps1` 新增 `-StatisticsIndexHint` 参数（默认 `none` 保持原行为），便于复现实验。
+
+边界：候选 B 的索引阶段基线中位数（3,103.549 ms）与本机前一轮（3,933.281 ms）存在波动；本轮只证明固定 hint 在单机隔离数据集上把全量统计带到接近历史基线的水平，未做汇总表/缓存等结构性优化，也不构成生产 SLA 结论。证据见 `docs/测试/evidence/mysql-performance/` 中的治理文件。

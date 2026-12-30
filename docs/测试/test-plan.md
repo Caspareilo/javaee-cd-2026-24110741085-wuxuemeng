@@ -3,7 +3,7 @@
 - 文档版本：V1.2 增量修订
 - 初始测试日期：2026-10-29；整改验证日期：2026-12-28；第 2 轮反馈验证日期：2026-12-30
 - 测试负责人：项目开发者
-- 结论：历史 Java 自动化基线为 30/30；第 2 轮反馈修复后的最终依赖组合执行 `mvn clean package` 为 36/36 通过并生成 WAR。原生 MySQL 8.0.46 校验和 12 项 Playwright 矩阵（Chromium/Firefox/WebKit/Edge × 三视口）均已在最终依赖组合上重新通过；大数据量性能基准已于 2026-12-30 在当前最终基线重跑（AL-13）：100,006 个纳税人、500,012 张申报单；待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms，退化仍真实保留。OSV 重扫 24 个精确依赖后仅剩 1 条 Struts 公告，按公告适用条件确认项目未使用相关 HTTP 方法注解。
+- 结论：历史 Java 自动化基线为 30/30；第 2 轮反馈修复后的最终依赖组合执行 `mvn clean package` 为 36/36 通过并生成 WAR。原生 MySQL 8.0.46 校验和 12 项 Playwright 矩阵（Chromium/Firefox/WebKit/Edge × 三视口）均已在最终依赖组合上重新通过；大数据量性能基准已于 2026-12-30 在当前最终基线重跑（AL-13）：100,006 个纳税人、500,012 张申报单；待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms。同日治理实验（AL-14）采用 MySQL 统计查询索引提示后：待审核中位数 0.240 ms，全量统计中位数 3,086.136 ms（接近历史基线 2,940.683 ms），经办员统计 1,549.101 ms，退化已缓解；历史退化记录与单机边界保留。OSV 重扫 24 个精确依赖后仅剩 1 条 Struts 公告，按公告适用条件确认项目未使用相关 HTTP 方法注解。
 
 ## 0. 2026-12-30 第 2 轮反馈增量证据
 
@@ -15,7 +15,7 @@
 | 申报状态机边界 | 活动重复判断覆盖 `DRAFT/PENDING_REVIEW/RETURNED/APPROVED`；曾退回的申报重新提交后仍可撤回；审核更新加入 `version` 条件 | `DeclarationDao`、`DeclarationServiceTest` DECL-05/06、`ReviewServiceTest` REVIEW-05 |
 | 演示数据链 | 12 张申报单、7 条审核记录、14 条审计日志；`TD20261003-000012` 包含提交→退回→重新提交→审核通过链 | `db/seed-demo.sql`、`seed-h2.sql`、数据库设计 §7 |
 | 原生 MySQL | 最终依赖组合下 MySQL 8.0.46 的 schema、seed、`db.properties`、`TAX_DB_*`、JVM 优先级和集成查询通过 | [MySQL 原生验证报告](mysql-native-verification.md) |
-| MySQL 性能 | 2026-12-30 当前最终基线重跑（AL-13）：100,006 个纳税人、500,012 张申报单；待审核 P95 726.025 → 1.584 ms 显著改善，全量统计中位数 3,933.281 → 13,324.216 ms 出现真实退化 | [MySQL 性能报告](mysql-performance-report.md)、`docs/测试/evidence/mysql-performance/` |
+| MySQL 性能 | 2026-12-30 最终基线重跑（AL-13）：待审核 P95 726.025 → 1.584 ms；全量统计中位数 3,933.281 → 13,324.216 ms。同日治理实验（AL-14，MySQL 统计查询索引提示）：待审核中位数 0.240 ms，全量统计 3,086.136 ms（接近历史基线 2,940.683 ms），经办员统计 1,549.101 ms | [MySQL 性能报告](mysql-performance-report.md)、`docs/测试/evidence/mysql-performance/` |
 | 跨浏览器 | Playwright 1.66.1，Chromium/Firefox/WebKit/Edge（`msedge`）× 390×844、768×900、1440×900，12/12 通过 | [跨浏览器与响应式视口报告](cross-browser-mobile-report.md) |
 | 依赖安全 | OSV 重扫最终 24 个精确依赖（21 Maven + 3 npm）：OGNL 固定 3.3.6 后仅剩 Struts 6.13.0 公告；公告声明未使用 HTTP 方法注解的应用不受影响，源码无此类注解 | [安全测试报告](security-test-report.md) |
 | 最终 Java 回归 | 最终依赖组合执行 `mvn clean package`：36/36 通过，WAR 构建成功；`verify-baseline.ps1` 通过 | `target/surefire-reports/*.txt`、`target/tax-business-system.war` |

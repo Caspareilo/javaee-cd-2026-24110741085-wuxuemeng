@@ -1,7 +1,9 @@
 param(
     [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot),
     [string]$MySqlHome = '',
-    [string]$OutputFile = ''
+    [string]$OutputFile = '',
+    [ValidateSet('none', 'ignore-pending-review', 'ignore-pending-review-and-taxpayer-period')]
+    [string]$StatisticsIndexHint = 'none'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -266,6 +268,27 @@ DELIMITER ;
         'idx_declaration_pending_review'
     )
 
+    $statisticsIndexHintSql = switch ($StatisticsIndexHint) {
+        'ignore-pending-review' {
+            'IGNORE INDEX (idx_declaration_pending_review)'
+        }
+        'ignore-pending-review-and-taxpayer-period' {
+            'IGNORE INDEX (idx_declaration_pending_review, idx_declaration_taxpayer_period)'
+        }
+        default { '' }
+    }
+    function Add-StatisticsIndexHint {
+        param([string]$Sql)
+        if (-not $statisticsIndexHintSql) {
+            return $Sql
+        }
+        $hinted = $Sql
+        $hinted = $hinted.Replace('FROM tax_declaration WHERE',
+            "FROM tax_declaration $statisticsIndexHintSql WHERE")
+        $hinted = $hinted.Replace('FROM tax_declaration d ',
+            "FROM tax_declaration d $statisticsIndexHintSql ")
+        return $hinted
+    }
     function Invoke-BenchmarkPhase {
         param([string]$Phase)
         $explain = [ordered]@{}
@@ -275,6 +298,9 @@ DELIMITER ;
                 $executionQuery = $executionQuery.Replace(
                     'SELECT d.id',
                     'SELECT /*+ INDEX(d idx_declaration_pending_review) */ d.id')
+            }
+            if ($Phase -eq 'indexed' -and $name -like 'statistics_*') {
+                $executionQuery = Add-StatisticsIndexHint -Sql $executionQuery
             }
             $queryText = $executionQuery.Replace("'", "''")
             $warmup = if ($name -like 'statistics_*') { 1 } else { 3 }
@@ -380,6 +406,7 @@ DELIMITER ;
             before_application_statistics = 5
             after_application_statistics = 1
         }
+        statistics_index_hint = $StatisticsIndexHint
         measurements = $summaryQueries
         explain_analyze = [ordered]@{
             baseline = $explain_baseline

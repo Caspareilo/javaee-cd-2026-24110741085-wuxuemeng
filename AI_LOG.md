@@ -80,7 +80,8 @@
 | AL-10 | 2026-12-28 10:50 | L2 | Codex | V1.1 验证证据文档化与边界标注 | `3960cec` |
 | AL-11 | 2026-12-28 15:58 | L2 | Codex | 反馈交付复核、最终 Java 回归与 AI_LOG 补证 | PR #1 `511ec88`；PR #2 |
 | AL-12 | 2026-12-30 | L2 | Freecode | 第 2 轮反馈整改、最终依赖复测与证据对齐 | `e3aa066`、`d30469a`；PR #3 `b9dd1df` |
-| AL-13 | 2026-12-30 | L2 | Freecode | 500,000 行 MySQL 性能基准在当前最终基线重跑 | 分支 `perf/mysql-benchmark-rerun`；PR 记录见 §4 |
+| AL-13 | 2026-12-30 | L2 | Freecode | 500,000 行 MySQL 性能基准在当前最终基线重跑 | 分支 `perf/mysql-benchmark-rerun`；PR #5 合并 `aa826c9` |
+| AL-14 | 2026-12-30 | L2 | Freecode | 统计查询退化治理的独立索引提示实验 | 分支 `perf/statistics-index-regression`；PR 记录见 §4 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -98,7 +99,7 @@
 | `fix/feedback-round2` 本轮提交 | 2026-12-30 | fix(feedback-round2): harden declaration rules, audit layering and verification；docs(feedback): add evaluation response matrix | AL-12 |
 | PR #3 | 2026-12-30 | Merge pull request #3 from Caspareilo/fix/feedback-round2（`b9dd1df`） | AL-12 |
 | `a818509` | 2026-12-30 | perf(mysql): rerun 500k benchmark on final baseline | AL-13 |
-| PR #5 | 2026-12-30 | Merge pull request #5 from Caspareilo/perf/mysql-benchmark-rerun | AL-13 |
+| PR #5 | 2026-12-30 | Merge pull request #5 from Caspareilo/perf/mysql-benchmark-rerun（`aa826c9`） | AL-13 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -303,6 +304,21 @@
 - **我的产出与证据**：`docs/测试/mysql-performance-summary.json`、`docs/测试/mysql-performance-report.md`、`docs/测试/evidence/mysql-performance/run-2026-12-30.log`、`explain-statistics.txt`、截图 `01-powershell-run.png`、`02-summary-json.png`、`03-performance-report.png`；同步 README、测试计划、缺陷回归 DEF-016、数据库设计（§5 索引与典型查询）、变更记录与按评语修改情况。
 
 
+### AL-14 统计查询退化治理：独立索引提示实验
+
+- **时间**：2026-12-30
+- **AI 工具**：Freecode（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：分支 `perf/statistics-index-regression`；PR 号见 §4 与 `按评语修改情况.md`。
+- **我的目标与判断**：AL-13 重跑显示全量统计因优化器选择 `idx_declaration_pending_review` 的 `deleted=0` 前缀而退化（3,933.281 → 13,324.216 ms）。要求先用同一真实 MySQL 基准脚本做独立实验，满足“待审核不明显退化、全量统计不高于或接近历史基线 2,940.683 ms、经办员统计不退化、`StatisticsServiceTest` 语义通过”后才允许改生产 SQL；否则不改生产 SQL 并记录失败实验。
+- **我的提示与边界**：保持 Java EE 8 / JDK 11 / Tomcat 9 / Struts 6.13.0 / OGNL 3.3.6 / MySQL 8.0.46 技术栈不变；不修改任务 1 原始测量 JSON，不编造数据；新实验重新生成 100,006 个纳税人、500,012 张申报单；不把单机结果表述为生产 SLA。
+- **AI 给出了什么**：扩展 `scripts/run-mysql-performance.ps1` 增加 `-StatisticsIndexHint`（`none` / `ignore-pending-review` / `ignore-pending-review-and-taxpayer-period`），仅在索引阶段对 `statistics_*` 查询加提示，保存三组真实结果与 `EXPLAIN ANALYZE`；在候选 B 通过验收后修改 `StatisticsDao`，仅对 MySQL 连接追加 `IGNORE INDEX (idx_declaration_pending_review, idx_declaration_taxpayer_period)`，H2 测试库省略该语法；同步性能报告 §8、DEF-016、数据库设计、README、测试计划、变更记录与 `按评语修改情况.md`。
+- **我的审查、修改与取舍**：候选 A（仅忽略待审核索引）全量统计中位数 3,235.225 → 6,946.463 ms，仍退化，拒绝且不进入生产 SQL；候选 B（忽略待审核索引与纳税人期间索引）全量统计 3,103.549 → 3,086.136 ms、待审核中位数 0.240 ms / P95 0.897 ms、经办员统计 2,109.432 → 1,549.101 ms，接受并采用。保留任务 1 原始退化测量与 AL-04 历史数字，不写成“所有查询都改善”。
+- **我未采纳的 AI 建议及原因**：不删除 `idx_declaration_pending_review`（待审核列表仍依赖它）；不修改任务 1 的 `mysql-performance-summary.json`；不把 H2 测试通过当作 MySQL 性能证明；不虚构生产容量结论或汇总表缓存收益。
+- **我的验证与结论**：2026-12-30 10:00:38 左右候选 B 基准运行输出 `MySQL performance test PASSED`；`mvn -o clean package` 36/36 通过（0 失败、0 错误、0 跳过）并生成 WAR；`scripts/verify-mysql.ps1` 输出 `Native MySQL 8 verification PASSED.`、Version 8.0.46、Integration 1/1。结论：在单机隔离 500,000 量级数据集上退化已缓解，残余风险为缺少汇总表/缓存等结构性优化及生产容量验证。
+- **我的产出与证据**：`src/main/java/com/example/tax/dao/StatisticsDao.java`、`scripts/run-mysql-performance.ps1`、`docs/测试/mysql-performance-report.md` §8、`docs/测试/evidence/mysql-performance/` 中 `statistics-before.json`、`statistics-after.json`、`statistics-rejected-a.json`、`statistics-before-after.csv`、三份 `explain.txt`、`statistics-after.log`、`statistics-rejected-a.log`、`04-statistics-before-after.png`。
+
+
 ## 7. 我未采纳的 AI 建议汇总
 
 | 编号 | AI 建议 / 输出 | 我未采纳的原因 | 我的处置 / 替代方案 |
@@ -338,7 +354,7 @@
 | 最终依赖组合 WAR 与基线 | WAR 构建成功；Java EE 8 baseline check PASSED | `target/tax-business-system.war`；`scripts/verify-baseline.ps1` |
 | 四引擎 × 三视口 Playwright | 12/12 通过（Chromium/Firefox/WebKit/Edge，`12 passed (1.7m)`）；运行日志敏感值检查通过 | `docs/测试/cross-browser-mobile-report.md`；`scripts/run-e2e.ps1` 输出 |
 | 原生 MySQL 8 验证 | 通过（MySQL 8.0.46，最终依赖组合，Integration 1/1） | `docs/测试/mysql-native-verification.md`；`scripts/verify-mysql.ps1` 输出 |
-| MySQL 性能基准 | 2026-12-30 当前最终基线重跑（AL-13）：100,006 纳税人 / 500,012 申报单；待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms，退化仍真实保留；AL-04 历史数据保留 | `docs/测试/mysql-performance-report.md`；`mysql-performance-summary.json`；`docs/测试/evidence/mysql-performance/` |
+| MySQL 性能基准 | 2026-12-30 重跑（AL-13）：100,006 纳税人 / 500,012 申报单；待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms。治理实验（AL-14）：统计中位数 3,086.136 ms（接近历史基线 2,940.683 ms），待审核 0.240 ms，经办员统计 1,549.101 ms；历史退化数据保留 | `docs/测试/mysql-performance-report.md` §8；`docs/测试/evidence/mysql-performance/` |
 | 依赖扫描 | 最终 24 个精确依赖（21 Maven + 3 npm）：仅 1 条 Struts 6.13.0 公告 GHSA-c4ww-8wjx-7f4w；公告不适用于未使用 HTTP 方法注解的应用，源码检索未使用；OGNL 3.3.6 无命中 | `docs/测试/security-test-report.md` |
 | 最终依赖组合专项复测 | Java、WAR、基线、原生 MySQL、12 项浏览器矩阵与 OSV 重扫均已完成 | 保留真实 Safari/物理真机/第三方渗透与 Struts 公告适用性边界；不宣称扫描零记录 |
 

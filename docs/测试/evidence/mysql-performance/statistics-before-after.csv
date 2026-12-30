@@ -1,0 +1,4 @@
+query|before_median|after_median|before_p95|after_p95
+pending_review_list|612.089|0.240|726.025|0.897
+statistics_global|3933.281|3086.136|5338.990|3235.748
+statistics_clerk|2820.338|1549.101|4053.960|1624.610
