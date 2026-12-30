@@ -108,8 +108,8 @@
 - `scripts/verify-baseline.ps1`：`Java EE 8 baseline check PASSED`；
 - `scripts/verify-layering.ps1`：`Layering check PASSED.`（17 个 Action 文件无直接 JDBC/AuditService 记录调用）；
 - `scripts/verify-mysql.ps1`：任务 5 增加登录锁定字段后复测 `Native MySQL 8 verification PASSED`（MySQL 8.0.46，schema/seed/配置优先级通过，Integration 1/1）；
-- `scripts/run-e2e.ps1`：Chromium/Firefox/WebKit/Edge × 三视口，`12 passed (1.7m)`，运行日志敏感值检查通过。
-- 任务 5 证据：`docs/测试/evidence/security/mvn-41-tests-2026-12-30.log`、`login-lockout-summary-2026-12-30.txt`、`verify-mysql-2026-12-30.log`、`01-login-lockout-41-tests.png`。
+- `scripts/run-e2e.ps1`：Chromium/Firefox/WebKit/Edge × 三视口，历史复测 `12 passed (1.7m)`；任务 5 登录锁定字段与流程变更后再次复测 `12 passed (3.5m)`，`Cross-browser E2E matrix PASSED.`、`Runtime log sensitive-value check PASSED.`。
+- 任务 5 证据：`docs/测试/evidence/security/mvn-41-tests-2026-12-30.log`、`login-lockout-summary-2026-12-30.txt`、`verify-mysql-2026-12-30.log`、`e2e-after-lockout-2026-12-30.log`、`docs-consistency-2026-12-30.txt`、`01-login-lockout-41-tests.png`。
 
 ### 3.4 最终 OSV 重扫结果与剩余风险
 

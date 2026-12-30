@@ -84,7 +84,7 @@
 | AL-14 | 2026-12-30 | L2 | Freecode | 统计查询退化治理的独立索引提示实验 | `19f8bbf`、`31ac074`；PR #6 |
 | AL-15 | 2026-12-30 | L2 | Freecode | 注销审计用例与 Action 分层边界检查 | `3cb7197`；PR #7 |
 | AL-16 | 2026-12-30 | L2 | Freecode | 文档一致性与真实测试数量校验脚本 | `df4726d`、`e4a4156`；PR #8 |
-| AL-17 | 2026-12-30 | L2 | Freecode | 登录失败短时锁定与生产部署安全边界 | 分支 `security/login-lockout-hardening`；PR 记录见 §4 |
+| AL-17 | 2026-12-30 | L2 | Freecode | 登录失败短时锁定与生产部署安全边界 | `4abc561`；PR #9 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -110,7 +110,9 @@
 | PR #7 | 2026-12-30 | Merge pull request #7 from Caspareilo/test/audit-layering（`e92d393`） | AL-15 |
 | `df4726d` | 2026-12-30 | docs: add consistency verification script | AL-16 |
 | `e4a4156` | 2026-12-30 | docs: avoid quoting wrong Struts version in consistency notes | AL-16 |
-| PR #8 | 2026-12-30 | Merge pull request #8 from Caspareilo/chore/docs-consistency | AL-16 |
+| PR #8 | 2026-12-30 | Merge pull request #8 from Caspareilo/chore/docs-consistency（`6508db9`） | AL-16 |
+| `4abc561` | 2026-12-30 | security(auth): add short login lockout and deployment security checklist | AL-17 |
+| PR #9 | 2026-12-30 | Merge pull request #9 from Caspareilo/security/login-lockout-hardening | AL-17 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -365,14 +367,14 @@
 - **时间**：2026-12-30
 - **AI 工具**：Freecode（编程代理）
 - **使用级别**：L2 须声明
-- **对应提交 / PR**：分支 `security/login-lockout-hardening`；提交与 PR 记录见 §4 与 `按评语修改情况.md`。
+- **对应提交 / PR**：`4abc561`（分支 `security/login-lockout-hardening`）；PR #9 已创建并合并到 `main`。
 - **我的目标与判断**：在不改变 Java EE 8 / `javax.servlet` / JDK 11 / Tomcat 9 / Struts 6.13.0 / JDBC 技术栈的前提下，把登录失败频率限制从 P1 未实现落实为本地可验证的单账号短时锁定；同时把安全报告中“已实现控制”与“生产部署建议”分开，明确 HTTPS/HSTS、强密码、数据库最小权限、禁用演示账号等不属于本地已实现证据，也不伪造真实 Safari、物理真机或第三方渗透测试。
 - **我的提示与边界**：不引入 Redis、Spring Security 或新框架；不把密码、Token、Cookie 写入审计或证据；不宣称已实现 IP/分布式限流、验证码或管理员解锁页面；保持历史测试数量与缺陷记录可追溯，并让终态文档与 surefire 实际 41/41 对齐。
 - **AI 给出了什么**：`sys_user`（MySQL 与 H2）增加 `failed_login_count INT NOT NULL DEFAULT 0`、`locked_until` 字段；`User`/ `UserDao` 增加映射、失败更新与成功重置；`AuthService.login` 对同一账号连续 5 次密码错误设置 10 分钟锁定并写失败审计，锁定期拒绝登录，成功或到期清除；`AuthServiceTest` 新增 AUTH-09/10/11；安全测试报告新增 §2“已实现 vs 部署建议”与生产部署检查清单，数据库设计、开发文档、架构文档、README、DEPLOY、测试计划、缺陷回归与变更记录同步；生成 41/41 测试、原生 MySQL 复测与安全证据。
 - **我的审查、修改与取舍**：保留未知账号与密码错误统一文案；锁定检查位于密码校验之前；锁定期失败审计仅含用户名与“账号已锁定”，不含密码；成功登录调用重置后再更新最近登录时间；修复测试 lambda 对循环变量的捕获编译错误后重跑；确认原生 MySQL 8.0.46 schema/seed/优先级/集成测试在新增字段后通过；文档一致性脚本在 41/41 下 33 项全部通过。
 - **我未采纳的 AI 建议及原因**：未引入 Redis/Spring Security 或外部限流组件，避免超出课程技术栈与本地可验证范围；未把“单账号锁定”描述为完整防暴力破解认证；未声称已执行生产 HTTPS/HSTS 部署、真实 Safari、物理真机或第三方渗透测试；未改写历史 30/30、36/36、38/38 时点记录。
-- **我的验证与结论**：`mvn -o clean package` 输出 `Tests run: 41, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（AuthServiceTest 11/11，新增 AUTH-09/10/11）；`verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED.`；`verify-layering.ps1` 输出 `Layering check PASSED.`（17 个 Action 文件 4 项检查均 0 matches）；`verify-mysql.ps1` 输出 `Native MySQL 8 verification PASSED.`（8.0.46，schema/seed 通过，Integration 1/1）；`verify-docs-consistency.ps1` 输出 `Docs consistency check PASSED. Checks: 33 | Java tests: 41/41 | E2E: 12/12`。
-- **我的产出与证据**：`AuthService.java`、`UserDao.java`、`User.java`、`db/schema.sql`、`src/test/resources/schema-h2.sql`、`AuthServiceTest.java`、`docs/测试/security-test-report.md`、`DEPLOY.md`、`docs/测试/evidence/security/`（`mvn-41-tests-2026-12-30.log`、`login-lockout-summary-2026-12-30.txt`、`verify-mysql-2026-12-30.log`、`01-login-lockout-41-tests.png`）。
+- **我的验证与结论**：`mvn -o clean package` 输出 `Tests run: 41, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（AuthServiceTest 11/11，新增 AUTH-09/10/11）；`verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED.`；`verify-layering.ps1` 输出 `Layering check PASSED.`（17 个 Action 文件 4 项检查均 0 matches）；`verify-mysql.ps1` 输出 `Native MySQL 8 verification PASSED.`（8.0.46，schema/seed 通过，Integration 1/1）；`verify-docs-consistency.ps1` 输出 `Docs consistency check PASSED. Checks: 33 | Java tests: 41/41 | E2E: 12/12`；`run-e2e.ps1` 在登录锁定变更后复测 `12 passed (3.5m)`、`Cross-browser E2E matrix PASSED.`、`Runtime log sensitive-value check PASSED.`。
+- **我的产出与证据**：`AuthService.java`、`UserDao.java`、`User.java`、`db/schema.sql`、`src/test/resources/schema-h2.sql`、`AuthServiceTest.java`、`docs/测试/security-test-report.md`、`DEPLOY.md`、`docs/测试/evidence/security/`（`mvn-41-tests-2026-12-30.log`、`login-lockout-summary-2026-12-30.txt`、`verify-mysql-2026-12-30.log`、`e2e-after-lockout-2026-12-30.log`、`docs-consistency-2026-12-30.txt`、`01-login-lockout-41-tests.png`）。
 
 
 ## 7. 我未采纳的 AI 建议汇总
