@@ -30,7 +30,7 @@
 
 ### AI 工具使用声明
 
-本项目在实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex）辅助架构与代码草案审查、统计聚合、可访问表单错误、并发注册、依赖整改、浏览器自动化与文档整理。实质性协作的提示要点、产出、人工修改、未采纳建议及验证证据见 [AI_LOG.md](AI_LOG.md)；代码补全、语法查询、报错解释等 L1 自由使用不逐条登记。AI 生成内容均以仓库差异和真实执行记录为准，不替代开发过程证据。
+本项目在实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex；2026-12-30 第 2 轮反馈整改使用 Freecode 编程代理）辅助架构与代码草案审查、统计聚合、可访问表单错误、并发注册、依赖整改、浏览器自动化与文档整理。实质性协作的提示要点、产出、人工修改、未采纳建议及验证证据见 [AI_LOG.md](AI_LOG.md)；代码补全、语法查询、报错解释等 L1 自由使用不逐条登记。AI 生成内容均以仓库差异和真实执行记录为准，不替代开发过程证据。
 
 ### 变更与 Pull Request 流程
 
@@ -213,7 +213,7 @@ tax-business-system/
 │   ├── assets/                 # 本地 Bootstrap/Chart.js/CSS/JS
 │   └── WEB-INF/views/          # JSP（外部不可直接访问）
 ├── src/test/                   # JUnit 5 + H2
-├── e2e/                        # Playwright 三浏览器 × 三视口回归
+├── e2e/                        # Playwright 跨浏览器 × 三视口回归
 ├── scripts/run-e2e.ps1         # 隔离 MySQL/Tomcat 浏览器验证
 ├── scripts/verify-mysql.ps1    # 原生 MySQL 配置与集成验证
 ├── scripts/run-mysql-performance.ps1
@@ -248,6 +248,7 @@ Browser
 - 会话只保存用户身份与权限快照；不信任客户端传入的角色。
 - 登录成功后 `changeSessionId()` 防会话固定；退出 `invalidate()`。
 - 错误页只显示追踪号，不输出堆栈、SQL 或服务器路径。
+- Action 仅做参数/流程编排，不直接使用 JDBC；登录、注销与业务审计统一在 Service 层写入操作日志。
 
 ## 6. 测试
 
@@ -257,13 +258,13 @@ mvn clean package
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-baseline.ps1
 ```
 
-历史完整 Java 测试基线为 30 个 Service/Util 用例全部通过；本轮增加统计聚合边界、审核错误和并发注册等用例后，最终依赖组合于 2026-12-28 重新执行 `mvn clean package`，**33/33 通过、0 失败、0 错误、0 跳过，WAR 构建成功**。测试使用 H2 内存库的 MySQL 兼容模式，每个测试重建 schema 与种子数据，覆盖登录、权限、纳税人、申报状态机、审核、统计、查询、审计和 CSV 转义。详见 [测试计划与结果](docs/测试/test-plan.md)。
+历史完整 Java 测试基线为 30 个 Service/Util 用例全部通过；第 2 轮反馈修复新增活动申报、退回重提后可撤回及审核版本号条件用例后，最终依赖组合于 2026-12-30 执行 `mvn clean package`，**36/36 通过、0 失败、0 错误、0 跳过，WAR 构建成功**。测试使用 H2 内存库的 MySQL 兼容模式，每个测试重建 schema 与种子数据，覆盖登录、权限、纳税人、申报状态机、审核、统计、查询、审计和 CSV 转义。详见 [测试计划与结果](docs/测试/test-plan.md)。
 
-Playwright 1.66.1 在 Chromium、Firefox、WebKit 与 390×844、768×900、1440×900 三个视口上形成 9 个项目，已有一次 **9/9 通过、0 失败**的完整记录。测试实际启动隔离 MySQL/Tomcat，覆盖登录、注册、权限、申报流转、审核、统计、CSV、CSRF、XSS、SQL 注入特征、错误摘要与聚焦、横向溢出和侧栏抽屉。详见 [跨浏览器与响应式视口报告](docs/测试/cross-browser-mobile-report.md)。
+Playwright 1.66.1 在 Chromium、Firefox、WebKit、Edge（本地 `msedge` channel）与 390×844、768×900、1440×900 三个视口上形成 12 个项目，2026-12-30 最终依赖组合实跑 **12/12 通过、0 失败**。测试实际启动隔离 MySQL/Tomcat，覆盖登录、注册、权限、申报流转、审核、统计、CSV、CSRF、XSS、SQL 注入特征、错误摘要与聚焦、横向溢出和侧栏抽屉。WebKit 作为 Safari 兼容引擎验证，不等同于 macOS 真实 Safari；详见 [跨浏览器与响应式视口报告](docs/测试/cross-browser-mobile-report.md)。
 
 原生 MySQL 验证脚本已覆盖 MySQL 8.0.46、`schema.sql`、`seed-demo.sql`、`db.properties`、`TAX_DB_*`、JVM 系统属性优先级以及真实登录/查询/统计。性能验证在 100,006 个纳税人和 500,012 张申报单上比较索引前后执行表现。结果与证据边界分别见 [MySQL 原生验证报告](docs/测试/mysql-native-verification.md) 和 [MySQL 性能报告](docs/测试/mysql-performance-report.md)。
 
-依赖扫描使用 OSV 对 18 个 Maven 运行时依赖和 3 个锁定 npm 包按精确版本查询。首次真实发现 22 个 Maven 漏洞记录；已将 Struts 升至 6.13.0、MySQL Connector/J 升至 8.2.0，并将 Protobuf 固定到 3.25.5。最终依赖组合现已在 2026-12-28 重新通过 33 项 Java 测试、WAR 构建和 Java EE 8 基线检查；最终组合的 OSV 重扫、原生 MySQL 和浏览器矩阵仍未重跑，因此不能宣称“依赖清零”，详见 [安全测试报告](docs/测试/security-test-report.md)。
+依赖扫描使用 OSV 对 2026-12-30 最终组合的 21 个 Maven 运行时依赖和 3 个锁定 npm 包按精确版本重新查询。首次发现 22 个 Maven 漏洞记录；升级 Struts 6.13.0、MySQL Connector/J 8.2.0、Protobuf 3.25.5，并将 OGNL 固定到 3.3.6 后，重扫仅剩 1 条 Struts 6.13.0 公告（GHSA-c4ww-8wjx-7f4w）。该公告明确说明未使用 HTTP 方法注解的应用不受影响，源码检索确认项目未使用相关注解；仍保留该记录作为适用性边界，不能宣称“扫描零记录”。最终组合已重新通过 36 项 Java 测试、WAR 构建、基线检查、原生 MySQL 和 12 项浏览器矩阵，详见 [安全测试报告](docs/测试/security-test-report.md)。
 
 Servlet API 边界说明：本项目源码、`web.xml`、Tomcat 和 Servlet/JSP API 均使用 `javax.*`；依赖树保持 Java EE 8 兼容，不升级到 Tomcat 10+。
 

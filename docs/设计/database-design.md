@@ -142,6 +142,30 @@ erDiagram
     }
 ```
 
+### 2.1 外键约束清单（与 `db/schema.sql` 一致）
+
+`db/schema.sql` 共定义 15 个外键约束；本节用于消除文档与建表脚本的歧义：
+
+| 约束名 | 子表.字段 | 父表.字段 | 删除策略 |
+| --- | --- | --- | --- |
+| `fk_permission_parent` | `sys_permission.parent_id` | `sys_permission.id` | `SET NULL` |
+| `fk_user_role_user` | `sys_user_role.user_id` | `sys_user.id` | `CASCADE` |
+| `fk_user_role_role` | `sys_user_role.role_id` | `sys_role.id` | `CASCADE` |
+| `fk_role_permission_role` | `sys_role_permission.role_id` | `sys_role.id` | `CASCADE` |
+| `fk_role_permission_permission` | `sys_role_permission.permission_id` | `sys_permission.id` | `CASCADE` |
+| `fk_template_type` | `form_template.declaration_type_id` | `declaration_type.id` | 默认（RESTRICT） |
+| `fk_template_creator` | `form_template.created_by` | `sys_user.id` | `SET NULL` |
+| `fk_field_template` | `form_field.template_id` | `form_template.id` | `CASCADE` |
+| `fk_declaration_taxpayer` | `tax_declaration.taxpayer_id` | `taxpayer.id` | 默认（RESTRICT） |
+| `fk_declaration_type` | `tax_declaration.declaration_type_id` | `declaration_type.id` | 默认（RESTRICT） |
+| `fk_declaration_template` | `tax_declaration.template_id` | `form_template.id` | 默认（RESTRICT） |
+| `fk_declaration_creator` | `tax_declaration.created_by` | `sys_user.id` | 默认（RESTRICT） |
+| `fk_review_declaration` | `declaration_review.declaration_id` | `tax_declaration.id` | `CASCADE` |
+| `fk_review_reviewer` | `declaration_review.reviewer_id` | `sys_user.id` | 默认（RESTRICT） |
+| `fk_log_operator` | `sys_operation_log.operator_id` | `sys_user.id` | `SET NULL` |
+
+> 核对结论：`tax_declaration` 表没有 `reviewer_id` 列，审核人外键位于 `declaration_review.reviewer_id`（约束名 `fk_review_reviewer`），`db/schema.sql` 与 `src/test/resources/schema-h2.sql` 均已实现。反馈中提到的“第 2.4 节”在当前文档中不存在；本节按实际 schema 逐项列出，避免后续误读。
+
 ## 3. 表清单
 
 | 表名 | 用途 | 关键约束/索引 |
@@ -229,7 +253,7 @@ stateDiagram-v2
 2. 若存在则拒绝。
 3. 否则插入/更新。
 
-H2 测试覆盖了重复提交被拒绝（DECL-02）。生产环境若并发量高，可增加“活动申报占位表 + 唯一索引”作为强化方案。
+H2 测试覆盖了重复提交被拒绝（DECL-02）、`RETURNED` 仍占用活动名额（DECL-05）、退回后重新提交仍可撤回（DECL-06）以及审核更新必须匹配版本号（REVIEW-05）。生产环境若并发量高，可增加“活动申报占位表 + 唯一索引”作为强化方案。
 
 ### 4.5 软删除与留痕
 
@@ -286,7 +310,8 @@ flowchart LR
 - 4 个申报类型：增值税、企业所得税、个人所得税、印花税。
 - 5 个模板版本（含同一模板的 v1 已发布、v2 草稿）。
 - 23 个模板字段，覆盖 TEXT/INTEGER/AMOUNT/DATE/RADIO/MULTI/BOOLEAN。
-- 12 张申报单，覆盖 5 种状态；6 条审核记录；10 条审计日志；12 条字典。
+- 12 张申报单，覆盖 5 种状态（DRAFT 2、PENDING_REVIEW 3、RETURNED 1、APPROVED 5、WITHDRAWN 1）；7 条审核记录；14 条审计日志；12 条字典。
+- `TD20261003-000012` 形成完整业务链：提交（2026-10-03）→ 退回（2026-10-05）→ 修改后重新提交（2026-10-07）→ 审核通过（2026-10-08）；对应的 2 条审核记录（id 6、7）和 4 条审计日志（id 11-14）与状态时间线一致。
 
 演示账号与密码见 README，均为虚构账号；密码以 BCrypt 摘要存储。
 
@@ -294,7 +319,7 @@ flowchart LR
 
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
-| MySQL 8 DDL 与演示数据 | 已通过 | `verify-mysql.ps1` 在 MySQL 8.0.46 原生实例执行 `schema.sql`、`seed-demo.sql` |
+| MySQL 8 DDL 与演示数据 | 已通过 | 2026-12-30 `verify-mysql.ps1` 在 MySQL 8.0.46 原生实例执行 `schema.sql`、`seed-demo.sql` 及集成查询 |
 | H2 MySQL 模式建表 | 已通过 | 自动化测试使用同构脚本重建库 |
 | 外键/唯一约束 | 已通过 | 重复编号、重复提交、并发审核测试覆盖 |
 | 事务回滚 | 已通过 | 审核失败不产生半成品记录 |

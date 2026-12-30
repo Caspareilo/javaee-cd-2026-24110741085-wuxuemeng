@@ -102,7 +102,8 @@ public class ReviewService {
                 }
                 String toStatus = DeclarationReview.ACTION_APPROVE.equals(action)
                         ? TaxDeclaration.STATUS_APPROVED : TaxDeclaration.STATUS_RETURNED;
-                int rows = declarationDao.markReviewed(connection, id, toStatus);
+                int rows = declarationDao.markReviewed(connection, id, toStatus,
+                        declaration.getVersion());
                 if (rows == 0) {
                     throw new BusinessException("该申报已被其他审核人处理，请刷新列表");
                 }

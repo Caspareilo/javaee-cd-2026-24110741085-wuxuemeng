@@ -20,7 +20,7 @@ INSERT INTO sys_permission (id, permission_code, permission_name, group_name, pe
 (9,  'declaration:create',   '填报申报',       '申报业务', 'ACTION', NULL, '/declarations/create', 'GET', 90, 'ACTIVE'),
 (10, 'declaration:submit',   '提交/撤回申报',  '申报业务', 'ACTION', NULL, '/declarations/submit', 'POST', 100, 'ACTIVE'),
 (11, 'review:manage',        '审核申报',       '申报审核', 'MENU',   NULL, '/reviews', 'GET', 110, 'ACTIVE'),
-(12, 'statistics:view',      '查看统计报表',   '统计分析', 'MENU',   NULL, '/statistics', 'GET', 120, 'ACTIVE'),
+(12, 'statistics:view',      '查看统计报表',   '统计分析', 'MENU',   NULL, '/statistics/overview', 'GET', 120, 'ACTIVE'),
 (13, 'audit:view',           '查看操作审计',   '系统管理', 'MENU',   NULL, '/admin/audit-logs', 'GET', 130, 'ACTIVE'),
 (14, 'dict:manage',          '维护数据字典',   '系统管理', 'MENU',   NULL, '/admin/dictionaries', 'GET', 140, 'ACTIVE'),
 (15, 'export:declaration',   '导出申报数据',   '申报业务', 'ACTION', NULL, '/search/export', 'POST', 150, 'ACTIVE');
@@ -102,7 +102,7 @@ INSERT INTO tax_declaration (id, declaration_no, taxpayer_id, taxpayer_name_snap
 (9,  'TD20261020-000009', 6, '远山智能制造（演示）有限公司',   1, '增值税及附加税费申报', 1, 1, '2026-10-01', '2026-10-31', 'DRAFT',            75000.00, '{"sales_amount":"80000.00","deductible_amount":"5000.00","tax_method":"一般计税","declaration_cycle":"月度","has_contract":"true","remark":"十月申报草稿"}', 2, NULL, NULL, 0, '2026-10-20 09:40:00', '2026-10-20 09:40:00', 0),
 (10, 'TD20260820-000010', 6, '远山智能制造（演示）有限公司',   2, '企业所得税预缴申报',   3, 1, '2026-01-01', '2026-06-30', 'APPROVED',       512000.00, '{"profit_total":"512000.00","tax_rate":"25%","employee_count":"152","prepay_date":"2026-08-20","industry":"通用设备制造业","remark":""}', 2, '2026-08-20 10:30:00', '2026-08-25 09:50:00', 2, '2026-08-19 16:10:00', '2026-08-25 09:50:00', 0),
 (11, 'TD20260805-000011', 5, '微光文化传媒（演示）有限公司',   1, '增值税及附加税费申报', 1, 1, '2026-06-01', '2026-06-30', 'APPROVED',        66000.00, '{"sales_amount":"72000.00","deductible_amount":"6000.00","tax_method":"一般计税","declaration_cycle":"季度","has_contract":"true","remark":"停用前历史申报"}', 2, '2026-08-05 11:10:00', '2026-08-12 15:40:00', 2, '2026-08-04 14:30:00', '2026-08-12 15:40:00', 0),
-(12, 'TD20261003-000012', 6, '远山智能制造（演示）有限公司',   3, '个人所得税经营所得申报', 4, 1, '2026-08-01', '2026-08-31', 'RETURNED',        87000.00, '{"income_total":"100000.00","deduction_total":"13000.00","income_type":"劳务报酬","has_special_deduction":"false","declare_date":"2026-10-03"}', 2, '2026-10-03 09:15:00', '2026-10-05 11:25:00', 3, '2026-10-02 16:00:00', '2026-10-05 11:25:00', 0);
+(12, 'TD20261003-000012', 6, '远山智能制造（演示）有限公司',   3, '个人所得税经营所得申报', 4, 1, '2026-08-01', '2026-08-31', 'APPROVED',        87000.00, '{"income_total":"100000.00","deduction_total":"13000.00","income_type":"劳务报酬","has_special_deduction":"false","declare_date":"2026-10-03"}', 2, '2026-10-07 09:40:00', '2026-10-08 14:10:00', 4, '2026-10-02 16:00:00', '2026-10-08 14:10:00', 0);
 
 INSERT INTO declaration_review (id, declaration_id, reviewer_id, review_action, review_comment, from_status, to_status, reviewed_at, created_at) VALUES
 (1, 3,  3, 'RETURN',  '附表金额与主表不一致，请核对后重新提交。', 'PENDING_REVIEW', 'RETURNED', '2026-09-15 14:20:00', '2026-09-15 14:20:00'),
@@ -110,7 +110,8 @@ INSERT INTO declaration_review (id, declaration_id, reviewer_id, review_action, 
 (3, 7,  3, 'APPROVE', '专项附加扣除信息完整。',                 'PENDING_REVIEW', 'APPROVED', '2026-10-16 16:30:00', '2026-10-16 16:30:00'),
 (4, 10, 3, 'APPROVE', '预缴数据与财务报表一致。',               'PENDING_REVIEW', 'APPROVED', '2026-08-25 09:50:00', '2026-08-25 09:50:00'),
 (5, 11, 3, 'APPROVE', '历史申报，资料归档。',                   'PENDING_REVIEW', 'APPROVED', '2026-08-12 15:40:00', '2026-08-12 15:40:00'),
-(6, 12, 3, 'RETURN',  '劳务报酬所得类型与附报资料不一致，请核实。', 'PENDING_REVIEW', 'RETURNED', '2026-10-05 11:25:00', '2026-10-05 11:25:00');
+(6, 12, 3, 'RETURN',  '劳务报酬所得类型与附报资料不一致，请核实。', 'PENDING_REVIEW', 'RETURNED', '2026-10-05 11:25:00', '2026-10-05 11:25:00'),
+(7, 12, 3, 'APPROVE', '已补充劳务报酬说明，复核通过。',               'PENDING_REVIEW', 'APPROVED', '2026-10-08 14:10:00', '2026-10-08 14:10:00');
 
 INSERT INTO sys_operation_log (id, operator_id, operator_name_snapshot, operation_type, target_type, target_id, result, summary, trace_id, created_at) VALUES
 (1,  2, '张经办',     'LOGIN',               'SESSION',     '2',  'SUCCESS', '登录成功', 'demo-trace-0001', '2026-10-29 08:30:00'),
@@ -122,7 +123,11 @@ INSERT INTO sys_operation_log (id, operator_id, operator_name_snapshot, operatio
 (7,  2, '张经办',     'DECLARATION_WITHDRAW', 'DECLARATION', '5', 'SUCCESS', '撤回申报 TD20260920-000005', 'demo-trace-0007', '2026-09-21 09:15:00'),
 (8,  4, '王分析',     'DECLARATION_EXPORT',  'DECLARATION', NULL, 'SUCCESS', '导出申报数据 4 条', 'demo-trace-0008', '2026-10-27 16:25:00'),
 (9,  NULL, '未知账号', 'LOGIN',               'SESSION',     NULL, 'FAILURE', '登录失败：账号不存在或密码错误', 'demo-trace-0009', '2026-10-28 21:40:00'),
-(10, NULL, 'disabled1', 'LOGIN',              'SESSION',     '6',  'FAILURE', '登录失败：账号已停用 disabled1', 'demo-trace-0010', '2026-10-29 07:50:00');
+(10, NULL, 'disabled1', 'LOGIN',              'SESSION',     '6',  'FAILURE', '登录失败：账号已停用 disabled1', 'demo-trace-0010', '2026-10-29 07:50:00'),
+(11, 2, '张经办',     'DECLARATION_SUBMIT',  'DECLARATION', '12', 'SUCCESS', '提交申报 TD20261003-000012', 'demo-trace-0011', '2026-10-03 09:15:00'),
+(12, 3, '李审核',     'DECLARATION_RETURN',  'DECLARATION', '12', 'SUCCESS', '退回申报 TD20261003-000012', 'demo-trace-0012', '2026-10-05 11:25:00'),
+(13, 2, '张经办',     'DECLARATION_SUBMIT',  'DECLARATION', '12', 'SUCCESS', '修改后重新提交申报 TD20261003-000012', 'demo-trace-0013', '2026-10-07 09:40:00'),
+(14, 3, '李审核',     'DECLARATION_APPROVE', 'DECLARATION', '12', 'SUCCESS', '审核通过 TD20261003-000012', 'demo-trace-0014', '2026-10-08 14:10:00');
 
 INSERT INTO sys_dict (id, dict_type, dict_key, dict_label, sort_order, enabled) VALUES
 (1,  'taxpayer_type',      'COMPANY',        '企业',      10, 1),

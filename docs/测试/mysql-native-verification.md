@@ -1,10 +1,11 @@
 # MySQL 原生实例验证报告
 
-- 验证日期：2026-12-28
+- 验证日期：2026-12-30
 - 验证脚本：`scripts/verify-mysql.ps1`
 - 集成测试：`src/test/java/com/example/tax/integration/MySqlIntegrationIT.java`
 - 配置探针：`src/test/java/com/example/tax/support/DbConfigurationProbe.java`
 - 数据库要求：MySQL 8；本轮实测版本为 MySQL 8.0.46。
+- 依赖组合：Struts 6.13.0、OGNL 3.3.6、MySQL Connector/J 8.2.0、Protobuf Java 3.25.5。
 
 ## 1. 验证目标
 
@@ -20,7 +21,12 @@
 
 ## 2. 执行结果
 
-最近一次完整脚本执行使用临时数据目录、随机本地端口和临时数据库账号，实际结果如下：
+最近一次完整脚本执行于 2026-12-30，使用临时数据目录、随机本地端口和临时数据库账号。实际输出：
+
+```text
+Native MySQL 8 verification PASSED.
+Version: 8.0.46 | Schema/seed: PASS | db.properties: PASS | TAX_DB_*: PASS | JVM > environment > file: PASS | Integration: 1/1
+```
 
 | 验证项 | 结果 |
 | --- | --- |
@@ -30,7 +36,7 @@
 | `db.properties` 连接 | 通过 |
 | `TAX_DB_*` 环境变量连接 | 通过 |
 | JVM 系统属性 > `TAX_DB_*` > `db.properties` | 通过，配置探针分别验证覆盖关系 |
-| `MySqlIntegrationIT` | 通过 |
+| `MySqlIntegrationIT` | 通过，1/1 |
 | 真实登录 | 通过 |
 | 纳税人查询 | 通过 |
 | 经办人本人申报查询 | 通过 |
@@ -58,4 +64,4 @@ JVM 系统属性（-Dtax.db.*）
 
 ## 5. 证据边界
 
-上述结果为 2026-12-28 已完成的原生 MySQL 验证。此后按用户要求停止重复测试；在依赖安全整改中 MySQL Connector/J 从 8.0.33 升至 8.2.0，最终驱动组合尚未再次执行本脚本。因此该报告证明原生 MySQL 验证链路和此前结果真实可用，但不把旧驱动运行结果冒充最终依赖组合的复测结论。
+本次结果为 2026-12-30 最终依赖组合下的原生 MySQL 验证，不再保留此前“最终驱动组合未重跑”的旧边界。该验证证明单机隔离 MySQL 8 上的初始化、配置优先级、驱动兼容性与代表性业务查询真实可用；不等同于生产高可用、高并发或跨版本 MySQL 兼容性认证。

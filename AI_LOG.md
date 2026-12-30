@@ -1,10 +1,10 @@
 # AI 协作记录（AI_LOG）
 
 - 作者：吴学孟（24 软工 2 班，24110741085）
-- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2）
+- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2）；2026-12-30 第 2 轮反馈整改（AL-12，基于 `main` 的 `d024734` 新建 `fix/feedback-round2` 分支）
 - 课程依据：《Java EE 及高级开发课程设计》教学计划、设计方案（表 3 仓库必备文件、表 9 AI 使用分级规范）、考核内容及评分要点（“AI 使用留痕”A 档标准、表 14 合规判定）、考核大纲、`JAVA EE实验报告要求.docx`
 - **我的基本立场**：AI 是我的“候选方案生成器”和“提速工具”，不是技术决策者，更不是代做者。技术边界由我按课程要求确定，方案取舍由我判断，AI 输出由我逐行审查、修改或拒绝，结论只在我完成编译、测试、页面或数据库验证后才成立。
-- 合规声明：实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex）。本文件只记录仓库中存在可核实证据的实质性协作（L2），不包含原始敏感提示、密码、令牌、Cookie、Session ID、私钥或私密账号；代码补全、语法查询、报错解释、注释与文档润色、单测骨架等 L1 使用不逐条登记，工具已在 README 声明。
+- 合规声明：实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex；2026-12-30 第 2 轮反馈整改使用 Freecode 编程代理）。本文件只记录仓库中存在可核实证据的实质性协作（L2），不包含原始敏感提示、密码、令牌、Cookie、Session ID、私钥或私密账号；代码补全、语法查询、报错解释、注释与文档润色、单测骨架等 L1 使用不逐条登记，工具已在 README 声明。
 - **与其他材料的关系**：课程对 AI 使用有两条并行要求——本文件（仓库级 `AI_LOG.md`）记录实质性协作的六要素并与提交时间、内容匹配；实验四至八的“prompt 摘要—AI 输出—人工修改—运行验证”四段证据记录在 `实验报告/` 对应报告中，实验八另含 AI 使用总结，答辩另备 AI 使用说明。本文件不重复抄录实验报告内容，只记录仓库级实质性协作。
 
 ## 1. 我的 AI 使用方法
@@ -33,7 +33,7 @@
 | 级别 | 课程定义 | 本仓库处理 |
 | --- | --- | --- |
 | L1 自由使用 | 代码补全、语法/API 查询、报错解释、注释与文档润色、单元测试骨架 | 不逐条登记；工具与使用范围在 README“AI 工具使用声明”中说明 |
-| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库/接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录（AL-01 至 AL-11） |
+| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库/接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录（AL-01 至 AL-12） |
 | L3 禁止 | 整包提交 AI 项目、伪造运行结果/测试数据/缺陷记录、AI 代写答辩陈述照读、隐瞒工具使用 | 我未采用；全部结论以真实执行记录为准 |
 
 ### 1.4 评分观测点对照
@@ -41,9 +41,9 @@
 | 课程评分观测点（A 档） | 本文件对应位置 |
 | --- | --- |
 | `AI_LOG` 条目与提交时间、内容匹配 | 第 3 节条目总览；第 4 节提交与条目逐条匹配核对表 |
-| 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-11 每条均含“我的提示与边界”“我的审查、修改与取舍” |
-| 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（17 项） |
-| 实质性协作逐条记录，条数与提交匹配 | 11 条 L2 记录覆盖初始 7 个提交、PR #1 `511ec88` 与验证补证 PR #2，逐条对应见第 4 节 |
+| 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-12 每条均含“我的提示与边界”“我的审查、修改与取舍” |
+| 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（18 项） |
+| 实质性协作逐条记录，条数与提交匹配 | 12 条 L2 记录覆盖初始 7 个提交、PR #1 `511ec88`、验证补证 PR #2 及 2026-12-30 的 `fix/feedback-round2` 整改提交，逐条对应见第 4 节 |
 | README 声明所用 AI 工具（L1 要求） | `README.md`“AI 工具使用声明” |
 
 ## 2. 我的关键决策与取舍
@@ -56,11 +56,13 @@
 | 索引取舍 | 只保留实测有效的待审核索引，其余候选索引撤掉 | 提出多个候选索引 | 待审核 P95 1,005.600→1.196 ms；统计退化如实记录（AL-04） |
 | 表单错误 | 要求错误摘要 + 字段锚点 + 自动聚焦 + ARIA + 非法数字原样回显；不把完整表单值放进 Session | 给出摘要与回显实现草稿 | Playwright 覆盖错误摘要与回显（AL-05） |
 | 并发注册 | 最小改动修复，不重建工作树、不扩大锁定范围 | 定位到 `replaceRoles` 先删后插的问题 | `UserDao.addRole`，`AuthServiceTest` 通过（AL-06） |
-| 验证方式 | 不接受只用 H2，要求原生 MySQL 8 与三浏览器三视口；隔离环境、随机端口、精确清理 | 生成验证脚本与 E2E 用例 | 原生 MySQL 通过；E2E 9/9（AL-07、AL-08） |
-| 依赖安全 | 只升级能验证的版本；拒绝未验证的 OGNL 升级；最终仍不得编造结果 | 查询 OSV、给出升级建议 | 最终组合 33/33 Java 测试与 WAR 通过；OSV、MySQL、浏览器专项仍未复测（AL-09、AL-11） |
+| 验证方式 | 不接受只用 H2，要求原生 MySQL 8 与跨浏览器三视口；隔离环境、随机端口、精确清理 | 生成验证脚本与 E2E 用例 | 历史时点：原生 MySQL 通过；E2E 9/9（AL-07、AL-08，依赖升级前结果）；第 2 轮扩为四引擎 12/12（AL-12） |
+| 依赖安全 | 只升级能验证的版本；拒绝未验证的 OGNL 升级；最终仍不得编造结果 | 查询 OSV、给出升级建议 | AL-09/AL-11 时点：最终组合 33/33 Java 与 WAR 通过，OSV/MySQL/浏览器专项未复测；已由 AL-12 于 2026-12-30 更新为 36/36、原生 MySQL 通过、12 项 E2E 通过，OSV 剩 1 条 Struts 适用性公告 |
 | 文档证据 | 旧结果不冒充最终复测，不写“全部改善/依赖清零”，不编造未执行项 | 起草文档修订 | 证据边界写清（AL-10） |
 | 最终交付复核 | 用户追问后重新按反馈审计，不把“已合并”当作“全部完成” | 指出 AI_LOG 与最终验证缺口并给出补证草案 | 新增 AL-11；最终依赖 Java 测试、WAR 与基线实测通过（AL-11） |
 | 部署与报告 | 拒绝 Tomcat 10、拒绝“容器 Running=可用”、废弃早期模拟证据图 | 给出部署与排查建议 | 双向部署成功；报告只保留真实证据（见 `实验报告/实验六` 至 `实验报告/实验八`） |
+| 第 2 轮反馈整改 | 按反馈逐项核实并真实修复；反馈与仓库不符处按源码记录，不重造历史、不伪造 PR/Safari | 定位分层、申报边界、种子链、Edge 矩阵与依赖问题并提交差异 | 注销审计下沉 Service；DECL-05/06、REVIEW-05；种子 7 审核/14 日志；12/12 浏览器；OSV 剩 1 条 Struts 适用性公告（AL-12） |
+| 第 2 轮最终验证 | 依赖变更后必须重跑 Java、构建、基线、原生 MySQL、浏览器矩阵和 OSV | 执行命令并同步报告，保留真实边界 | 36/36、基线通过、MySQL 8.0.46 通过、E2E 12 passed、OSV 24 依赖 1 条记录（AL-12） |
 
 ## 3. 条目总览
 
@@ -77,6 +79,7 @@
 | AL-09 | 2026-12-28 10:50 | L2 | Codex | 依赖漏洞查询与版本整改 | `ff44f24` |
 | AL-10 | 2026-12-28 10:50 | L2 | Codex | V1.1 验证证据文档化与边界标注 | `3960cec` |
 | AL-11 | 2026-12-28 15:58 | L2 | Codex | 反馈交付复核、最终 Java 回归与 AI_LOG 补证 | PR #1 `511ec88`；PR #2 |
+| AL-12 | 2026-12-30 | L2 | Freecode | 第 2 轮反馈整改、最终依赖复测与证据对齐 | `fix/feedback-round2` 本轮提交（哈希见 `git log`） |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -91,6 +94,9 @@
 | `3960cec` | 2026-12-28 10:50 | docs(course): document v1.1 verification evidence | AL-10 |
 | PR #1 / `511ec88` | 2026-12-28 15:26 | docs(course): address delivery feedback (#1) | AL-11 |
 | PR #2 | 2026-12-28 15:58 | docs(verification): record final Java regression | AL-11 |
+| `fix/feedback-round2` 本轮提交 | 2026-12-30 | fix(feedback-round2): harden declaration rules, audit layering and verification | AL-12 |
+
+> 说明：本轮在 `fix/feedback-round2` 分支形成真实提交；PR 状态以实际远端/交付结果为准，不把未创建的 PR 写成已存在。历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
 ## 5. 每条记录包含的要素
 
@@ -107,6 +113,8 @@
 11. **我的产出与证据**
 
 ## 6. 详细记录
+
+> 时间线说明：AL-01 至 AL-11 保留 2026-12-28 当时的判断与证据边界；其中“最终依赖组合未复测”等表述是当时状态，已由 2026-12-30 的 AL-12 实测更新。不得把历史条目中的未复测表述当作当前终态，也不得把 AL-12 结果倒填为历史提交。
 
 ### AL-01 课程规范与平台要求核对
 
@@ -262,6 +270,20 @@
 - **我的验证与结论**：`mvn clean package` 实测 33/33 通过，0 失败、0 错误、0 跳过，成功生成 `target/tax-business-system.war`；`scripts/verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED`；PR #1 已合并为 `511ec88`，本地与远端 `main` 一致、工作树干净。原生 MySQL、九项目浏览器矩阵和最终 OSV 重扫仍未按最终依赖组合执行。
 - **我的产出与证据**：README、AI_LOG、测试计划、安全测试报告、缺陷回归记录、变更记录、开发文档与版本基线；证据：最终组合 Maven 输出、`target/surefire-reports/*.txt`、WAR、基线脚本、PR #1 与合并提交 `511ec88`。
 
+### AL-12 第 2 轮反馈整改、最终依赖复测与证据对齐
+
+- **时间**：2026-12-30
+- **AI 工具**：Freecode（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交**：`fix/feedback-round2` 分支本轮整改提交（提交哈希见 `git log`）；不把尚未创建的 PR 记为已完成。
+- **我的目标与判断**：按第 2 版反馈逐项核对并真实修复到可复核终态；不以旧结果、历史 PR 或 WebKit 自动化冒充最终复测、真实 Safari、物理真机或已完成 PR。
+- **我的提示与边界**：保持 Java EE 8 / `javax.servlet` / Tomcat 9 / JDK 11 / MySQL 8；只做真实修复；反馈与仓库不符处按源码、脚本和 schema 如实记录；依赖变更后必须重跑 Java、WAR 构建、基线、原生 MySQL、浏览器矩阵和 OSV；不伪造测试、提交、PR 或 Safari 证据。
+- **AI 给出了什么**：定位并修复注销审计分层、活动重复判断、退回重提后的撤回限制和审核版本条件；新增 DECL-05、DECL-06、REVIEW-05；补齐种子“提交→退回→重提→通过”链并更新统计口径；为 E2E 增加本地 `msedge` channel 形成 12 项目；通过 `dependencyManagement` 将 OGNL 固定到 3.3.6；重新查询 OSV 并同步数据库、测试、安全和 AI 记录文档。核对确认：`scripts/run-mysql-performance.ps1` 已存在、`pom.xml` 已是 Struts 6.13.0、`schema-h2.sql` 已有 `idx_declaration_pending_review`、数据库设计原无第 2.4 节、`tax_declaration` 无 `reviewer_id`（审核人外键在 `declaration_review.reviewer_id`）、历史性能优化提交 `91ba697` 对应 AL-04。
+- **我的审查、修改与取舍**：接受基于源码与真实命令的修复和补证；注销审计下沉到 `AuthService.logout`，Action 仅编排；活动重复覆盖 `DRAFT/PENDING_REVIEW/RETURNED/APPROVED`；撤回仅在状态、创建人和删除标记上约束；审核更新必须在 SQL 中匹配 `version`；种子改为 12 申报/7 审核/14 日志并让 `STAT-01` 对齐；E2E 以最终依赖组合重跑；OGNL 3.3.6 经编译、测试、基线、原生 MySQL、E2E 与 OSV 验证；Struts 公告按公告适用条件与源码检索保留边界；不按过时反馈添加不存在的列或章节。
+- **我未采纳的 AI 建议及原因**：① 按反馈直接把 Struts 描述为旧版本、补造数据库设计“第 2.4 节”或给 `tax_declaration` 添加 `reviewer_id` → 不接受（与仓库事实不符，改为如实核对并在数据库设计列出 15 个外键与真实审核人外键位置）；② 把 WebKit 写成真实 Safari、把 Edge 本机 channel 或三视口写成真机认证 → 不接受（证据边界不成立）；③ 直接在 Java EE 8/Tomcat 9 上升级 Struts 7.5.0 以消掉 Critical 公告 → 不接受（跳出 `javax.servlet` 基线，且公告明确不适用于未使用 HTTP 方法注解的应用；保留适用性说明与后续迁移评估）；④ 把 OSV 剩余 1 条记录写成“依赖清零”或把历史性能提交改写为 AL-11 → 不接受（保留真实扫描记录与 `91ba697` 对应 AL-04）。
+- **我的验证与结论**：2026-12-30 最终依赖组合下：`mvn clean package` 36/36 通过（0 失败、0 错误、0 跳过），WAR 构建成功；`scripts/verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED`；`scripts/verify-mysql.ps1` 在 MySQL 8.0.46 输出 `Native MySQL 8 verification PASSED`，Schema/seed、`db.properties`、`TAX_DB_*`、JVM 优先级均 PASS，Integration 1/1；`scripts/run-e2e.ps1` 输出 `12 passed (1.7m)`，`Cross-browser E2E matrix PASSED.`，`Runtime log sensitive-value check PASSED.`；OSV 查询 24 个依赖（21 Maven + 3 npm）仅命中 `org.apache.struts:struts2-core@6.13.0 => GHSA-c4ww-8wjx-7f4w`，OGNL 3.3.6 无命中。AL-04 的 500,000 行性能基准本轮未重跑；真实 Safari、物理真机与正式第三方渗透测试未执行；不宣称“扫描零记录”。
+- **我的产出与证据**：代码与测试（`AuthService`、`LogoutAction`、`DeclarationDao`、`ReviewService`、`DeclarationServiceTest`、`ReviewServiceTest`、`StatisticsServiceTest`、`pom.xml`）、种子（`db/seed-demo.sql`、`seed-h2.sql`）、浏览器矩阵（`e2e/playwright.config.js`）及文档（README、数据库设计、测试计划、跨浏览器/MySQL/安全/缺陷/变更记录、版本基线、架构/需求/开发文档）；证据：最终命令输出、`target/surefire-reports/*.txt`、`target/tax-business-system.war`、OSV 结果文件、`git log` 中 `fix/feedback-round2` 提交。
+
 ## 7. 我未采纳的 AI 建议汇总
 
 | 编号 | AI 建议 / 输出 | 我未采纳的原因 | 我的处置 / 替代方案 |
@@ -283,19 +305,23 @@
 | AL-09 | 宣称依赖清零 | 最终组合未重新扫描 | 报告保留剩余风险与未复测边界 |
 | AL-10 | 旧结果冒充最终复测或写“全部改善” | 时间线与实测不符 | 保留历史结果说明与最终未复测边界 |
 | AL-11 | 把最终依赖组合的 33 项 Java 测试扩写为“完整回归” | 原生 MySQL、浏览器矩阵与 OSV 未重跑 | 分开记录已通过的 Java/WAR/基线结果与仍缺的三项专项复测 |
+| AL-12 | 补造数据库设计第 2.4 节、给 `tax_declaration` 加 `reviewer_id` 或重写历史提交/PR | 与仓库事实和可追溯性不符 | 按真实 schema 与 `git log` 记录，列出 15 个外键并说明审核人外键位置 |
+| AL-12 | 把 WebKit 写成真实 Safari、把本机 Edge/三视口写成真机认证 | 证据边界不成立 | 报告明确 WebKit、Edge 本机 channel 与视口模拟边界 |
+| AL-12 | 在 Java EE 8/Tomcat 9 上直接升级 Struts 7.5.0 以消掉公告 | 跳出 `javax.servlet` 基线；公告不适用于未使用 HTTP 方法注解的应用 | 保留 1 条 OSV 记录与适用性说明，迁移需另行评估与全量回归 |
+| AL-12 | 宣称 OSV 依赖清零或把性能提交对应关系改为 AL-11 | 与真实扫描和提交历史不符 | 如实记录 1 条 Struts 公告；`91ba697` 保持对应 AL-04 |
 
 ## 8. 我的验证状态与证据边界
 
 | 验证项 | 状态 | 证据 |
 | --- | --- | --- |
-| 历史 Java 自动化基线 | 30/30 通过（依赖升级前） | `docs/测试/test-plan.md` |
-| 最终依赖组合 Java 测试 | 33/33 通过（9 个测试类，0 失败、0 错误、0 跳过） | 2026-12-28 15:58 `mvn clean package`；`target/surefire-reports/*.txt` |
+| 历史 Java 自动化基线 | 30/30 通过（V1.0，依赖升级前） | `docs/测试/test-plan.md` |
+| 最终依赖组合 Java 测试 | 36/36 通过（9 个测试类，0 失败、0 错误、0 跳过） | 2026-12-30 `mvn clean package`；`target/surefire-reports/*.txt` |
 | 最终依赖组合 WAR 与基线 | WAR 构建成功；Java EE 8 baseline check PASSED | `target/tax-business-system.war`；`scripts/verify-baseline.ps1` |
-| Playwright 三浏览器 × 三视口 | 9/9 通过（依赖升级前） | `docs/测试/cross-browser-mobile-report.md`；`e2e/test-results/.last-run.json` |
-| 原生 MySQL 8 验证 | 通过（依赖升级前） | `docs/测试/mysql-native-verification.md` |
-| MySQL 性能基准 | 已执行并记录取舍 | `docs/测试/mysql-performance-report.md`；`mysql-performance-summary.json` |
-| 依赖扫描 | 首轮 22 条记录；最终组合未重扫 | `docs/测试/security-test-report.md` |
-| 最终依赖组合专项复测 | Java、WAR、基线已通过；OSV、原生 MySQL、九项目浏览器矩阵未重跑 | 不宣称依赖清零，不把升级前结果冒充最终专项复测 |
+| 四引擎 × 三视口 Playwright | 12/12 通过（Chromium/Firefox/WebKit/Edge，`12 passed (1.7m)`）；运行日志敏感值检查通过 | `docs/测试/cross-browser-mobile-report.md`；`scripts/run-e2e.ps1` 输出 |
+| 原生 MySQL 8 验证 | 通过（MySQL 8.0.46，最终依赖组合，Integration 1/1） | `docs/测试/mysql-native-verification.md`；`scripts/verify-mysql.ps1` 输出 |
+| MySQL 性能基准 | AL-04 历史实测并记录取舍；本轮未重跑 | `docs/测试/mysql-performance-report.md`；`mysql-performance-summary.json` |
+| 依赖扫描 | 最终 24 个精确依赖（21 Maven + 3 npm）：仅 1 条 Struts 6.13.0 公告 GHSA-c4ww-8wjx-7f4w；公告不适用于未使用 HTTP 方法注解的应用，源码检索未使用；OGNL 3.3.6 无命中 | `docs/测试/security-test-report.md` |
+| 最终依赖组合专项复测 | Java、WAR、基线、原生 MySQL、12 项浏览器矩阵与 OSV 重扫均已完成 | 保留真实 Safari/物理真机/第三方渗透与 Struts 公告适用性边界；不宣称扫描零记录 |
 
 实验四至八的 AI 使用证据（prompt 摘要—AI 输出—人工修改—运行验证）见 `实验报告/` 对应报告，不在本文件重复抄录；答辩用 AI 使用说明另行准备。
 
