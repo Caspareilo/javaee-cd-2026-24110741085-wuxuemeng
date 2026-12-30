@@ -83,6 +83,7 @@
 | AL-13 | 2026-12-30 | L2 | Freecode | 500,000 行 MySQL 性能基准在当前最终基线重跑 | 分支 `perf/mysql-benchmark-rerun`；PR #5 合并 `aa826c9` |
 | AL-14 | 2026-12-30 | L2 | Freecode | 统计查询退化治理的独立索引提示实验 | `19f8bbf`、`31ac074`；PR #6 |
 | AL-15 | 2026-12-30 | L2 | Freecode | 注销审计用例与 Action 分层边界检查 | `3cb7197`；PR #7 |
+| AL-16 | 2026-12-30 | L2 | Freecode | 文档一致性与真实测试数量校验脚本 | 分支 `chore/docs-consistency`；PR 记录见 §4 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -105,7 +106,7 @@
 | `31ac074` | 2026-12-30 | docs(evidence): track performance benchmark logs | AL-14 |
 | PR #6 | 2026-12-30 | Merge pull request #6 from Caspareilo/perf/statistics-index-regression（`5cd8a81`） | AL-14 |
 | `3cb7197` | 2026-12-30 | test(audit): cover logout audit and action layering | AL-15 |
-| PR #7 | 2026-12-30 | Merge pull request #7 from Caspareilo/test/audit-layering | AL-15 |
+| PR #7 | 2026-12-30 | Merge pull request #7 from Caspareilo/test/audit-layering（`e92d393`） | AL-15 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -338,6 +339,21 @@
 - **我未采纳的 AI 建议及原因**：不把脚本扩展为全仓库模糊匹配导致误报；不把 H2 测试结果表述为原生 MySQL 复测；不删除历史 36/36 记录。
 - **我的验证与结论**：2026-12-30 执行 `mvn -o clean package` 输出 `Tests run: 38, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS` 并生成 WAR（`AuthServiceTest` 8/8）；`powershell -ExecutionPolicy Bypass -File .\\scripts\\verify-layering.ps1` 输出 4 行 `CHECK ... : 0 matches in 17 action files` 与 `Layering check PASSED.`；`scripts/verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED.`。
 - **我的产出与证据**：`src/test/java/com/example/tax/service/AuthServiceTest.java`（AUTH-07/AUTH-08）、`scripts/verify-layering.ps1`、`docs/测试/evidence/testing/mvn-38-tests-2026-12-30.log`、`docs/测试/evidence/testing/01-mvn-38-tests.png`、`docs/测试/evidence/layering/layering-2026-12-30.log`、`docs/测试/evidence/layering/01-layering-check.png`。
+
+
+### AL-16 文档一致性与真实测试数量校验脚本
+
+- **时间**：2026-12-30
+- **AI 工具**：Freecode（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：分支 `chore/docs-consistency`；提交与 PR 记录见 §4 与 `按评语修改情况.md`。
+- **我的目标与判断**：把文档中容易漂移的事实做成可重复检查脚本：POM 的 Struts/OGNL 版本、终态文档的 Java 测试数量与 surefire 实际结果一致、E2E 12/12、两份种子文件的完整审核链、README 链接存在、终态文档不出现错误的 Struts 6.1.0、性能脚本存在；同时不得误报 AI_LOG/changelog 中历史 33/33、9/9、30/30、36/36 时点记录。
+- **我的提示与边界**：保持现有技术栈与文档事实不变；脚本只做静态与 surefire 结果校验，不替代真实测试执行；不修改历史条目中的旧时点数字；不将检查通过表述为浏览器或 MySQL 重跑。
+- **AI 给出了什么**：新增 `scripts/verify-docs-consistency.ps1`（33 项检查），读取 `target/surefire-reports/TEST-*.xml` 汇总实际测试总数与失败数，检查 9 份终态文档包含当前的 `38/38` 标记、test-plan 含 `Tests run: 38, Failures: 0, Errors: 0, Skipped: 0`、E2E `12/12`、两份种子含 `TD20261003-000012` 提交→退回→重提→通过链、README 的 DEPLOY/adr/api-route-list 链接与文件存在、无 `6.1.0`、`run-mysql-performance.ps1` 与 `verify-layering.ps1` 存在；补齐跨浏览器与 MySQL 原生验证文档中的 38/38 终态说明；同步 README、测试计划、变更记录、AI_LOG AL-16、按评语修改情况。
+- **我的审查、修改与取舍**：接受脚本检查项；首次实跑发现跨浏览器报告与 MySQL 原生验证文档缺少 38/38 终态标记，补写真实说明后重跑 33 项全部 PASS；不在脚本中扫描 AI_LOG/changelog 的历史段落，避免把 33/33、9/9 等历史时点误判为错误。
+- **我未采纳的 AI 建议及原因**：不做跨全仓库的无差别数字扫描；不在文档中写“零漏洞”“真实 Safari 已测”等不实结论；不删除历史 36/36 记录。
+- **我的验证与结论**：`powershell -ExecutionPolicy Bypass -File .\\scripts\\verify-docs-consistency.ps1` 输出多行 `CHECK ... : PASS`，最终 `Docs consistency check PASSED. Checks: 33 | Java tests: 38/38 | E2E: 12/12`。
+- **我的产出与证据**：`scripts/verify-docs-consistency.ps1`、`docs/测试/evidence/consistency/docs-consistency-2026-12-30.txt`、`docs/测试/evidence/consistency/01-docs-consistency.png`。
 
 
 ## 7. 我未采纳的 AI 建议汇总
