@@ -20,7 +20,7 @@
 
 - 新增 5 个用例：TAX-04、DECL-07、REVIEW-06、AUTH-12、USER-01（新增 `UserServiceTest`），并在 SEARCH-03 增加非整页偏移断言、在 REVIEW-06 增加种子累计值断言；测试类为 10 个，`mvn clean package` 为 46/46 通过、WAR 构建成功。
 - 需求、路由接口、数据库设计、9 份终态文档同步为 46/46 与第 3 轮规则；`verify-docs-consistency.ps1` 33 项通过（`46/46`、`12/12`）。
-- 验证证据：`docs/测试/evidence/round3/verification-2026-12-30.txt`（Maven 46/46、分层、基线、文档一致性 33 项、原生 MySQL 8.0.46、E2E 12/12 与敏感日志检查）；原生 MySQL 复核还模拟删除 `reject_count` 后连续执行迁移两次，确认补列、历史回填和幂等性。
+- 验证证据：`docs/测试/evidence/round3/verification-2026-12-30.txt`（Maven 46/46、分层、基线、文档一致性 33 项、原生 MySQL 8.0.46、E2E 12/12 与敏感日志检查）；闭环证据见 `docs/测试/evidence/round3/closure-2026-12-30.txt`，其中原生 MySQL 复核模拟删除 `reject_count` 后连续执行迁移两次，确认补列、历史回填和幂等性。
 - 按用户要求 PPT 暂不修改，保留原版本，待三次评语逐项复核后再处理。
 
 ## 2026-12-30 — 修复旧 Docker 数据卷 500（AL-19）

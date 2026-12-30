@@ -42,7 +42,13 @@ $totalTests = 0
 $totalBad = 0
 $reportCount = 0
 if (Test-Path -LiteralPath $surefireDir -PathType Container) {
-    $xmlFiles = Get-ChildItem -LiteralPath $surefireDir -Filter 'TEST-*.xml' -File
+    # Native MySQL verification runs MySqlIntegrationIT under a separate Maven
+    # profile and leaves its report in the same directory. It is a专项 test,
+    # not part of the standard 46-test Java regression reported by README docs.
+    $xmlFiles = Get-ChildItem -LiteralPath $surefireDir -Filter 'TEST-*.xml' -File |
+        Where-Object {
+            $_.Name -ne 'TEST-com.example.tax.integration.MySqlIntegrationIT.xml'
+        }
     $reportCount = @($xmlFiles).Count
     foreach ($file in $xmlFiles) {
         try {

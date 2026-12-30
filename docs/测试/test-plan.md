@@ -15,13 +15,13 @@
 | 申报状态机边界 | 活动重复判断覆盖 `DRAFT/PENDING_REVIEW/RETURNED/APPROVED`；曾退回的申报重新提交后仍可撤回；审核更新加入 `version` 条件 | `DeclarationDao`、`DeclarationServiceTest` DECL-05/06、`ReviewServiceTest` REVIEW-05 |
 | 演示数据链 | 12 张申报单、7 条审核记录、14 条审计日志；`TD20261003-000012` 包含提交→退回→重新提交→审核通过链 | `db/seed-demo.sql`、`seed-h2.sql`、数据库设计 §7 |
 | 登录失败短时锁定 | `sys_user` 增加 `failed_login_count`、`locked_until`；同一账号连续 5 次密码错误锁定 10 分钟，成功登录或锁定到期后清除；锁定期内写失败审计且不含密码 | `db/schema.sql`、`schema-h2.sql`、`AuthService`、`UserDao`、`AuthServiceTest` AUTH-09/10/11、`docs/测试/evidence/security/` |
-| 原生 MySQL | 最终依赖组合下 MySQL 8.0.46 的 schema、seed、`db.properties`、`TAX_DB_*`、JVM 优先级和集成查询通过 | [MySQL 原生验证报告](mysql-native-verification.md) |
+| 原生 MySQL | 最终依赖组合下 MySQL 8.0.46 的 schema、seed、旧库 `reject_count` 迁移与累计值回填、`db.properties`、`TAX_DB_*`、JVM 优先级和集成查询通过 | [MySQL 原生验证报告](mysql-native-verification.md) |
 | MySQL 性能 | 2026-12-30 最终基线重跑（AL-13）：待审核 P95 726.025 → 1.584 ms；全量统计中位数 3,933.281 → 13,324.216 ms。同日治理实验（AL-14，MySQL 统计查询索引提示）：待审核中位数 0.240 ms，全量统计 3,086.136 ms（接近历史基线 2,940.683 ms），经办员统计 1,549.101 ms | [MySQL 性能报告](mysql-performance-report.md)、`docs/测试/evidence/mysql-performance/` |
 | 跨浏览器 | Playwright 1.66.1，Chromium/Firefox/WebKit/Edge（`msedge`）× 390×844、768×900、1440×900，12/12 通过 | [跨浏览器与响应式视口报告](cross-browser-mobile-report.md) |
 | 依赖安全 | OSV 重扫最终 24 个精确依赖（21 Maven + 3 npm）：OGNL 固定 3.3.6 后仅剩 Struts 6.13.0 公告；公告声明未使用 HTTP 方法注解的应用不受影响，源码无此类注解 | [安全测试报告](security-test-report.md) |
 | 最终 Java 回归 | 2026-12-30 执行 `mvn clean package`：46/46 通过，WAR 构建成功；`verify-baseline.ps1`、`verify-layering.ps1` 与原生 MySQL schema 复测通过（第 3 轮增补 TAX-04、DECL-07、REVIEW-06、AUTH-12、USER-01） | `target/surefire-reports/*.txt`、`target/tax-business-system.war`、`docs/测试/evidence/testing/`、`docs/测试/evidence/layering/` |
 | 文档一致性 | 2026-12-30 执行 `scripts/verify-docs-consistency.ps1`：33 项全部 PASS（POM Struts 6.13.0/OGNL 3.3.6、surefire 46/46、E2E 12/12、两份种子完整审核链、README 链接、无错误 Struts 旧版本号、性能脚本存在） | `docs/测试/evidence/consistency/` |
-| 第 3 轮业务规则 | 停用纳税人不能直接启用（TAX-04）；草稿与金额非法输入返回字段级错误（DECL-07）；同一申报最多退回 3 次（REVIEW-06）；登录失败返回 401/423/403 与错误码（AUTH-12）；管理员重置密码需二次验证当前密码（USER-01） | `TaxpayerService`、`DeclarationService`、`ReviewService`、`AuthService`、`UserService`、`ErrorCode`、`AuthServiceTest`、`UserServiceTest` 等 |
+| 第 3 轮业务规则 | 停用纳税人不能直接启用（TAX-04）；草稿与金额非法输入返回字段级错误（DECL-07）；同一申报最多退回 3 次且种子累计值正确（REVIEW-06）；登录失败返回 401/423/403 与错误码（AUTH-12）；管理员重置密码需二次验证当前密码（USER-01）；真实零基偏移（SEARCH-03） | `TaxpayerService`、`DeclarationService`、`ReviewService`、`AuthService`、`UserService`、`Page`、`ErrorCode`、相应测试 |
 
 证据边界：WebKit 是 Safari 兼容引擎，不等同于 macOS 真实 Safari；三个视口不等同于物理真机。性能数据来自 2026-12-30 当前最终基线的重跑（AL-13），重新生成 100,006 个纳税人、500,012 张申报单数据，并与 AL-04 历史时点结果分开记录。OSV 剩余 Struts 公告未通过升级消除（6.x 无修复版，修复版 7.5.0 需升级到 Jakarta 体系），按公告说明不适用于当前未使用 HTTP 方法注解的代码，但保留为依赖扫描记录。
 
@@ -125,12 +125,12 @@ Tests run: 46, Failures: 0, Errors: 0, Skipped: 0
 | REVIEW-03 | 审核人=创建人 | 审核 | 拒绝自审 | 通过 |
 | REVIEW-04 | 旧 version | 审核 | 条件更新 0 行，拒绝 | 通过 |
 | REVIEW-05 | 待审核申报 id=2，version=1 | 以错误版本号/正确版本号调用 `markReviewed` | 错误版本 0 行；正确版本 1 行 | 通过 |
-| REVIEW-06 | 种子申报 id=2 | 连续退回并重提 3 次后再退回 | 第 4 次退回被拒绝，累计 3 条 RETURN 记录与 `reject_count=3`；状态保持 PENDING_REVIEW | 通过 |
+| REVIEW-06 | 种子申报 id=12、id=2 | 校验预置累计值；id=2 连续退回并重提 3 次后再退回 | id=12 的 RETURN/APPROVE 累计均为 1；id=2 第 4 次退回被拒绝，累计 3 条 RETURN 且 `reject_count=3`；状态保持 PENDING_REVIEW | 通过 |
 | STAT-01 | 种子数据 | 统计 | 12 条；2/3/1/5/1；金额 1,678,000.00；通过率 83.3% | 通过 |
 | STAT-02 | 插入 admin 创建的申报 | 分别以 admin、clerk 统计 | admin 13 条；clerk 仍 12 条（看不到他人数据） | 通过 |
 | SEARCH-01 | 种子数据 | 组合筛选 | 返回符合条件集合 | 通过 |
 | SEARCH-02 | 关键字 | 查询 | 命中预期 | 通过 |
-| SEARCH-03 | CLERK | 查询 | 仅本人数据，12 条 | 通过 |
+| SEARCH-03 | CLERK | 查询与非整页偏移 | 仅本人数据，12 条；`offset=1, limit=3` 精确返回完整序列第 2–4 条 | 通过 |
 | SEARCH-04 | ANALYST | 导出 | 有权限，返回当前筛选 2 行 | 通过 |
 | AUDIT-01 | 登录成功/失败 | 查日志 | 均有记录；无密码、Session ID、Cookie | 通过 |
 | AUDIT-02 | 种子日志 | 按类型/结果筛选 | 结果正确 | 通过 |
