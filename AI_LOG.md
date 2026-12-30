@@ -1,7 +1,7 @@
 # AI 协作记录（AI_LOG）
 
 - 作者：吴学孟（24 软工 2 班，24110741085）
-- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2）；2026-12-30 第 2 轮反馈整改（AL-12，基于 `main` 的 `d024734` 新建 `fix/feedback-round2` 分支，PR #3 已合并为 `b9dd1df`）
+- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2 `d024734`）；2026-12-30 第 2 轮反馈整改（AL-12，基于 `main` 的 `d024734` 新建 `fix/feedback-round2` 分支，PR #3 已合并为 `b9dd1df`）；2026-12-30 后续审计整改（AL-13 至 AL-19，分别经 PR #5 至 PR #11 合并到 `main`，对应性能重跑、统计退化治理、注销审计与分层检查、文档一致性脚本、登录锁定、启动脚本 `.env` 自动生成与清理、旧 Docker 数据卷兼容修复）
 - 课程依据：《Java EE 及高级开发课程设计》教学计划、设计方案（表 3 仓库必备文件、表 9 AI 使用分级规范）、考核内容及评分要点（“AI 使用留痕”A 档标准、表 14 合规判定）、考核大纲、`JAVA EE实验报告要求.docx`
 - **我的基本立场**：AI 是我的“候选方案生成器”和“提速工具”，不是技术决策者，更不是代做者。技术边界由我按课程要求确定，方案取舍由我判断，AI 输出由我逐行审查、修改或拒绝，结论只在我完成编译、测试、页面或数据库验证后才成立。
 - 合规声明：实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex；2026-12-30 第 2 轮反馈整改使用 Freecode 编程代理）。本文件只记录仓库中存在可核实证据的实质性协作（L2），不包含原始敏感提示、密码、令牌、Cookie、Session ID、私钥或私密账号；代码补全、语法查询、报错解释、注释与文档润色、单测骨架等 L1 使用不逐条登记，工具已在 README 声明。
@@ -33,7 +33,7 @@
 | 级别 | 课程定义 | 本仓库处理 |
 | --- | --- | --- |
 | L1 自由使用 | 代码补全、语法/API 查询、报错解释、注释与文档润色、单元测试骨架 | 不逐条登记；工具与使用范围在 README“AI 工具使用声明”中说明 |
-| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库/接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录（AL-01 至 AL-12） |
+| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库/接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录（AL-01 至 AL-19） |
 | L3 禁止 | 整包提交 AI 项目、伪造运行结果/测试数据/缺陷记录、AI 代写答辩陈述照读、隐瞒工具使用 | 我未采用；全部结论以真实执行记录为准 |
 
 ### 1.4 评分观测点对照
@@ -41,9 +41,9 @@
 | 课程评分观测点（A 档） | 本文件对应位置 |
 | --- | --- |
 | `AI_LOG` 条目与提交时间、内容匹配 | 第 3 节条目总览；第 4 节提交与条目逐条匹配核对表 |
-| 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-12 每条均含“我的提示与边界”“我的审查、修改与取舍” |
-| 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（18 项） |
-| 实质性协作逐条记录，条数与提交匹配 | 12 条 L2 记录覆盖初始 7 个提交、PR #1 `511ec88`、验证补证 PR #2、2026-12-30 的 `fix/feedback-round2` 整改提交及 PR #3 `b9dd1df`，逐条对应见第 4 节 |
+| 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-19 每条均含“我的提示与边界”“我的审查、修改与取舍” |
+| 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（按条目汇总） |
+| 实质性协作逐条记录，条数与提交匹配 | 19 条 L2 记录（AL-01 至 AL-19）覆盖初始 7 个提交、PR #1 `511ec88`、验证补证 PR #2 `d024734`、2026-12-30 的 `fix/feedback-round2` 整改提交及 PR #3 `b9dd1df`，以及后续 PR #4 至 PR #11 的提交与合并记录，逐条对应见第 4 节 |
 | README 声明所用 AI 工具（L1 要求） | `README.md`“AI 工具使用声明” |
 
 ## 2. 我的关键决策与取舍
@@ -57,7 +57,7 @@
 | 表单错误 | 要求错误摘要 + 字段锚点 + 自动聚焦 + ARIA + 非法数字原样回显；不把完整表单值放进 Session | 给出摘要与回显实现草稿 | Playwright 覆盖错误摘要与回显（AL-05） |
 | 并发注册 | 最小改动修复，不重建工作树、不扩大锁定范围 | 定位到 `replaceRoles` 先删后插的问题 | `UserDao.addRole`，`AuthServiceTest` 通过（AL-06） |
 | 验证方式 | 不接受只用 H2，要求原生 MySQL 8 与跨浏览器三视口；隔离环境、随机端口、精确清理 | 生成验证脚本与 E2E 用例 | 历史时点：原生 MySQL 通过；E2E 9/9（AL-07、AL-08，依赖升级前结果）；第 2 轮扩为四引擎 12/12（AL-12） |
-| 依赖安全 | 只升级能验证的版本；拒绝未验证的 OGNL 升级；最终仍不得编造结果 | 查询 OSV、给出升级建议 | AL-09/AL-11 时点：最终组合 33/33 Java 与 WAR 通过，OSV/MySQL/浏览器专项未复测；已由 AL-12 于 2026-12-30 更新为 36/36、原生 MySQL 通过、12 项 E2E 通过，OSV 剩 1 条 Struts 适用性公告 |
+| 依赖安全 | 只升级能验证的版本；拒绝未验证的 OGNL 升级；最终仍不得编造结果 | 查询 OSV、给出升级建议 | AL-09/AL-11 时点：最终组合 33/33 Java 与 WAR 通过，OSV/MySQL/浏览器专项未复测；已由 AL-12 于 2026-12-30 更新为 36/36、原生 MySQL 通过、12 项 E2E 通过，OSV 剩 1 条 Struts 适用性公告；后续 AL-15/AL-17 增至 41/41（见第 8 节） |
 | 文档证据 | 旧结果不冒充最终复测，不写“全部改善/依赖清零”，不编造未执行项 | 起草文档修订 | 证据边界写清（AL-10） |
 | 最终交付复核 | 用户追问后重新按反馈审计，不把“已合并”当作“全部完成” | 指出 AI_LOG 与最终验证缺口并给出补证草案 | 新增 AL-11；最终依赖 Java 测试、WAR 与基线实测通过（AL-11） |
 | 部署与报告 | 拒绝 Tomcat 10、拒绝“容器 Running=可用”、废弃早期模拟证据图 | 给出部署与排查建议 | 双向部署成功；报告只保留真实证据（见 `实验报告/实验六` 至 `实验报告/实验八`） |
@@ -100,9 +100,10 @@
 | `ff44f24` | 2026-12-28 10:50 | fix(security): upgrade vulnerable runtime dependencies | AL-09 |
 | `3960cec` | 2026-12-28 10:50 | docs(course): document v1.1 verification evidence | AL-10 |
 | PR #1 / `511ec88` | 2026-12-28 15:26 | docs(course): address delivery feedback (#1) | AL-11 |
-| PR #2 | 2026-12-28 15:58 | docs(verification): record final Java regression | AL-11 |
+| PR #2 / `d024734` | 2026-12-28 15:58 | docs(verification): record final Java regression (#2) | AL-11 |
 | `fix/feedback-round2` 本轮提交 | 2026-12-30 | fix(feedback-round2): harden declaration rules, audit layering and verification；docs(feedback): add evaluation response matrix | AL-12 |
 | PR #3 | 2026-12-30 | Merge pull request #3 from Caspareilo/fix/feedback-round2（`b9dd1df`） | AL-12 |
+| `b729faf` / PR #4 | 2026-12-30 | docs(feedback): record PR 3 merge status；Merge pull request #4 from Caspareilo/docs/record-pr3（`c1c2c72`） | AL-12 |
 | `a818509` | 2026-12-30 | perf(mysql): rerun 500k benchmark on final baseline | AL-13 |
 | PR #5 | 2026-12-30 | Merge pull request #5 from Caspareilo/perf/mysql-benchmark-rerun（`aa826c9`） | AL-13 |
 | `19f8bbf` | 2026-12-30 | perf(statistics): reduce full aggregate regression | AL-14 |
@@ -114,9 +115,11 @@
 | `e4a4156` | 2026-12-30 | docs: avoid quoting wrong Struts version in consistency notes | AL-16 |
 | PR #8 | 2026-12-30 | Merge pull request #8 from Caspareilo/chore/docs-consistency（`6508db9`） | AL-16 |
 | `4abc561` | 2026-12-30 | security(auth): add short login lockout and deployment security checklist | AL-17 |
-| PR #9 | 2026-12-30 | Merge pull request #9 from Caspareilo/security/login-lockout-hardening | AL-17 |
+| PR #9 | 2026-12-30 | Merge pull request #9 from Caspareilo/security/login-lockout-hardening（`bf04203`） | AL-17 |
 | `5dbdd10` | 2026-12-30 | chore(cleanup): auto-generate local env for START.bat and clean repo artifacts | AL-18 |
-| PR #10 | 2026-12-30 | Merge pull request #10 from Caspareilo/chore/repo-cleanup | AL-18 |
+| PR #10 | 2026-12-30 | Merge pull request #10 from Caspareilo/chore/repo-cleanup（`8c173d3`） | AL-18 |
+| `6a5f679` | 2026-12-30 | fix(startup): repair legacy volume credentials and schema compatibility | AL-19 |
+| PR #11 | 2026-12-30 | Merge pull request #11 from Caspareilo/fix/startup-legacy-volume-compat（`1f572da`） | AL-19 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -435,8 +438,8 @@
 | AL-12 | 宣称 OSV 依赖清零或把性能提交对应关系改为 AL-11 | 与真实扫描和提交历史不符 | 如实记录 1 条 Struts 公告；`91ba697` 保持对应 AL-04 |
 | AL-17 | 引入 Redis/Spring Security 或把单账号锁定表述为完整防暴力破解 | 保持 Java EE 8/JDBC 技术栈，本地演示不等于生产加固 | 采用数据库字段实现单账号 5 次/10 分钟短时锁定；IP/分布式限流、验证码、HTTPS/HSTS、禁用演示账号等列入部署建议 |
 | AL-18 | 把用户提供的数据库密码写入仓库/脚本/证据，或创建 `清理记录.md` | 密码只能保存在被忽略的本地 `.env`；用户要求改为聊天汇报 | 启动脚本生成本地随机强密码且不回显；文档只说明机制；清理结果直接在聊天汇报 |
-| AL-18 清理结果 | 已删除历史 `.work/mysql-native-*`、`.work/mysql-performance-*` 临时目录、`e2e/test-results` 与已合并本地分支；保留远程 PR 分支、受保护资料、历史证据和 `.work/mysql8`；未创建 `清理记录.md` | `docs/测试/evidence/cleanup/`、聊天汇报 |
-| AL-19 旧卷 500 修复 | 旧数据卷密码已与本地 `.env` 同步，补齐 `sys_user` 锁定列与 `idx_declaration_pending_review` 索引；真实登录后工作台返回 200；启动脚本已兼容旧卷 | `docs/测试/evidence/cleanup/legacy-volume-repair-2026-12-30.txt`、聊天汇报 |
+
+> 补充：AL-13 至 AL-16 的未采纳建议见第 6 节对应条目；AL-18 清理结果与 AL-19 旧卷修复的验证证据见 `docs/测试/evidence/cleanup/`，不在本表重复列出。
 
 ## 8. 我的验证状态与证据边界
 
