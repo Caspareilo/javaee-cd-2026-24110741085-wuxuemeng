@@ -80,6 +80,7 @@
 | AL-10 | 2026-12-28 10:50 | L2 | Codex | V1.1 验证证据文档化与边界标注 | `3960cec` |
 | AL-11 | 2026-12-28 15:58 | L2 | Codex | 反馈交付复核、最终 Java 回归与 AI_LOG 补证 | PR #1 `511ec88`；PR #2 |
 | AL-12 | 2026-12-30 | L2 | Freecode | 第 2 轮反馈整改、最终依赖复测与证据对齐 | `e3aa066`、`d30469a`；PR #3 `b9dd1df` |
+| AL-13 | 2026-12-30 | L2 | Freecode | 500,000 行 MySQL 性能基准在当前最终基线重跑 | 分支 `perf/mysql-benchmark-rerun`；PR 记录见 §4 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -96,6 +97,8 @@
 | PR #2 | 2026-12-28 15:58 | docs(verification): record final Java regression | AL-11 |
 | `fix/feedback-round2` 本轮提交 | 2026-12-30 | fix(feedback-round2): harden declaration rules, audit layering and verification；docs(feedback): add evaluation response matrix | AL-12 |
 | PR #3 | 2026-12-30 | Merge pull request #3 from Caspareilo/fix/feedback-round2（`b9dd1df`） | AL-12 |
+| `a818509` | 2026-12-30 | perf(mysql): rerun 500k benchmark on final baseline | AL-13 |
+| PR #5 | 2026-12-30 | Merge pull request #5 from Caspareilo/perf/mysql-benchmark-rerun | AL-13 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -285,6 +288,21 @@
 - **我的验证与结论**：2026-12-30 最终依赖组合下：`mvn clean package` 36/36 通过（0 失败、0 错误、0 跳过），WAR 构建成功；`scripts/verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED`；`scripts/verify-mysql.ps1` 在 MySQL 8.0.46 输出 `Native MySQL 8 verification PASSED`，Schema/seed、`db.properties`、`TAX_DB_*`、JVM 优先级均 PASS，Integration 1/1；`scripts/run-e2e.ps1` 输出 `12 passed (1.7m)`，`Cross-browser E2E matrix PASSED.`，`Runtime log sensitive-value check PASSED.`；OSV 查询 24 个依赖（21 Maven + 3 npm）仅命中 `org.apache.struts:struts2-core@6.13.0 => GHSA-c4ww-8wjx-7f4w`，OGNL 3.3.6 无命中。AL-04 的 500,000 行性能基准本轮未重跑；真实 Safari、物理真机与正式第三方渗透测试未执行；不宣称“扫描零记录”。
 - **我的产出与证据**：代码与测试（`AuthService`、`LogoutAction`、`DeclarationDao`、`ReviewService`、`DeclarationServiceTest`、`ReviewServiceTest`、`StatisticsServiceTest`、`pom.xml`）、种子（`db/seed-demo.sql`、`seed-h2.sql`）、浏览器矩阵（`e2e/playwright.config.js`）及文档（README、数据库设计、测试计划、跨浏览器/MySQL/安全/缺陷/变更记录、版本基线、架构/需求/开发文档、按评语修改情况）；证据：最终命令输出、`target/surefire-reports/*.txt`、`target/tax-business-system.war`、OSV 结果文件、`git log` 中 `fix/feedback-round2` 提交、PR #3 与合并提交 `b9dd1df`。
 
+### AL-13 500,000 行 MySQL 性能基准在当前最终基线重跑
+
+- **时间**：2026-12-30
+- **AI 工具**：Freecode（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：`a818509`（分支 `perf/mysql-benchmark-rerun`）；PR #5 已创建并合并到 `main`，合并提交见 §4 与 `按评语修改情况.md`。
+- **我的目标与判断**：把 AL-04 的历史性能数据升级为当前最终基线（Struts 6.13.0、OGNL 3.3.6、Connector/J 8.2.0、Protobuf 3.25.5）上的真实重跑结果，消除“大数据量基准本轮未重跑”的旧终态表述；AL-04 历史数字保持不变。
+- **我的提示与边界**：保持 Java EE 8 / JDK 11 / Tomcat 9 / Struts 6.13.0 / OGNL 3.3.6 / MySQL 8.0.46 / JSP / JDBC 技术栈不变；只运行真实脚本并保留原始日志、JSON 与截图；不篡改 AL-04 历史记录；不把单机隔离基准表述为生产压测。
+- **AI 给出了什么**：在 `perf/mysql-benchmark-rerun` 分支执行 `scripts/run-mysql-performance.ps1`，重新生成 100,006 个纳税人、500,012 张申报单数据，输出新的 `docs/测试/mysql-performance-summary.json`，保存运行日志、EXPLAIN 摘录与截图，并同步性能报告、测试计划、缺陷回归、数据库设计、README 与按评语修改情况文档。
+- **我的审查、修改与取舍**：接受重跑真实输出；待审核索引改善、全量统计与经办员统计退化均如实保留；拒绝把新数字覆盖 AL-04 历史条目或写成“所有查询改善”；拒绝把结果表述为生产容量/SLA 结论。
+- **我未采纳的 AI 建议及原因**：不删除 AL-04 历史时点数据；不修改 `scripts/run-mysql-performance.ps1` 的采样口径；不伪造终端截图或手工调整 JSON 数字。
+- **我的验证与结论**：2026-12-30 09:40:51–09:45:58 执行 `powershell -ExecutionPolicy Bypass -File .\scripts\run-mysql-performance.ps1`，输出 `MySQL performance test PASSED`。新一轮结果：待审核列表中位数 612.089 → 0.515 ms，P95 726.025 → 1.584 ms；全量统计聚合中位数 3,933.281 → 13,324.216 ms（P95 5,338.990 → 15,947.957 ms）；经办员统计中位数 2,820.338 → 3,404.565 ms；数据规模 6 用户 / 100,006 纳税人 / 500,012 申报单。结论方向与 AL-04 一致：待审核索引显著改善，全量统计因优化器选择 `idx_declaration_pending_review` 的 `deleted=0` 前缀而退化。
+- **我的产出与证据**：`docs/测试/mysql-performance-summary.json`、`docs/测试/mysql-performance-report.md`、`docs/测试/evidence/mysql-performance/run-2026-12-30.log`、`explain-statistics.txt`、截图 `01-powershell-run.png`、`02-summary-json.png`、`03-performance-report.png`；同步 README、测试计划、缺陷回归 DEF-016、数据库设计（§5 索引与典型查询）、变更记录与按评语修改情况。
+
+
 ## 7. 我未采纳的 AI 建议汇总
 
 | 编号 | AI 建议 / 输出 | 我未采纳的原因 | 我的处置 / 替代方案 |
@@ -320,7 +338,7 @@
 | 最终依赖组合 WAR 与基线 | WAR 构建成功；Java EE 8 baseline check PASSED | `target/tax-business-system.war`；`scripts/verify-baseline.ps1` |
 | 四引擎 × 三视口 Playwright | 12/12 通过（Chromium/Firefox/WebKit/Edge，`12 passed (1.7m)`）；运行日志敏感值检查通过 | `docs/测试/cross-browser-mobile-report.md`；`scripts/run-e2e.ps1` 输出 |
 | 原生 MySQL 8 验证 | 通过（MySQL 8.0.46，最终依赖组合，Integration 1/1） | `docs/测试/mysql-native-verification.md`；`scripts/verify-mysql.ps1` 输出 |
-| MySQL 性能基准 | AL-04 历史实测并记录取舍；本轮未重跑 | `docs/测试/mysql-performance-report.md`；`mysql-performance-summary.json` |
+| MySQL 性能基准 | 2026-12-30 当前最终基线重跑（AL-13）：100,006 纳税人 / 500,012 申报单；待审核 P95 726.025 → 1.584 ms，全量统计中位数 3,933.281 → 13,324.216 ms，退化仍真实保留；AL-04 历史数据保留 | `docs/测试/mysql-performance-report.md`；`mysql-performance-summary.json`；`docs/测试/evidence/mysql-performance/` |
 | 依赖扫描 | 最终 24 个精确依赖（21 Maven + 3 npm）：仅 1 条 Struts 6.13.0 公告 GHSA-c4ww-8wjx-7f4w；公告不适用于未使用 HTTP 方法注解的应用，源码检索未使用；OGNL 3.3.6 无命中 | `docs/测试/security-test-report.md` |
 | 最终依赖组合专项复测 | Java、WAR、基线、原生 MySQL、12 项浏览器矩阵与 OSV 重扫均已完成 | 保留真实 Safari/物理真机/第三方渗透与 Struts 公告适用性边界；不宣称扫描零记录 |
 
