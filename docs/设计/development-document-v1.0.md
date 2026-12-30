@@ -367,7 +367,7 @@ sys_user → sys_user_role → sys_role → sys_role_permission → sys_permissi
 ### 6.9 综合查询、导出、审计
 
 - `SearchAction` 支持：关键字（申报编号/纳税人编号/名称）、纳税人、类型、状态、期间、经办人、提交日期范围、分页。
-- 分页统一 `offset`/`limit`：`WebUtil.pageParam` 优先按 `offset` 换算页码并兼容 `page`/`size`，`pagination.jspf` 三处链接输出 `offset`/`limit`。
+- 分页统一 `offset`/`limit`：Action 将零基 `offset` 和 `limit` 直接传入 Service/DAO，支持非整页偏移；`page`/`size` 作为兼容参数换算为零基偏移，`pagination.jspf` 使用 Page 保存的真实偏移生成上一页/下一页。
 - 数据范围：CLERK 只看本人；REVIEWER/ANALYST/ADMIN 看全量。
 - CSV 导出使用同一筛选条件；权限与行数限制；审计留痕。
 - `AuditLogAction` 支持操作类型、结果、时间、关键字筛选。

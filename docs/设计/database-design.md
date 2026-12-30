@@ -188,7 +188,7 @@ erDiagram
 
 > 登录锁定字段：`sys_user.failed_login_count INT NOT NULL DEFAULT 0` 与 `sys_user.locked_until DATETIME NULL`（H2 测试脚本为 `TIMESTAMP NULL`）用于同一账号连续 5 次密码错误后的 10 分钟短时锁定；种子脚本使用显式列清单插入，旧数据按默认值 0/NULL 兼容。该机制为应用内单账号锁定，不替代反向代理/WAF 的 IP 或分布式限流。
 >
-> 退回次数字段：`declaration_review.reject_count INT NOT NULL DEFAULT 0`（`db/schema.sql` 与 `src/test/resources/schema-h2.sql` 同步）。`RETURN` 记录写入累计退回次数，`APPROVE` 记录保留此前累计值；同一申报累计退回最多 3 次，由 `ReviewService` 在事务内校验。
+> 退回次数字段：`declaration_review.reject_count INT NOT NULL DEFAULT 0`（`db/schema.sql` 与 `src/test/resources/schema-h2.sql` 同步）。`RETURN` 记录写入累计退回次数，`APPROVE` 记录保留此前累计值；同一申报累计退回最多 3 次，由 `ReviewService` 在事务内校验。旧库由幂等脚本 `db/migrations/20261230-add-declaration-review-reject-count.sql` 补列，并按 `reviewed_at, id` 顺序重算每个申报的累计值；Docker 启动和原生 MySQL 验证均执行该迁移。
 
 ## 4. 关键设计决策
 

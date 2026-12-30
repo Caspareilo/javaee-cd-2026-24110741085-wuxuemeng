@@ -27,7 +27,7 @@ class AuditServiceTest extends DatabaseTestBase {
         AuditLogFilter filter = new AuditLogFilter();
         filter.setOperationType("LOGIN");
 
-        Page<OperationLog> page = service.search(filter, 1, 20);
+        Page<OperationLog> page = service.search(filter, 0, 20);
         assertEquals(6L, page.getTotal());
         List<OperationLog> logs = page.getItems();
         assertTrue(logs.stream().anyMatch(log -> "SUCCESS".equals(log.getResult())));
@@ -49,7 +49,7 @@ class AuditServiceTest extends DatabaseTestBase {
         filter.setOperationType("LOGIN");
         filter.setResult("FAILURE");
 
-        Page<OperationLog> page = service.search(filter, 1, 10);
+        Page<OperationLog> page = service.search(filter, 0, 10);
         assertEquals(2L, page.getTotal());
         assertTrue(page.getItems().stream()
                 .allMatch(log -> "FAILURE".equals(log.getResult())));

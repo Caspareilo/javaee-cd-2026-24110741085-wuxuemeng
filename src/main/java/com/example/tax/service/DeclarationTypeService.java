@@ -22,14 +22,15 @@ public class DeclarationTypeService {
     private final DeclarationTypeDao typeDao = new DeclarationTypeDao();
     private final AuditService auditService = new AuditService();
 
-    public Page<DeclarationType> list(String keyword, String enabled, int page, int size)
+    public Page<DeclarationType> list(String keyword, String enabled, int offset, int limit)
             throws SQLException {
-        int safePage = Math.max(page, 1);
+        int safeOffset = Math.max(offset, 0);
+        int safeLimit = Math.max(limit, 1);
         try (Connection connection = Db.getConnection()) {
             long total = typeDao.count(connection, keyword, enabled);
             List<DeclarationType> rows = typeDao.search(connection, keyword, enabled,
-                    (safePage - 1) * size, size);
-            return new Page<>(rows, safePage, size, total);
+                    safeOffset, safeLimit);
+            return Page.ofOffset(rows, safeOffset, safeLimit, total);
         }
     }
 

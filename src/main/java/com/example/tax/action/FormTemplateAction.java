@@ -101,7 +101,7 @@ public class FormTemplateAction extends BaseAction {
         String status = WebUtil.trim(request, "status");
         String keyword = WebUtil.trim(request, "keyword");
         Page<FormTemplate> pageData = templateService.list(typeId, status, keyword,
-                WebUtil.pageParam(request), WebUtil.pageSizeParam(request));
+                WebUtil.offsetParam(request), WebUtil.limitParam(request));
         request.setAttribute("pageData", pageData);
         request.setAttribute("types", typeService.listAll());
         request.setAttribute("typeIdFilter", typeId);

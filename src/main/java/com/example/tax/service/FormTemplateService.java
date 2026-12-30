@@ -35,14 +35,16 @@ public class FormTemplateService {
     private final DeclarationTypeDao typeDao = new DeclarationTypeDao();
     private final AuditService auditService = new AuditService();
 
-    public Page<FormTemplate> list(Long typeId, String status, String keyword, int page, int size)
+    public Page<FormTemplate> list(Long typeId, String status, String keyword, int offset,
+                                   int limit)
             throws SQLException {
-        int safePage = Math.max(page, 1);
+        int safeOffset = Math.max(offset, 0);
+        int safeLimit = Math.max(limit, 1);
         try (Connection connection = Db.getConnection()) {
             long total = templateDao.count(connection, typeId, status, keyword);
             List<FormTemplate> rows = templateDao.search(connection, typeId, status, keyword,
-                    (safePage - 1) * size, size);
-            return new Page<>(rows, safePage, size, total);
+                    safeOffset, safeLimit);
+            return Page.ofOffset(rows, safeOffset, safeLimit, total);
         }
     }
 

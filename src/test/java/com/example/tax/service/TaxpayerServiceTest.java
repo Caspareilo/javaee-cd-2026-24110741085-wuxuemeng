@@ -31,7 +31,7 @@ class TaxpayerServiceTest extends DatabaseTestBase {
         ValidationException exception = assertThrows(ValidationException.class,
                 () -> new TaxpayerService().create(admin(), taxpayer, "test-trace"));
         assertEquals("纳税人编号已存在", exception.getMessage());
-        assertEquals(6L, new TaxpayerService().list(new TaxpayerFilter(), 1, 20).getTotal());
+        assertEquals(6L, new TaxpayerService().list(new TaxpayerFilter(), 0, 20).getTotal());
     }
 
     @Test
@@ -51,7 +51,7 @@ class TaxpayerServiceTest extends DatabaseTestBase {
 
         TaxpayerFilter filter = new TaxpayerFilter();
         filter.setKeyword("新程测试");
-        Page<Taxpayer> page = new TaxpayerService().list(filter, 1, 10);
+        Page<Taxpayer> page = new TaxpayerService().list(filter, 0, 10);
         assertEquals(1L, page.getTotal());
         assertEquals("DEMO-NEW-001", page.getItems().get(0).getTaxpayerCode());
     }

@@ -7,7 +7,7 @@
 - 所有响应默认 `text/html;charset=UTF-8`；CSV 导出为 `text/csv;charset=UTF-8`
 - 受保护路由由 `AuthFilter` 统一拦截：未登录 GET 重定向登录页，未登录非 GET 返回 401；权限不足返回 403
 - 业务级权限（数据归属、审核人不能审核自己的申报等）在 Service 层再次校验
-- 分页统一使用 `offset`（从 0 开始）/`limit`；`page`/`size` 作为兼容参数保留，`WebUtil.pageParam` 会按 `offset` 换算页码，分页链接由 `pagination.jspf` 统一输出 `offset`/`limit`
+- 分页统一使用 `offset`（从 0 开始）/`limit`；Action 通过 `WebUtil.offsetParam`/`limitParam` 直接传给 Service 和 DAO，非整页偏移不会丢失。`page`/`size` 作为兼容参数换算为零基偏移，分页链接由 `pagination.jspf` 统一输出 `offset`/`limit`
 
 ## 1. 认证与个人中心
 

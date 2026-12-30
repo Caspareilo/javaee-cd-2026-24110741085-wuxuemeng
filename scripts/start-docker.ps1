@@ -163,6 +163,22 @@ function Ensure-DatabaseSchema {
         }
     }
 
+    $reviewMigrationPath = Join-Path $projectRoot `
+        'db\migrations\20261230-add-declaration-review-reject-count.sql'
+    if (-not (Test-Path -LiteralPath $reviewMigrationPath -PathType Leaf)) {
+        Write-Host '缺少审核退回次数数据库迁移脚本。' -ForegroundColor Red
+        exit 1
+    }
+    Write-Host '正在校验并回填 declaration_review.reject_count...'
+    $reviewMigrationSql = Get-Content -LiteralPath $reviewMigrationPath -Raw
+    $reviewMigrationSql | docker compose exec -T `
+        -e "MYSQL_PWD=$mysqlPassword" mysql mysql -h 127.0.0.1 -u $mysqlUser `
+        -D $mysqlDatabase
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '补列 reject_count 或回填历史退回次数失败，请备份并人工检查数据库结构。' -ForegroundColor Red
+        exit 1
+    }
+
     $indexSql = "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema='$mysqlDatabase' AND table_name='tax_declaration' AND index_name='idx_declaration_pending_review';"
     $indexCount = docker compose exec -T -e "MYSQL_PWD=$mysqlPassword" mysql mysql -h 127.0.0.1 -u $mysqlUser -D $mysqlDatabase -N -B -e $indexSql 2>$null
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($indexCount)) {

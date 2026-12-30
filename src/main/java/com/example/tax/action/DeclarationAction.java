@@ -130,7 +130,7 @@ public class DeclarationAction extends BaseAction {
         filter.setStatus(WebUtil.trim(request, "status"));
         filter.setDeclarationTypeId(WebUtil.optionalLong(request, "typeId"));
         Page<TaxDeclaration> pageData = declarationService.listMine(user, filter,
-                WebUtil.pageParam(request), WebUtil.pageSizeParam(request));
+                WebUtil.offsetParam(request), WebUtil.limitParam(request));
         request.setAttribute("pageData", pageData);
         request.setAttribute("filter", filter);
         request.setAttribute("types", typeService.listAll());

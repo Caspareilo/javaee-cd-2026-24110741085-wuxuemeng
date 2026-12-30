@@ -36,14 +36,14 @@ public class DashboardAction extends BaseAction {
         try {
             StatisticsSummary summary = statisticsService.summary(user, 6);
             DeclarationFilter recentFilter = new DeclarationFilter();
-            Page<TaxDeclaration> recent = declarationService.list(user, recentFilter, 1, 6);
+            Page<TaxDeclaration> recent = declarationService.list(user, recentFilter, 0, 6);
 
             DeclarationFilter draftFilter = new DeclarationFilter();
             draftFilter.setStatus(TaxDeclaration.STATUS_DRAFT);
             DeclarationFilter returnedFilter = new DeclarationFilter();
             returnedFilter.setStatus(TaxDeclaration.STATUS_RETURNED);
-            long myDrafts = declarationService.listMine(user, draftFilter, 1, 1).getTotal();
-            long myReturned = declarationService.listMine(user, returnedFilter, 1, 1).getTotal();
+            long myDrafts = declarationService.listMine(user, draftFilter, 0, 1).getTotal();
+            long myReturned = declarationService.listMine(user, returnedFilter, 0, 1).getTotal();
 
             request.setAttribute("summary", summary);
             request.setAttribute("recent", recent.getItems());

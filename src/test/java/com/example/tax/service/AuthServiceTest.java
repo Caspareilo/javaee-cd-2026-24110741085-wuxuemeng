@@ -46,7 +46,7 @@ class AuthServiceTest extends DatabaseTestBase {
         filter.setOperationType("LOGIN");
         filter.setResult("FAILURE");
         try {
-            List<OperationLog> logs = new AuditService().search(filter, 1, 20).getItems();
+            List<OperationLog> logs = new AuditService().search(filter, 0, 20).getItems();
             assertTrue(logs.stream().anyMatch(log -> log.getSummary() != null
                     && log.getSummary().contains("登录失败")));
             assertFalse(logs.stream().anyMatch(log -> log.getSummary() != null
@@ -103,7 +103,7 @@ class AuthServiceTest extends DatabaseTestBase {
                         + "AND trace_id = 'trace-logout-07'"));
         AuditLogFilter filter = new AuditLogFilter();
         filter.setOperationType("LOGOUT");
-        List<OperationLog> logs = new AuditService().search(filter, 1, 20).getItems();
+        List<OperationLog> logs = new AuditService().search(filter, 0, 20).getItems();
         OperationLog log = logs.stream()
                 .filter(item -> "trace-logout-07".equals(item.getTraceId()))
                 .findFirst()
@@ -157,7 +157,7 @@ class AuthServiceTest extends DatabaseTestBase {
         AuditLogFilter filter = new AuditLogFilter();
         filter.setOperationType("LOGIN");
         filter.setResult("FAILURE");
-        List<OperationLog> logs = new AuditService().search(filter, 1, 20).getItems();
+        List<OperationLog> logs = new AuditService().search(filter, 0, 20).getItems();
         String summaries = logs.stream().map(OperationLog::getSummary).reduce("", String::concat);
         assertFalse(summaries.toLowerCase().contains("clerk@123"));
         assertFalse(summaries.toLowerCase().contains("wrongpassword1"));

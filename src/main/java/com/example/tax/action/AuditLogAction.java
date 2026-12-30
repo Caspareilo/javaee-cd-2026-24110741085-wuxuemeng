@@ -30,7 +30,7 @@ public class AuditLogAction extends BaseAction {
         filter.setDateTo(DateUtil.parseDate(WebUtil.trim(request, "dateTo")));
         try {
             Page<OperationLog> pageData = auditService.search(filter,
-                    WebUtil.pageParam(request), WebUtil.pageSizeParam(request));
+                    WebUtil.offsetParam(request), WebUtil.limitParam(request));
             request.setAttribute("pageData", pageData);
             request.setAttribute("filter", filter);
             request.setAttribute("operationTypes", auditService.operationTypes());

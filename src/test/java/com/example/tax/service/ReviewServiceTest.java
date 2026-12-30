@@ -92,6 +92,12 @@ class ReviewServiceTest extends DatabaseTestBase {
         SessionUser reviewer = reviewer();
         SessionUser clerk = clerk();
 
+        assertEquals(1L, TestDatabase.count(
+                "SELECT MAX(reject_count) FROM declaration_review "
+                        + "WHERE declaration_id = 12"));
+        assertEquals(1L, TestDatabase.count(
+                "SELECT reject_count FROM declaration_review WHERE id = 7"));
+
         for (int i = 1; i <= 3; i++) {
             service.returnForRevision(reviewer, 2L, "第 " + i + " 次退回", "test-trace");
             declarationService.submit(clerk, 2L, "test-trace");

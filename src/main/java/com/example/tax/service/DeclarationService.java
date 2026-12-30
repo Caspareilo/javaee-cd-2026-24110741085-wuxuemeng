@@ -53,30 +53,32 @@ public class DeclarationService {
     private final ReviewDao reviewDao = new ReviewDao();
     private final AuditService auditService = new AuditService();
 
-    public Page<TaxDeclaration> list(SessionUser actor, DeclarationFilter filter, int page,
-                                     int size) throws SQLException {
+    public Page<TaxDeclaration> list(SessionUser actor, DeclarationFilter filter, int offset,
+                                     int limit) throws SQLException {
         requireViewPermission(actor);
         DeclarationFilter scoped = scopeFilter(actor, filter);
-        int safePage = Math.max(page, 1);
+        int safeOffset = Math.max(offset, 0);
+        int safeLimit = Math.max(limit, 1);
         try (Connection connection = Db.getConnection()) {
             long total = declarationDao.count(connection, scoped);
             List<TaxDeclaration> rows = declarationDao.search(connection, scoped,
-                    (safePage - 1) * size, size);
-            return new Page<>(rows, safePage, size, total);
+                    safeOffset, safeLimit);
+            return Page.ofOffset(rows, safeOffset, safeLimit, total);
         }
     }
 
-    public Page<TaxDeclaration> listMine(SessionUser actor, DeclarationFilter filter, int page,
-                                         int size) throws SQLException {
+    public Page<TaxDeclaration> listMine(SessionUser actor, DeclarationFilter filter, int offset,
+                                         int limit) throws SQLException {
         requireViewPermission(actor);
         DeclarationFilter scoped = filter == null ? new DeclarationFilter() : filter;
         scoped.setCreatedBy(actor.getId());
-        int safePage = Math.max(page, 1);
+        int safeOffset = Math.max(offset, 0);
+        int safeLimit = Math.max(limit, 1);
         try (Connection connection = Db.getConnection()) {
             long total = declarationDao.count(connection, scoped);
             List<TaxDeclaration> rows = declarationDao.search(connection, scoped,
-                    (safePage - 1) * size, size);
-            return new Page<>(rows, safePage, size, total);
+                    safeOffset, safeLimit);
+            return Page.ofOffset(rows, safeOffset, safeLimit, total);
         }
     }
 

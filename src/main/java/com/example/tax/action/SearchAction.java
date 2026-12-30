@@ -37,9 +37,9 @@ public class SearchAction extends BaseAction {
         SessionUser user = currentUser(request);
         try {
             DeclarationFilter filter = buildFilter(request);
-            int page = WebUtil.pageParam(request);
-            int size = WebUtil.pageSizeParam(request);
-            Page<TaxDeclaration> pageData = declarationService.list(user, filter, page, size);
+            int offset = WebUtil.offsetParam(request);
+            int limit = WebUtil.limitParam(request);
+            Page<TaxDeclaration> pageData = declarationService.list(user, filter, offset, limit);
             request.setAttribute("pageData", pageData);
             request.setAttribute("filter", filter);
             request.setAttribute("types", typeService.listAll());
@@ -120,6 +120,6 @@ public class SearchAction extends BaseAction {
         com.example.tax.dto.UserFilter filter = new com.example.tax.dto.UserFilter();
         filter.setRoleId(reviewerRoleId);
         filter.setStatus("ACTIVE");
-        return userService.list(filter, 1, 100).getItems();
+        return userService.list(filter, 0, 100).getItems();
     }
 }

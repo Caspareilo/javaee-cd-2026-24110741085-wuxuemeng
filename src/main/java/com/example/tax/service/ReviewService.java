@@ -30,15 +30,16 @@ public class ReviewService {
     private final FormTemplateDao templateDao = new FormTemplateDao();
     private final AuditService auditService = new AuditService();
 
-    public Page<TaxDeclaration> listPending(SessionUser reviewer, int page, int size)
+    public Page<TaxDeclaration> listPending(SessionUser reviewer, int offset, int limit)
             throws SQLException {
         requireReviewPermission(reviewer);
-        int safePage = Math.max(page, 1);
+        int safeOffset = Math.max(offset, 0);
+        int safeLimit = Math.max(limit, 1);
         try (Connection connection = Db.getConnection()) {
             long total = declarationDao.countPending(connection);
             List<TaxDeclaration> rows = declarationDao.findPending(connection,
-                    (safePage - 1) * size, size);
-            return new Page<>(rows, safePage, size, total);
+                    safeOffset, safeLimit);
+            return Page.ofOffset(rows, safeOffset, safeLimit, total);
         }
     }
 

@@ -84,9 +84,9 @@ public class UserAction extends BaseAction {
         filter.setKeyword(WebUtil.trim(request, "keyword"));
         filter.setStatus(WebUtil.trim(request, "status"));
         filter.setRoleId(WebUtil.optionalLong(request, "roleId"));
-        int page = WebUtil.pageParam(request);
-        int size = WebUtil.pageSizeParam(request);
-        Page<User> users = userService.list(filter, page, size);
+        int offset = WebUtil.offsetParam(request);
+        int limit = WebUtil.limitParam(request);
+        Page<User> users = userService.list(filter, offset, limit);
         request.setAttribute("pageData", users);
         request.setAttribute("filter", filter);
         request.setAttribute("allRoles", userService.listRoles());

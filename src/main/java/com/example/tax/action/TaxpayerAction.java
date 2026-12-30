@@ -97,8 +97,8 @@ public class TaxpayerAction extends BaseAction {
         filter.setKeyword(WebUtil.trim(request, "keyword"));
         filter.setTaxpayerType(WebUtil.trim(request, "taxpayerType"));
         filter.setStatus(WebUtil.trim(request, "status"));
-        Page<Taxpayer> pageData = taxpayerService.list(filter, WebUtil.pageParam(request),
-                WebUtil.pageSizeParam(request));
+        Page<Taxpayer> pageData = taxpayerService.list(filter, WebUtil.offsetParam(request),
+                WebUtil.limitParam(request));
         request.setAttribute("pageData", pageData);
         request.setAttribute("filter", filter);
         request.setAttribute("filterQuery", WebUtil.filterQuery(request, "keyword",
@@ -112,7 +112,7 @@ public class TaxpayerAction extends BaseAction {
         DeclarationFilter filter = new DeclarationFilter();
         filter.setTaxpayerId(taxpayer.getId());
         Page<TaxDeclaration> declarations = declarationService.list(user, filter,
-                WebUtil.pageParam(request), 10);
+                WebUtil.offsetParam(request), 10);
         request.setAttribute("taxpayer", taxpayer);
         request.setAttribute("pageData", declarations);
         request.setAttribute("filterQuery", "");

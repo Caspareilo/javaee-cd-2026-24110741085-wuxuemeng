@@ -167,14 +167,14 @@ INSERT INTO tax_declaration (id, declaration_no, taxpayer_id, taxpayer_name_snap
 -- ---------------------------------------------------------------
 -- 审核记录（只对应已通过/已退回的申报）
 -- ---------------------------------------------------------------
-INSERT INTO declaration_review (id, declaration_id, reviewer_id, review_action, review_comment, from_status, to_status, reviewed_at, created_at) VALUES
-(1, 3,  3, 'RETURN',  '附表金额与主表不一致，请核对后重新提交。', 'PENDING_REVIEW', 'RETURNED', '2026-09-15 14:20:00', '2026-09-15 14:20:00'),
-(2, 4,  3, 'APPROVE', '资料齐全，金额核对无误。',               'PENDING_REVIEW', 'APPROVED', '2026-09-18 10:05:00', '2026-09-18 10:05:00'),
-(3, 7,  3, 'APPROVE', '专项附加扣除信息完整。',                 'PENDING_REVIEW', 'APPROVED', '2026-10-16 16:30:00', '2026-10-16 16:30:00'),
-(4, 10, 3, 'APPROVE', '预缴数据与财务报表一致。',               'PENDING_REVIEW', 'APPROVED', '2026-08-25 09:50:00', '2026-08-25 09:50:00'),
-(5, 11, 3, 'APPROVE', '历史申报，资料归档。',                   'PENDING_REVIEW', 'APPROVED', '2026-08-12 15:40:00', '2026-08-12 15:40:00'),
-(6, 12, 3, 'RETURN',  '劳务报酬所得类型与附报资料不一致，请核实。', 'PENDING_REVIEW', 'RETURNED', '2026-10-05 11:25:00', '2026-10-05 11:25:00'),
-(7, 12, 3, 'APPROVE', '已补充劳务报酬说明，复核通过。',               'PENDING_REVIEW', 'APPROVED', '2026-10-08 14:10:00', '2026-10-08 14:10:00');
+INSERT INTO declaration_review (id, declaration_id, reviewer_id, review_action, review_comment, from_status, to_status, reject_count, reviewed_at, created_at) VALUES
+(1, 3,  3, 'RETURN',  '附表金额与主表不一致，请核对后重新提交。', 'PENDING_REVIEW', 'RETURNED', 1, '2026-09-15 14:20:00', '2026-09-15 14:20:00'),
+(2, 4,  3, 'APPROVE', '资料齐全，金额核对无误。',               'PENDING_REVIEW', 'APPROVED', 0, '2026-09-18 10:05:00', '2026-09-18 10:05:00'),
+(3, 7,  3, 'APPROVE', '专项附加扣除信息完整。',                 'PENDING_REVIEW', 'APPROVED', 0, '2026-10-16 16:30:00', '2026-10-16 16:30:00'),
+(4, 10, 3, 'APPROVE', '预缴数据与财务报表一致。',               'PENDING_REVIEW', 'APPROVED', 0, '2026-08-25 09:50:00', '2026-08-25 09:50:00'),
+(5, 11, 3, 'APPROVE', '历史申报，资料归档。',                   'PENDING_REVIEW', 'APPROVED', 0, '2026-08-12 15:40:00', '2026-08-12 15:40:00'),
+(6, 12, 3, 'RETURN',  '劳务报酬所得类型与附报资料不一致，请核实。', 'PENDING_REVIEW', 'RETURNED', 1, '2026-10-05 11:25:00', '2026-10-05 11:25:00'),
+(7, 12, 3, 'APPROVE', '已补充劳务报酬说明，复核通过。',               'PENDING_REVIEW', 'APPROVED', 1, '2026-10-08 14:10:00', '2026-10-08 14:10:00');
 
 -- ---------------------------------------------------------------
 -- 操作审计（仅为演示，不含密码、会话或令牌）

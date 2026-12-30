@@ -28,12 +28,13 @@ public class UserService {
     private final RoleDao roleDao = new RoleDao();
     private final AuditService auditService = new AuditService();
 
-    public Page<User> list(UserFilter filter, int page, int size) throws SQLException {
-        int safePage = Math.max(page, 1);
+    public Page<User> list(UserFilter filter, int offset, int limit) throws SQLException {
+        int safeOffset = Math.max(offset, 0);
+        int safeLimit = Math.max(limit, 1);
         try (Connection connection = Db.getConnection()) {
             long total = userDao.count(connection, filter);
-            List<User> rows = userDao.search(connection, filter, (safePage - 1) * size, size);
-            return new Page<>(rows, safePage, size, total);
+            List<User> rows = userDao.search(connection, filter, safeOffset, safeLimit);
+            return Page.ofOffset(rows, safeOffset, safeLimit, total);
         }
     }
 
