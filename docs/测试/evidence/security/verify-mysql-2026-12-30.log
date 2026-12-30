@@ -1,0 +1,12 @@
+powershell : [main] INFO com.zaxxer.hikari.HikariDataSource - tax-db-pool - Starting...
+所在位置 行:1 字符: 310
++ ... mysql ==='; powershell -ExecutionPolicy Bypass -File .\scripts\verify ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([main] INFO com...l - Starting...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[main] INFO com.zaxxer.hikari.HikariDataSource - tax-db-pool - Start completed.
+[main] INFO com.zaxxer.hikari.HikariDataSource - tax-db-pool - Shutdown initiated...
+[main] INFO com.zaxxer.hikari.HikariDataSource - tax-db-pool - Shutdown completed.
+Native MySQL 8 verification PASSED.
+Version: 8.0.46 | Schema/seed: PASS | db.properties: PASS | TAX_DB_*: PASS | JVM > environment > file: PASS | Integration: 1/1

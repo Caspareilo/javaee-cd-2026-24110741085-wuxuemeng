@@ -7,7 +7,8 @@
 - 执行入口：`scripts/run-e2e.ps1`
 - 测试入口：`e2e/playwright.config.js`、`e2e/tests/business-flows.spec.js`
 - 结果：4 个浏览器引擎 × 3 个视口，共 **12/12 个项目通过，0 失败**。
-- 同轮终态 Java 自动化回归：`mvn clean package` **38/38 通过**、0 失败、0 错误、0 跳过；新增 `scripts/verify-layering.ps1` 通过（详见测试计划与 `docs/测试/evidence/testing/`）。
+- 同轮终态 Java 自动化回归：`mvn clean package` **41/41 通过**、0 失败、0 错误、0 跳过；`scripts/verify-layering.ps1` 通过（任务 5 增补 AUTH-09/10/11 后，详见测试计划与 `docs/测试/evidence/testing/`）。
+- 任务 5 登录锁定 schema/流程变更后复测：`12 passed (3.5m)`，`Cross-browser E2E matrix PASSED.`，`Runtime log sensitive-value check PASSED.`；证据 `docs/测试/evidence/security/e2e-after-lockout-2026-12-30.log`。
 
 ## 1. 测试环境
 

@@ -1,5 +1,14 @@
 # 变更记录
 
+## 2026-12-30 — 登录失败短时锁定与安全部署边界（任务 5）
+
+- `sys_user`（`db/schema.sql` 与 H2 测试 schema）新增 `failed_login_count INT NOT NULL DEFAULT 0`、`locked_until`；`User`/`UserDao` 增加字段映射、失败更新与成功重置。
+- `AuthService.login` 对同一账号连续 5 次密码错误设置 10 分钟短时锁定；锁定期内拒绝登录并写失败审计，成功登录或锁定到期后清除；审计不含密码/token/cookie。
+- `AuthServiceTest` 新增 AUTH-09（5 次错误锁定 + 审计）、AUTH-10（成功重置）、AUTH-11（到期解除）；AuthServiceTest 11/11，整体 `mvn -o clean package` 41/41 通过、WAR 构建成功。
+- `verify-baseline.ps1`、`verify-layering.ps1` 通过；`verify-mysql.ps1` 在 MySQL 8.0.46 上复测 schema/seed/优先级/Integration 1/1 通过；`verify-docs-consistency.ps1` 33 项通过（41/41）。
+- 安全测试报告新增 §2“已实现 vs 部署建议”及生产部署安全检查清单（HTTPS/HSTS、强密码、数据库最小权限、禁用演示账号、IP/分布式限流、第三方渗透等）；同步数据库设计、开发文档、架构文档、README、DEPLOY、测试计划、缺陷回归（DEF-024）、AI_LOG AL-17、按评语修改情况。
+- 证据：`docs/测试/evidence/security/`（测试日志、登录锁定摘要、原生 MySQL 日志、截图）。
+
 ## 2026-12-30 — 文档一致性检查（任务 4）
 
 - 新增 `scripts/verify-docs-consistency.ps1`（33 项检查）：POM 固定 Struts 6.13.0/OGNL 3.3.6、surefire 实际 38/38 与 9 份终态文档一致、test-plan 含 `Tests run: 38`、E2E 12/12、两份种子含 `TD20261003-000012` 完整审核链、README 链接与文件存在、终态文档无 Struts 6.1.0、`run-mysql-performance.ps1` 与 `verify-layering.ps1` 存在；不误报历史 33/33、9/9、30/30、36/36 条目。

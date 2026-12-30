@@ -7,6 +7,7 @@ import com.example.tax.model.User;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +16,7 @@ public class UserDao {
 
     private static final String BASE_COLUMNS =
             "u.id, u.username, u.password_hash, u.display_name, u.status, "
+                    + "u.failed_login_count, u.locked_until, "
                     + "u.last_login_at, u.created_at, u.updated_at, u.deleted";
 
     public Optional<User> findByUsername(Connection connection, String username)
@@ -115,6 +117,21 @@ public class UserDao {
                 "UPDATE sys_user SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?", id);
     }
 
+    public int updateLoginFailure(Connection connection, long id, int failedLoginCount,
+                                  Timestamp lockedUntil) throws SQLException {
+        return Jdbc.update(connection,
+                "UPDATE sys_user SET failed_login_count = ?, locked_until = ?, "
+                        + "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted = 0",
+                failedLoginCount, lockedUntil, id);
+    }
+
+    public int resetLoginFailures(Connection connection, long id) throws SQLException {
+        return Jdbc.update(connection,
+                "UPDATE sys_user SET failed_login_count = 0, locked_until = NULL, "
+                        + "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted = 0",
+                id);
+    }
+
     public int setStatus(Connection connection, long id, String status) throws SQLException {
         return Jdbc.update(connection,
                 "UPDATE sys_user SET status = ?, updated_at = CURRENT_TIMESTAMP "
@@ -153,6 +170,8 @@ public class UserDao {
         user.setPasswordHash(rs.getString("password_hash"));
         user.setDisplayName(rs.getString("display_name"));
         user.setStatus(rs.getString("status"));
+        user.setFailedLoginCount(rs.getInt("failed_login_count"));
+        user.setLockedUntil(rs.getTimestamp("locked_until"));
         user.setLastLoginAt(rs.getTimestamp("last_login_at"));
         user.setCreatedAt(rs.getTimestamp("created_at"));
         user.setUpdatedAt(rs.getTimestamp("updated_at"));
