@@ -86,7 +86,7 @@
 | AL-16 | 2026-12-30 | L2 | Freecode | 文档一致性与真实测试数量校验脚本 | `df4726d`、`e4a4156`；PR #8 |
 | AL-17 | 2026-12-30 | L2 | Freecode | 登录失败短时锁定与生产部署安全边界 | `4abc561`；PR #9 |
 | AL-18 | 2026-12-30 | L2 | Freecode | 启动脚本自动准备本地 .env 与仓库清理 | `5dbdd10`；PR #10 |
-| AL-19 | 2026-12-30 | L2 | Freecode | 修复旧 Docker 数据卷导致的登录/工作台 500 | 分支 `fix/startup-legacy-volume-compat` |
+| AL-19 | 2026-12-30 | L2 | Freecode | 修复旧 Docker 数据卷导致的登录/工作台 500 | `6a5f679`；PR #11 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -399,7 +399,7 @@
 - **时间**：2026-12-30
 - **AI 工具**：Freecode（编程代理）
 - **使用级别**：L2 须声明
-- **对应提交 / PR**：分支 `fix/startup-legacy-volume-compat`；提交与 PR 记录见 §4 与 `按评语修改情况.md`。
+- **对应提交 / PR**：`6a5f679`（分支 `fix/startup-legacy-volume-compat`）；PR #11 已创建并合并到 `main`。
 - **我的目标与判断**：响应用户截图“500 系统异常”，定位并修复本机 500；不删除旧数据卷、不丢失账套数据，同时让启动脚本兼容旧数据卷，避免其他旧卷再次触发同类错误。
 - **我的提示与边界**：不输出或提交任何数据库密码；修复使用本地忽略的 `.env` 中已有密码，密码经 stdin/variable 传入，不写入文档/证据；不使用 `docker compose down -v` 删除数据；不修改 Java EE 8 技术栈。
 - **AI 给出了什么**：确认根因为旧数据卷（2026-11-02 创建）密码与自动生成的本地 `.env` 不一致且结构落后：`sys_user` 缺 `failed_login_count`/`locked_until`，`tax_declaration` 缺 `idx_declaration_pending_review`。先用临时 `--skip-grant-tables --skip-networking` MySQL 容器无损同步 `root`/`tax_app` 密码并补齐列与索引；再在 `scripts/start-docker.ps1` 增加 `Ensure-DatabaseSchema`（启动后等待 MySQL、幂等补列与索引）以及 `Ensure-LocalEnv` 复用现有 `tax-jee-mysql` 容器密码，避免旧卷与新随机密码错配。
