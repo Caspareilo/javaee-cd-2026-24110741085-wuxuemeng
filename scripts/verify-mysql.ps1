@@ -275,12 +275,23 @@ try {
         'TAX_DB_DRIVER')) {
         Remove-Item -LiteralPath ("Env:" + $name) -ErrorAction SilentlyContinue
     }
+    $resolvedRunRoot = [System.IO.Path]::GetFullPath($runRoot)
     if ($server -and -not $server.HasExited) {
         Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
         $server.WaitForExit(10000) | Out-Null
     }
-    Start-Sleep -Milliseconds 500
-    $resolvedRunRoot = [System.IO.Path]::GetFullPath($runRoot)
+    # Some MySQL 8 Windows launches leave a child process using the temporary
+    # data directory. Match the exact run root before removing it.
+    $runMysqld = Get-CimInstance Win32_Process |
+        Where-Object {
+            $_.Name -eq 'mysqld.exe' -and $_.CommandLine -and
+            $_.CommandLine.IndexOf($resolvedRunRoot,
+                [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+        }
+    foreach ($process in $runMysqld) {
+        Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
+    }
+    Start-Sleep -Milliseconds 700
     $expectedPrefix = [System.IO.Path]::GetFullPath(
         (Join-Path $ProjectRoot '.work')) + [System.IO.Path]::DirectorySeparatorChar
     if ($resolvedRunRoot.StartsWith($expectedPrefix,
