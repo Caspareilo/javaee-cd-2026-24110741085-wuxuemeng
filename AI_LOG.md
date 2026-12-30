@@ -82,6 +82,7 @@
 | AL-12 | 2026-12-30 | L2 | Freecode | 第 2 轮反馈整改、最终依赖复测与证据对齐 | `e3aa066`、`d30469a`；PR #3 `b9dd1df` |
 | AL-13 | 2026-12-30 | L2 | Freecode | 500,000 行 MySQL 性能基准在当前最终基线重跑 | 分支 `perf/mysql-benchmark-rerun`；PR #5 合并 `aa826c9` |
 | AL-14 | 2026-12-30 | L2 | Freecode | 统计查询退化治理的独立索引提示实验 | `19f8bbf`、`31ac074`；PR #6 |
+| AL-15 | 2026-12-30 | L2 | Freecode | 注销审计用例与 Action 分层边界检查 | `3cb7197`；PR #7 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -102,7 +103,9 @@
 | PR #5 | 2026-12-30 | Merge pull request #5 from Caspareilo/perf/mysql-benchmark-rerun（`aa826c9`） | AL-13 |
 | `19f8bbf` | 2026-12-30 | perf(statistics): reduce full aggregate regression | AL-14 |
 | `31ac074` | 2026-12-30 | docs(evidence): track performance benchmark logs | AL-14 |
-| PR #6 | 2026-12-30 | Merge pull request #6 from Caspareilo/perf/statistics-index-regression | AL-14 |
+| PR #6 | 2026-12-30 | Merge pull request #6 from Caspareilo/perf/statistics-index-regression（`5cd8a81`） | AL-14 |
+| `3cb7197` | 2026-12-30 | test(audit): cover logout audit and action layering | AL-15 |
+| PR #7 | 2026-12-30 | Merge pull request #7 from Caspareilo/test/audit-layering | AL-15 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -322,6 +325,21 @@
 - **我的产出与证据**：`src/main/java/com/example/tax/dao/StatisticsDao.java`、`scripts/run-mysql-performance.ps1`、`docs/测试/mysql-performance-report.md` §8、`docs/测试/evidence/mysql-performance/` 中 `statistics-before.json`、`statistics-after.json`、`statistics-rejected-a.json`、`statistics-before-after.csv`、三份 `explain.txt`、`statistics-after.log`、`statistics-rejected-a.log`、`04-statistics-before-after.png`。
 
 
+### AL-15 注销审计用例与 Action 分层边界检查
+
+- **时间**：2026-12-30
+- **AI 工具**：Freecode（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：`3cb7197`（分支 `test/audit-layering`）；PR #7 已创建并合并到 `main`；PR #6 合并提交 `5cd8a81`。
+- **我的目标与判断**：补上注销审计的行为测试与 Action 包分层守卫，防止 Action 绕过 Service 直接使用 JDBC 或 `AuditService.record`。要求真实验证：新增 AUTH-07 验证 `AuthService.logout` 写入 LOGOUT 审计且不含密码/token/cookie，AUTH-08 验证未登录注销不写审计；新增 `scripts/verify-layering.ps1` 对 4 类禁用调用做静态检查。
+- **我的提示与边界**：不改 Java EE 8 / JDK 11 / Tomcat 9 / Struts 6.13.0 / OGNL 3.3.6 / MySQL 8.0.46 基线；测试使用现有 H2 测试库；不修改生产安全语义，不伪造测试或截图。
+- **AI 给出了什么**：在 `AuthServiceTest` 新增 AUTH-07（校验 `sys_operation_log` 中 LOGOUT、operator_id=2、result=SUCCESS、trace_id、summary=“退出登录”，并断言 summary 不含 password/token/cookie/明文密码）与 AUTH-08（`logout(null, traceId)` 前后审计总数不变且无 LOGOUT 记录）；新增 `scripts/verify-layering.ps1` 扫描 `src/main/java/com/example/tax/action` 的 17 个 Java 文件，匹配 `Db.getConnection`、`PreparedStatement`、`java.sql.Connection`、`auditService.record`；同步 README、测试计划（AuthServiceTest 6→8、关键用例表）、安全测试报告、版本基线、缺陷回归、开发文档、变更记录与 `按评语修改情况.md`。
+- **我的审查、修改与取舍**：接受新增测试与脚本；仅更新终态测试数量为 38/38，保留历史 AL-04/AL-09/AL-11/AL-12 等条目中的 33/33、30/30、36/36 时点记录不改写；不使用放宽断言或跳过测试换取通过。
+- **我未采纳的 AI 建议及原因**：不把脚本扩展为全仓库模糊匹配导致误报；不把 H2 测试结果表述为原生 MySQL 复测；不删除历史 36/36 记录。
+- **我的验证与结论**：2026-12-30 执行 `mvn -o clean package` 输出 `Tests run: 38, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS` 并生成 WAR（`AuthServiceTest` 8/8）；`powershell -ExecutionPolicy Bypass -File .\\scripts\\verify-layering.ps1` 输出 4 行 `CHECK ... : 0 matches in 17 action files` 与 `Layering check PASSED.`；`scripts/verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED.`。
+- **我的产出与证据**：`src/test/java/com/example/tax/service/AuthServiceTest.java`（AUTH-07/AUTH-08）、`scripts/verify-layering.ps1`、`docs/测试/evidence/testing/mvn-38-tests-2026-12-30.log`、`docs/测试/evidence/testing/01-mvn-38-tests.png`、`docs/测试/evidence/layering/layering-2026-12-30.log`、`docs/测试/evidence/layering/01-layering-check.png`。
+
+
 ## 7. 我未采纳的 AI 建议汇总
 
 | 编号 | AI 建议 / 输出 | 我未采纳的原因 | 我的处置 / 替代方案 |
@@ -353,7 +371,7 @@
 | 验证项 | 状态 | 证据 |
 | --- | --- | --- |
 | 历史 Java 自动化基线 | 30/30 通过（V1.0，依赖升级前） | `docs/测试/test-plan.md` |
-| 最终依赖组合 Java 测试 | 36/36 通过（9 个测试类，0 失败、0 错误、0 跳过） | 2026-12-30 `mvn clean package`；`target/surefire-reports/*.txt` |
+| 最终依赖组合 Java 测试 | 38/38 通过（9 个测试类，0 失败、0 错误、0 跳过）；`verify-layering.ps1` 通过 | 2026-12-30 `mvn clean package`；`target/surefire-reports/*.txt`；`docs/测试/evidence/testing/`、`docs/测试/evidence/layering/` |
 | 最终依赖组合 WAR 与基线 | WAR 构建成功；Java EE 8 baseline check PASSED | `target/tax-business-system.war`；`scripts/verify-baseline.ps1` |
 | 四引擎 × 三视口 Playwright | 12/12 通过（Chromium/Firefox/WebKit/Edge，`12 passed (1.7m)`）；运行日志敏感值检查通过 | `docs/测试/cross-browser-mobile-report.md`；`scripts/run-e2e.ps1` 输出 |
 | 原生 MySQL 8 验证 | 通过（MySQL 8.0.46，最终依赖组合，Integration 1/1） | `docs/测试/mysql-native-verification.md`；`scripts/verify-mysql.ps1` 输出 |

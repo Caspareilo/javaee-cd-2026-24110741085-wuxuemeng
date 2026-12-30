@@ -1,5 +1,12 @@
 # 变更记录
 
+## 2026-12-30 — 注销审计与分层检查（任务 3）
+
+- `AuthServiceTest` 新增 AUTH-07：`AuthService.logout(user, traceId)` 写入 LOGOUT 审计（operation_type、operator_id、result、summary），summary 不含密码/token/cookie；新增 AUTH-08：`logout(null, traceId)` 不写审计。
+- 新增 `scripts/verify-layering.ps1`：扫描 `src/main/java/com/example/tax/action` 的 17 个文件，若出现 `Db.getConnection`、`PreparedStatement`、`java.sql.Connection`、`auditService.record` 则失败；实跑 PASSED。
+- `mvn -o clean package`：38/38 通过，0 失败、0 错误、0 跳过，WAR 构建成功；`docs/测试/evidence/testing/` 与 `docs/测试/evidence/layering/` 保存日志和截图。
+- 终态文档同步为 38/38：README、测试计划、安全测试报告、版本基线、缺陷回归、开发文档、AI_LOG AL-15、按评语修改情况；历史 30/30、33/33、36/36 时点记录保留。
+
 ## 2026-12-30 — 第 2 轮反馈整改
 
 ### 分层与业务一致性
