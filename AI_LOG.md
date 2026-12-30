@@ -81,7 +81,7 @@
 | AL-11 | 2026-12-28 15:58 | L2 | Codex | 反馈交付复核、最终 Java 回归与 AI_LOG 补证 | PR #1 `511ec88`；PR #2 |
 | AL-12 | 2026-12-30 | L2 | Freecode | 第 2 轮反馈整改、最终依赖复测与证据对齐 | `e3aa066`、`d30469a`；PR #3 `b9dd1df` |
 | AL-13 | 2026-12-30 | L2 | Freecode | 500,000 行 MySQL 性能基准在当前最终基线重跑 | 分支 `perf/mysql-benchmark-rerun`；PR #5 合并 `aa826c9` |
-| AL-14 | 2026-12-30 | L2 | Freecode | 统计查询退化治理的独立索引提示实验 | 分支 `perf/statistics-index-regression`；PR 记录见 §4 |
+| AL-14 | 2026-12-30 | L2 | Freecode | 统计查询退化治理的独立索引提示实验 | `19f8bbf`、`31ac074`；PR #6 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -100,6 +100,9 @@
 | PR #3 | 2026-12-30 | Merge pull request #3 from Caspareilo/fix/feedback-round2（`b9dd1df`） | AL-12 |
 | `a818509` | 2026-12-30 | perf(mysql): rerun 500k benchmark on final baseline | AL-13 |
 | PR #5 | 2026-12-30 | Merge pull request #5 from Caspareilo/perf/mysql-benchmark-rerun（`aa826c9`） | AL-13 |
+| `19f8bbf` | 2026-12-30 | perf(statistics): reduce full aggregate regression | AL-14 |
+| `31ac074` | 2026-12-30 | docs(evidence): track performance benchmark logs | AL-14 |
+| PR #6 | 2026-12-30 | Merge pull request #6 from Caspareilo/perf/statistics-index-regression | AL-14 |
 
 > 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
@@ -309,7 +312,7 @@
 - **时间**：2026-12-30
 - **AI 工具**：Freecode（编程代理）
 - **使用级别**：L2 须声明
-- **对应提交 / PR**：分支 `perf/statistics-index-regression`；PR 号见 §4 与 `按评语修改情况.md`。
+- **对应提交 / PR**：`19f8bbf`、`31ac074`（分支 `perf/statistics-index-regression`）；PR #6 已创建并合并到 `main`（合并提交见后续同步）。
 - **我的目标与判断**：AL-13 重跑显示全量统计因优化器选择 `idx_declaration_pending_review` 的 `deleted=0` 前缀而退化（3,933.281 → 13,324.216 ms）。要求先用同一真实 MySQL 基准脚本做独立实验，满足“待审核不明显退化、全量统计不高于或接近历史基线 2,940.683 ms、经办员统计不退化、`StatisticsServiceTest` 语义通过”后才允许改生产 SQL；否则不改生产 SQL 并记录失败实验。
 - **我的提示与边界**：保持 Java EE 8 / JDK 11 / Tomcat 9 / Struts 6.13.0 / OGNL 3.3.6 / MySQL 8.0.46 技术栈不变；不修改任务 1 原始测量 JSON，不编造数据；新实验重新生成 100,006 个纳税人、500,012 张申报单；不把单机结果表述为生产 SLA。
 - **AI 给出了什么**：扩展 `scripts/run-mysql-performance.ps1` 增加 `-StatisticsIndexHint`（`none` / `ignore-pending-review` / `ignore-pending-review-and-taxpayer-period`），仅在索引阶段对 `statistics_*` 查询加提示，保存三组真实结果与 `EXPLAIN ANALYZE`；在候选 B 通过验收后修改 `StatisticsDao`，仅对 MySQL 连接追加 `IGNORE INDEX (idx_declaration_pending_review, idx_declaration_taxpayer_period)`，H2 测试库省略该语法；同步性能报告 §8、DEF-016、数据库设计、README、测试计划、变更记录与 `按评语修改情况.md`。
