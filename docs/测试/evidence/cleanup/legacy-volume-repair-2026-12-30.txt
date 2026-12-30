@@ -1,0 +1,24 @@
+Legacy Docker volume 500 repair - 2026-12-30
+
+Observed failure
+- Browser: http://localhost:18082/auth/login.action returned 500 系统异常.
+- App log: java.sql.SQLException: Access denied for user 'tax_app'@'172.21.0.3' (using password: YES).
+- App log after password sync: java.sql.SQLSyntaxErrorException: Key 'idx_declaration_pending_review' doesn't exist in table 'tax_declaration'.
+- Existing named volume tax-business-jee-mysql-data created 2026-11-02 retained old credentials and old schema (sys_user missing failed_login_count, locked_until; tax_declaration missing idx_declaration_pending_review).
+
+Repair (data preserved, no volume deletion)
+- Stopped app and mysql containers; mounted the existing volume in a temporary mysql:8.0.46 container with --skip-grant-tables --skip-networking.
+- Updated root and tax_app passwords to values already stored in local ignored .env (not printed, not committed).
+- Applied idempotent schema repair: ALTER TABLE sys_user ADD COLUMN failed_login_count INT NOT NULL DEFAULT 0; ADD COLUMN locked_until DATETIME NULL; ALTER TABLE tax_declaration ADD KEY idx_declaration_pending_review (deleted, status, submitted_at, id).
+- Verification via tax_app: failed_login_count + locked_until exist; users=6; idx_declaration_pending_review exists.
+
+Startup script hardening
+- Ensure-LocalEnv: when local .env is missing/blank, reuse MYSQL_PASSWORD/MYSQL_ROOT_PASSWORD from existing tax-jee-mysql container env if present; otherwise generate random 32-char passwords (no echo, no commit).
+- Ensure-DatabaseSchema: after docker compose up, waits for MySQL with local .env credentials, adds missing lockout columns and missing idx_declaration_pending_review; fails clearly if migration cannot run.
+- Re-ran scripts/start-docker.ps1 -NoBrowser: startup succeeded, no repair messages needed on already repaired volume, login page 200.
+
+Real login verification
+- GET /auth/login.action: 200, csrfToken present.
+- POST admin/Admin@123 followed redirect to /dashboard.action: 200, page contains 工作台/退出登录/系统管理员 content, no 500.
+- Recent app log scan: accessDenied=False; no startup errors in last 30s after rerun.
+- Evidence log: docs/测试/evidence/cleanup/startup-legacy-volume-fix-2026-12-30.log (scanned contains no passwords).

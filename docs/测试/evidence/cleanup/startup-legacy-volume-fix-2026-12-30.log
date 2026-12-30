@@ -1,0 +1,96 @@
+正在构建传统 Java EE 镜像并启动 Struts + JSP + MySQL...
+首次运行需要下载 Maven、Tomcat 与 MySQL 镜像，请耐心等待。
+powershell :  Image tax-business-jee-app Building 
+所在位置 行:1 字符: 70
++ ... ing]::UTF8; powershell -NoProfile -ExecutionPolicy Bypass -File .\scr ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image tax-business-jee-app Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+#1 [internal] load local bake definitions
+#1 reading from stdin 497B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.18kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-11
+#3 DONE 0.1s
+
+#4 [internal] load metadata for docker.io/library/eclipse-temurin:11-jre-alpine
+#4 DONE 0.1s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 314B 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [stage-1 1/4] FROM docker.io/library/eclipse-temurin:11-jre-alpine@sha256:403eef35e7d44e61a4532dde4cd23c577e1828ae6052a12f7a0af7076028e2a5
+#7 resolve docker.io/library/eclipse-temurin:11-jre-alpine@sha256:403eef35e7d44e61a4532dde4cd23c577e1828ae6052a12f7a0af7076028e2a5 0.0s done
+#7 DONE 0.1s
+
+#8 [build 1/5] FROM docker.io/library/maven:3.9.9-eclipse-temurin-11@sha256:8d3b35643e52d707b16a3e9b52698be1b75c2b45beb5d0e37d35e881f0a18ced
+#8 resolve docker.io/library/maven:3.9.9-eclipse-temurin-11@sha256:8d3b35643e52d707b16a3e9b52698be1b75c2b45beb5d0e37d35e881f0a18ced 0.1s done
+#8 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 12.46kB 0.0s done
+#6 DONE 0.0s
+
+#9 [build 2/5] WORKDIR /workspace
+#9 CACHED
+
+#10 [build 3/5] COPY pom.xml ./
+#10 CACHED
+
+#11 [stage-1 2/4] COPY third_party/apache-tomcat-9.0.123.zip /tmp/tomcat.zip
+#11 CACHED
+
+#12 [stage-1 3/4] RUN mkdir -p /opt/tomcat     && cd /opt/tomcat     && busybox unzip -q /tmp/tomcat.zip     && mv apache-tomcat-9.0.123/* .     && rmdir apache-tomcat-9.0.123     && rm /tmp/tomcat.zip     && chmod +x /opt/tomcat/bin/*.sh     && rm -rf webapps/*
+#12 CACHED
+
+#13 [build 4/5] COPY src ./src
+#13 CACHED
+
+#14 [build 5/5] RUN --mount=type=cache,target=/root/.m2     mvn -B -DskipTests package
+#14 CACHED
+
+#15 [stage-1 4/4] COPY --from=build /workspace/target/tax-business-system.war      /opt/tomcat/webapps/ROOT.war
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers 0.0s done
+#16 exporting manifest sha256:0bc135ee8c04af3dd8b88d828a85afc49d614edca7a056821e06b2b9e947a6b5 done
+#16 exporting config sha256:bccdfb23d245a6e2bb1521229104a10a5646ea8d5640904a87e4ac6e36c92429 done
+#16 exporting attestation manifest sha256:8fbb5ffc1bfb7d06ac9908ba72d793f1dad4280eb478c0bbd18fb2db3202b32e
+#16 exporting attestation manifest sha256:8fbb5ffc1bfb7d06ac9908ba72d793f1dad4280eb478c0bbd18fb2db3202b32e 0.0s done
+#16 exporting manifest list sha256:4e2b0884cbf7f1c7429d010482c138fb88ff12b186b1cf625a427a6fd477ac7c 0.0s done
+#16 naming to docker.io/library/tax-business-jee-app:latest done
+#16 unpacking to docker.io/library/tax-business-jee-app:latest 0.0s done
+#16 DONE 0.2s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image tax-business-jee-app Built 
+ Container tax-jee-mysql Running 
+ Container tax-jee-app Running 
+ Container tax-jee-mysql Waiting 
+ Container tax-jee-mysql Healthy 
+容器已创建，正在等待 Struts 登录页响应...
+NAME            IMAGE                                                                     COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+tax-jee-app     sha256:4108a73341d61b1521cb9d1125d82a0c0d1322125ad2ee21c849b5984a4970fe   "/__cacert_entrypoin…"   app       14 minutes ago   Up 2 minutes (healthy)   0.0.0.0:18082->8080/tcp, [::]:18082->8080/tcp
+tax-jee-mysql   mysql:8.0.46                                                              "docker-entrypoint.s…"   mysql     14 minutes ago   Up 3 minutes (healthy)   3306/tcp, 33060/tcp
+
+系统已启动：http://localhost:18082
+演示账号（密码区分大小写）：
+  admin / Admin@123        系统管理员
+  clerk1 / Clerk@123       申报经办员
+  reviewer1 / Reviewer@123 申报审核员
+  analyst1 / Analyst@123   统计分析员
+  viewer1 / Viewer@123     只读访客
+
+技术栈：Struts 6.13.0 + JSP/JSTL + JDBC + MySQL 8 + Tomcat 9（全程 javax.servlet）
+登录页支持自助注册；新账号默认分配只读访客（VIEWER）角色。
