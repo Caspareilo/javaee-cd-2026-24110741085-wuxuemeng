@@ -1,6 +1,13 @@
 const { defineConfig } = require("@playwright/test");
 
-const browsers = ["chromium", "firefox", "webkit"];
+// WebKit is the Safari-compatible engine available on Windows/Linux; real Safari
+// remains macOS-only. msedge uses the locally installed Microsoft Edge stable channel.
+const browsers = [
+  { name: "chromium", options: { browserName: "chromium" } },
+  { name: "firefox", options: { browserName: "firefox" } },
+  { name: "webkit", options: { browserName: "webkit" } },
+  { name: "msedge", options: { browserName: "chromium", channel: "msedge" } }
+];
 const viewports = [
   { name: "390x844", width: 390, height: 844 },
   { name: "768x900", width: 768, height: 900 },
@@ -24,9 +31,9 @@ module.exports = defineConfig({
   },
   projects: browsers.flatMap((browser) =>
     viewports.map((viewport) => ({
-      name: `${browser}-${viewport.name}`,
+      name: `${browser.name}-${viewport.name}`,
       use: {
-        browserName: browser,
+        ...browser.options,
         viewport: { width: viewport.width, height: viewport.height }
       }
     }))

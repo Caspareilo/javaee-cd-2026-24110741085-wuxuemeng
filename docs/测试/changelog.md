@@ -1,5 +1,35 @@
 # 变更记录
 
+## 2026-12-30 — 第 2 轮反馈整改
+
+### 分层与业务一致性
+
+- 注销审计下沉到 `AuthService.logout`，`LogoutAction` 移除直接 JDBC/`AuditService` 依赖，Action 只做流程编排。
+- 活动申报重复判断覆盖 `DRAFT/PENDING_REVIEW/RETURNED/APPROVED`；撤回移除 `NOT EXISTS declaration_review` 限制；审核更新 SQL 增加 `version` 条件并由 `ReviewService` 传入当前版本。
+- 测试期间默认值调整为已结束月份，新增 DECL-05（RETURNED 占活动名额）、DECL-06（曾退回申报重提后可撤回）、REVIEW-05（版本条件更新）等用例。
+- `db/seed-demo.sql` 与 `seed-h2.sql` 将 `TD20261003-000012` 改为 APPROVED，补充审核记录 id 7、审计日志 id 11-14，形成提交→退回→重提→通过完整链；种子汇总为 12 张申报单、7 条审核记录、14 条审计日志。
+- `StatisticsServiceTest` 口径更新为状态 2/3/1/5/1、通过率 83.3%，并保留金额 1,678,000.00。
+
+### 浏览器矩阵与依赖
+
+- `e2e/playwright.config.js` 增加本地 `msedge` channel，矩阵扩展为 Chromium、Firefox、WebKit、Edge × 390×844、768×900、1440×900，共 12 个项目。
+- 通过 `dependencyManagement` 将 OGNL 固定到 3.3.6；OSV 重扫最终 24 个精确依赖（21 Maven + 3 npm）仅剩 Struts 6.13.0 的 GHSA-c4ww-8wjx-7f4w，OGNL 3.3.6 无命中。
+- Struts 公告明确说明未使用 HTTP 方法注解的应用不受影响，源码检索确认未使用；不宣称依赖清零，也不在 Java EE 8/Tomcat 9 基线上直接跨到 Struts 7.5.0。
+
+### 文档与报告
+
+- `docs/设计/database-design.md` 新增 15 个外键约束清单，明确 `tax_declaration` 无 `reviewer_id`、审核人外键位于 `declaration_review.reviewer_id`，并更新种子计数与业务链。
+- 测试计划、跨浏览器与响应式视口、MySQL 原生验证、安全测试、缺陷回归、版本基线、README、需求、架构与开发文档同步更新为最终依赖组合结果。
+- `AI_LOG.md` 新增 AL-12，记录第 2 轮整改边界、纠正的历史条目对应关系与真实验证结果；未伪造历史 PR、Safari 结果或提交。
+
+### 验证与边界
+
+- `mvn clean package`：36/36 通过，0 失败、0 错误、0 跳过，WAR 构建成功。
+- `scripts/verify-baseline.ps1`：`Java EE 8 baseline check PASSED`。
+- `scripts/verify-mysql.ps1`：MySQL 8.0.46 原生验证通过，Integration 1/1。
+- `scripts/run-e2e.ps1`：`12 passed (1.7m)`，运行日志敏感值检查通过。
+- AL-04 的 500,000 行 MySQL 性能基准属于历史实测，本轮未重跑；真实 Safari、物理真机与正式第三方渗透测试仍未执行。
+
 ## 2026-12-28 — 课程历史缺口整改
 
 ### 统计、安全与可用性
@@ -28,7 +58,7 @@
 - Playwright 九项目完整矩阵通过：9 passed，0 failed。
 - 原生 MySQL 8.0.46 验证通过：schema/seed、配置文件、`TAX_DB_*`、JVM 优先级和真实集成查询。
 - 性能基准：100,006 个纳税人、500,012 张申报单；待审核列表明显改善，但全量统计查询退化，报告保留真实结果。
-- OSV 首次扫描发现 22 个 Maven 漏洞记录；完成依赖升级。最终依赖组合后续重新执行 `mvn clean package`，33/33 Java 测试通过并成功构建 WAR；`verify-baseline.ps1` 通过。最终组合的原生 MySQL、浏览器矩阵和 OSV 重扫仍未执行，不把旧结果冒充这三项复测。
+- OSV 首次扫描发现 22 个 Maven 漏洞记录；完成依赖升级。最终依赖组合后续重新执行 `mvn clean package`，33/33 Java 测试通过并成功构建 WAR；`verify-baseline.ps1` 通过。最终组合的原生 MySQL、浏览器矩阵和 OSV 重扫仍未执行，不把旧结果冒充这三项复测（以上为 2026-12-28 时点状态；2026-12-30 复测结果见顶部新章节）。
 
 ## V1.4 - 2026-11-10
 

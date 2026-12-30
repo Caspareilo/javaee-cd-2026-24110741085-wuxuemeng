@@ -1,26 +1,26 @@
-# 测试计划与执行结果（V1.0 历史基线与 2026-12-28 整改增量）
+# 测试计划与执行结果（V1.0 历史基线与 2026-12-30 整改增量）
 
-- 文档版本：V1.1 增量修订
-- 初始测试日期：2026-10-29；整改验证日期：2026-12-28
+- 文档版本：V1.2 增量修订
+- 初始测试日期：2026-10-29；整改验证日期：2026-12-28；第 2 轮反馈验证日期：2026-12-30
 - 测试负责人：项目开发者
-- 结论：历史 Java 自动化基线为 30/30；最终依赖组合重新执行 `mvn clean package` 后为 33/33 通过并生成 WAR。九项目 Playwright 矩阵 9/9、原生 MySQL 与大数据量性能测试已有真实结果，但后三项运行早于最终依赖调整，最终组合尚未重跑。
+- 结论：历史 Java 自动化基线为 30/30；第 2 轮反馈修复后的最终依赖组合执行 `mvn clean package` 为 36/36 通过并生成 WAR。原生 MySQL 8.0.46 校验和 12 项 Playwright 矩阵（Chromium/Firefox/WebKit/Edge × 三视口）均已在最终依赖组合上重新通过；大数据量性能基准仍为 AL-04 的历史实测结果，本轮未重跑。OSV 重扫 24 个精确依赖后仅剩 1 条 Struts 公告，按公告适用条件确认项目未使用相关 HTTP 方法注解。
 
-## 0. 2026-12-28 整改增量证据
+## 0. 2026-12-30 第 2 轮反馈增量证据
 
 以下增量优先于后文 V1.0 历史描述：
 
 | 验证 | 真实结果 | 证据 |
 | --- | --- | --- |
-| 并发注册 | 注册仅插入 `VIEWER` 关联，不再删除新用户不存在的角色关系；`AuthServiceTest` 通过 | `AuthService`、`UserDao.addRole`、JUnit |
-| 统计数据库聚合 | 5 次 Service 查询合并为 1 条 `UNION ALL`；新增边界测试代码 | `StatisticsDao`、`StatisticsServiceTest`、性能报告 |
-| 可访问错误摘要 | 自动聚焦、字段锚点、ARIA、错误值回显、退回意见必填由浏览器流程覆盖 | `messages.jspf`、`app.js`、Playwright |
-| 原生 MySQL | MySQL 8.0.46 上 schema、seed、`db.properties`、`TAX_DB_*`、JVM 优先级和真实集成查询通过 | [MySQL 原生验证报告](mysql-native-verification.md) |
-| MySQL 性能 | 100,006 个纳税人、500,012 张申报单；待审核 P95 显著改善，但全量统计出现真实退化 | [MySQL 性能报告](mysql-performance-report.md) |
-| 跨浏览器 | Playwright 1.66.1，Chromium/Firefox/WebKit × 390×844、768×900、1440×900，9/9 通过 | [跨浏览器与响应式视口报告](cross-browser-mobile-report.md) |
-| 依赖安全 | OSV 首次发现 22 个 Maven 漏洞记录；已升级 Struts 6.13.0、Connector/J 8.2.0、Protobuf 3.25.5并编译通过 | [安全测试报告](security-test-report.md) |
-| 最终 Java 回归 | 最终依赖组合执行 `mvn clean package`：33/33 通过，WAR 构建成功；`verify-baseline.ps1` 通过 | `target/surefire-reports/*.txt`、`target/tax-business-system.war` |
+| 分层与审计统一 | `LogoutAction` 不再直接使用 JDBC/AuditService，改调 `AuthService.logout`；Action 包无 JDBC 连接代码，业务审计均由 Service 写入 | `AuthService`、`LogoutAction`、源码检索 |
+| 申报状态机边界 | 活动重复判断覆盖 `DRAFT/PENDING_REVIEW/RETURNED/APPROVED`；曾退回的申报重新提交后仍可撤回；审核更新加入 `version` 条件 | `DeclarationDao`、`DeclarationServiceTest` DECL-05/06、`ReviewServiceTest` REVIEW-05 |
+| 演示数据链 | 12 张申报单、7 条审核记录、14 条审计日志；`TD20261003-000012` 包含提交→退回→重新提交→审核通过链 | `db/seed-demo.sql`、`seed-h2.sql`、数据库设计 §7 |
+| 原生 MySQL | 最终依赖组合下 MySQL 8.0.46 的 schema、seed、`db.properties`、`TAX_DB_*`、JVM 优先级和集成查询通过 | [MySQL 原生验证报告](mysql-native-verification.md) |
+| MySQL 性能 | 100,006 个纳税人、500,012 张申报单；待审核 P95 显著改善，但全量统计出现真实退化（AL-04 历史实测，本轮未重跑） | [MySQL 性能报告](mysql-performance-report.md) |
+| 跨浏览器 | Playwright 1.66.1，Chromium/Firefox/WebKit/Edge（`msedge`）× 390×844、768×900、1440×900，12/12 通过 | [跨浏览器与响应式视口报告](cross-browser-mobile-report.md) |
+| 依赖安全 | OSV 重扫最终 24 个精确依赖（21 Maven + 3 npm）：OGNL 固定 3.3.6 后仅剩 Struts 6.13.0 公告；公告声明未使用 HTTP 方法注解的应用不受影响，源码无此类注解 | [安全测试报告](security-test-report.md) |
+| 最终 Java 回归 | 最终依赖组合执行 `mvn clean package`：36/36 通过，WAR 构建成功；`verify-baseline.ps1` 通过 | `target/surefire-reports/*.txt`、`target/tax-business-system.war` |
 
-证据边界：最终 `pom.xml` 调整后已重新完成 Java 测试、WAR 构建和基线检查；浏览器矩阵、原生 MySQL 和最终 OSV 扫描仍早于最终依赖调整或尚未重跑。本文据此分别标注“最终 Java 回归已通过”和“外部矩阵未复测”，不声称依赖清零。
+证据边界：WebKit 是 Safari 兼容引擎，不等同于 macOS 真实 Safari；三个视口不等同于物理真机。性能数据来自 AL-04 的独立基准，本轮未重新生成 500,000 行数据。OSV 剩余 Struts 公告未通过升级消除（6.x 无修复版，修复版 7.5.0 需升级到 Jakarta 体系），按公告说明不适用于当前未使用 HTTP 方法注解的代码，但保留为依赖扫描记录。
 
 ## 1. 测试目标
 
@@ -42,7 +42,7 @@
 | 应用服务器 | Apache Tomcat 9.0.123 |
 | 生产数据库 | MySQL 8.0.46（Docker Compose） |
 | 自动化测试数据库 | H2 2.2.224，`MODE=MySQL;DATABASE_TO_LOWER=TRUE`，每个测试新建内存库 |
-| 浏览器 | Chromium 1248（Playwright 驱动，headless），1440px 视口 |
+| 浏览器 | Playwright 1.66.1，Chromium、Firefox、WebKit、Edge（本地 `msedge` channel）× 390×844、768×900、1440×900 |
 | 端口 | Tomcat 验证实例 18080（避免与本机 8080 冲突） |
 
 说明：H2 仅用于测试和本机部署验证，生产脚本仍是 MySQL 8 语法。H2 脚本把 `JSON` 列映射为 `TEXT`，DAO 使用字符串绑定，因此业务代码无需分叉。
@@ -53,32 +53,34 @@
 | --- | --- | --- |
 | 单元/服务集成 | JUnit 5 + H2 内存库，每个测试重建 schema + seed | Service、DAO、权限、事务、审计 |
 | 页面/路由 | curl 携带真实会话 Cookie，检查状态码与页面标记 | 登录、权限、CSRF、PRG、404/403 |
-| 浏览器 | Playwright + Chromium，真实填表登录并截图 | 页面渲染、图表、表单、响应式基线 |
+| 浏览器 | Playwright 1.66.1，4 引擎 × 3 视口，隔离 MySQL/Tomcat | 页面渲染、图表、表单、响应式与安全回归 |
 | 部署 | Tomcat 9.0.123 + WAR 实际启动 | JSP 编译、静态资源、启动日志 |
 | 手工安全 | SQL 注入登录、停用账号、GET 退出、缺少 CSRF | 关键安全路径 |
 
 ## 4. 自动化测试结果
 
-执行命令：
+执行命令（最终依赖组合）：
 
 ```bash
-mvn clean test
+mvn clean package
 ```
 
 实际结果（Surefire 报告）：
 
 ```text
-Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 36, Failures: 0, Errors: 0, Skipped: 0
 ```
+
+历史 V1.0 基线为 30/30；第 2 轮新增 DECL-05、DECL-06、REVIEW-05 等用例后为 9 个测试类、36 个用例全部通过。
 
 | 测试类 | 用例数 | 覆盖点 |
 | --- | ---: | --- |
-| `AuthServiceTest` | 4 | 登录成功加载角色/权限；密码错误写审计且不含密码；停用账号拒绝；未知账号统一错误 |
+| `AuthServiceTest` | 6 | 登录成功加载角色/权限；密码错误写审计且不含密码；停用账号拒绝；未知账号统一错误；自助注册创建只读账号并可登录；重复账号和弱密码校验 |
 | `PermissionServiceTest` | 4 | VIEWER 不能保存草稿；VIEWER 不能审核；ADMIN 不含 `review:manage`；CLERK 不能管理用户 |
 | `TaxpayerServiceTest` | 3 | 编号重复拒绝且数量不变；新增后可检索；停用纳税人不能新建申报 |
-| `DeclarationServiceTest` | 4 | 草稿快照与金额汇总；提交后进入待审核且重复期间被拒；撤回与已通过不可编辑；退回后可改并重提 |
-| `ReviewServiceTest` | 4 | 通过并写审核记录；退回意见必填；审核人不能审核自己的申报；过期版本审核被拒 |
-| `StatisticsServiceTest` | 2 | 汇总口径（12 条、1,678,000.00、通过率 66.7%）；经办人仅统计本人创建的申报 |
+| `DeclarationServiceTest` | 6 | 草稿快照与金额汇总；提交后进入待审核且重复期间被拒；撤回与已通过不可编辑；退回后可改并重提；RETURNED 仍占用活动名额；曾退回申报重提后仍可撤回 |
+| `ReviewServiceTest` | 5 | 通过并写审核记录；退回意见必填；审核人不能审核自己的申报；过期版本审核被拒；`markReviewed` 条件更新必须匹配版本号 |
+| `StatisticsServiceTest` | 5 | 汇总口径（12 条、状态 2/3/1/5/1、金额 1,678,000.00、通过率 83.3%）；经办人仅统计本人创建的申报；空范围与零通过率；无数据月份补零；月度左闭右开边界与金额精度 |
 | `SearchServiceTest` | 4 | 组合筛选；关键字；经办人数据范围；导出权限与行数 |
 | `AuditServiceTest` | 2 | 登录成功/失败均留痕，日志不含密码/Session/Cookie；筛选 |
 | `CsvUtilTest` | 1 | 逗号/引号/换行转义，`= + - @` 公式注入前缀 |
@@ -102,11 +104,14 @@ Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
 | DECL-02 | 已提交同期间 | 再次提交 | 拒绝“不能重复提交” | 通过 |
 | DECL-03 | 已提交/已通过 | 撤回、编辑 | 待审核可撤回；已通过不可编辑/撤回 | 通过 |
 | DECL-04 | 已退回申报 | 修改并重提 | 状态回到待审核，version 增加 | 通过 |
+| DECL-05 | 同主体、同类型、同期间已有 RETURNED 申报 | 新建草稿并提交 | 仍判定为活动重复，拒绝“不能重复提交” | 通过 |
+| DECL-06 | 种子中曾退回的申报 | 重提为待审核后撤回 | 撤回成功，状态 WITHDRAWN | 通过 |
 | REVIEW-01 | 待审核申报 | 通过 | 状态 APPROVED，审核记录 1 条 | 通过 |
 | REVIEW-02 | 待审核申报 | 退回且意见为空 | 校验失败 | 通过 |
 | REVIEW-03 | 审核人=创建人 | 审核 | 拒绝自审 | 通过 |
 | REVIEW-04 | 旧 version | 审核 | 条件更新 0 行，拒绝 | 通过 |
-| STAT-01 | 种子数据 | 统计 | 12 条；2/3/2/4/1；金额 1,678,000.00；通过率 66.7% | 通过 |
+| REVIEW-05 | 待审核申报 id=2，version=1 | 以错误版本号/正确版本号调用 `markReviewed` | 错误版本 0 行；正确版本 1 行 | 通过 |
+| STAT-01 | 种子数据 | 统计 | 12 条；2/3/1/5/1；金额 1,678,000.00；通过率 83.3% | 通过 |
 | STAT-02 | 插入 admin 创建的申报 | 分别以 admin、clerk 统计 | admin 13 条；clerk 仍 12 条（看不到他人数据） | 通过 |
 | SEARCH-01 | 种子数据 | 组合筛选 | 返回符合条件集合 | 通过 |
 | SEARCH-02 | 关键字 | 查询 | 命中预期 | 通过 |
@@ -116,7 +121,9 @@ Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
 | AUDIT-02 | 种子日志 | 按类型/结果筛选 | 结果正确 | 通过 |
 | SEARCH-05 | 特殊字符 | CSV 转义 | 引号加倍、公式前缀 `'` | 通过 |
 
-## 5. Tomcat 9 部署验证
+## 5. V1.0 历史 Tomcat 9 部署验证
+
+> 本节保留 V1.0 历史部署记录，作为 WAR 在 Tomcat 9 启动和页面链路的证据；最终依赖组合的验证结果见 §0、§6 及各专项报告。
 
 ### 5.1 部署步骤（实际执行）
 
@@ -185,24 +192,25 @@ Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
 
 | 项目 | 状态 | 原因/后续 |
 | --- | --- | --- |
-| MySQL 8 实库建表与查询 | 已执行 | 原生 MySQL 8.0.46 上完成 schema、seed、配置优先级和真实集成查询 |
-| MySQL 执行计划/性能 | 已执行 | 500,000 量级申报数据完成索引前后对比及 `EXPLAIN ANALYZE` |
-| 多浏览器自动化 | 已执行 | Chromium、Firefox、WebKit × 三视口共 9/9 通过 |
+| MySQL 8 实库建表与查询 | 已执行 | 2026-12-30 最终依赖组合在原生 MySQL 8.0.46 上完成 schema、seed、配置优先级和真实集成查询 |
+| MySQL 执行计划/性能 | 历史已执行，本轮未重跑 | AL-04 的 500,000 量级申报数据完成索引前后对比及 `EXPLAIN ANALYZE` |
+| 多浏览器自动化 | 已执行 | 2026-12-30 最终依赖组合：Chromium、Firefox、WebKit、Edge × 三视口共 12/12 通过 |
 | 真实 Safari 与物理真机 | 未执行 | Playwright WebKit 不等同于真实 Safari；视口不等同于物理设备 |
 | 正式第三方渗透测试 | 未执行 | 已做自动化安全边界、人工复核与依赖扫描，不构成第三方认证 |
-| 最终依赖升级后的 Java 回归 | 已执行 | Struts、Connector/J、Protobuf 升级后 `mvn clean package` 33/33 通过，WAR 与基线检查通过 |
-| 最终依赖升级后的原生 MySQL / 浏览器 / OSV 复测 | 未执行 | 现有结果早于最终依赖调整，须在后续窗口补做 |
+| 最终依赖组合 Java 回归 | 已执行 | Struts 6.13.0、OGNL 3.3.6、Connector/J 8.2.0、Protobuf 3.25.5 下 `mvn clean package` 36/36 通过，WAR 与基线检查通过 |
+| 最终依赖组合的原生 MySQL / 浏览器 / OSV 复测 | 已执行 | MySQL 8.0.46 通过；12 项浏览器矩阵通过；OSV 24 个依赖仅剩 1 条 Struts 公告，已记录适用性边界 |
 | 邮件/短信/真实税局接口 | 不涉及 | 课程项目不接外部系统 |
 
 ## 7. 退出标准
 
-- [x] 最终 Java 自动化测试通过（33/33，9 个测试类）
+- [x] 最终 Java 自动化测试通过（36/36，9 个测试类）
 - [x] WAR 在 Tomcat 9 启动，核心页面 200
 - [x] 角色越权返回 403
 - [x] CSRF 缺失被拒绝
 - [x] 申报状态机与审核规则有测试覆盖
 - [x] 审计日志不含敏感信息
 - [x] MySQL 原生实例验证
-- [x] 跨浏览器与响应式视口自动化 9/9
+- [x] 跨浏览器与响应式视口自动化 12/12（Chromium/Firefox/WebKit/Edge × 三视口）
 - [x] 错误摘要、字段锚点和 ARIA 自动化覆盖
-- [ ] 最终依赖组合的原生 MySQL、九项目浏览器矩阵与 OSV 重扫
+- [x] 最终依赖组合的原生 MySQL、12 项浏览器矩阵与 OSV 重扫（OSV 剩余 1 条 Struts 公告，已记录适用性边界）
+- [ ] 真实 Safari、物理真机与正式第三方渗透测试（不纳入本轮自动化完成声明）

@@ -27,12 +27,12 @@ class StatisticsServiceTest extends DatabaseTestBase {
         assertEquals(12L, summary.getTotalCount());
         assertEquals(2L, summary.getDraftCount());
         assertEquals(3L, summary.getPendingCount());
-        assertEquals(2L, summary.getReturnedCount());
-        assertEquals(4L, summary.getApprovedCount());
+        assertEquals(1L, summary.getReturnedCount());
+        assertEquals(5L, summary.getApprovedCount());
         assertEquals(1L, summary.getWithdrawnCount());
         assertEquals(0, new java.math.BigDecimal("1678000.00")
                 .compareTo(summary.getTotalAmount()));
-        assertEquals("66.7%", summary.getApprovalRateText());
+        assertEquals("83.3%", summary.getApprovalRateText());
         assertEquals(5, summary.getStatusDistribution().size());
         assertEquals(6, summary.getMonthlyTrend().size());
         assertEquals(12L, summary.getMonthlyTrend().stream()

@@ -59,6 +59,16 @@ public class AuthService {
         }
     }
 
+    public void logout(SessionUser user, String traceId) throws SQLException {
+        if (user == null) {
+            return;
+        }
+        try (Connection connection = Db.getConnection()) {
+            auditService.record(connection, user, "LOGOUT", "SESSION",
+                    String.valueOf(user.getId()), true, "退出登录", traceId);
+        }
+    }
+
     public void changeOwnPassword(long userId, String oldPassword, String newPassword)
             throws SQLException {
         if (!PasswordUtil.isStrongEnough(newPassword)) {

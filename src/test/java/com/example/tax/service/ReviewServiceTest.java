@@ -1,5 +1,6 @@
 package com.example.tax.service;
 
+import com.example.tax.dao.DeclarationDao;
 import com.example.tax.exception.BusinessException;
 import com.example.tax.exception.ValidationException;
 import com.example.tax.model.DeclarationReview;
@@ -7,8 +8,11 @@ import com.example.tax.model.TaxDeclaration;
 import com.example.tax.security.SessionUser;
 import com.example.tax.support.DatabaseTestBase;
 import com.example.tax.support.TestDatabase;
+import com.example.tax.util.Db;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -78,5 +82,17 @@ class ReviewServiceTest extends DatabaseTestBase {
         assertTrue(exception.getMessage().contains("不在待审核状态"));
         assertEquals(1L, TestDatabase.count(
                 "SELECT COUNT(*) FROM declaration_review WHERE declaration_id = 2"));
+    }
+
+    @Test
+    @DisplayName("REVIEW-05 审核条件更新必须匹配版本号")
+    void review05VersionGuard() throws Exception {
+        DeclarationDao dao = new DeclarationDao();
+        try (Connection connection = Db.getConnection()) {
+            assertEquals(0, dao.markReviewed(connection, 2L,
+                    TaxDeclaration.STATUS_APPROVED, 999));
+            assertEquals(1, dao.markReviewed(connection, 2L,
+                    TaxDeclaration.STATUS_APPROVED, 1));
+        }
     }
 }

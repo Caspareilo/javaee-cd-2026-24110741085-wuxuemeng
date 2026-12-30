@@ -1,7 +1,7 @@
 # 税务业务管理系统架构设计 V0.2
 
 - 文档状态：课程仓库整理后的架构基线
-- 编制日期：2026-12-28
+- 编制日期：2026-12-28；第 2 轮反馈修订：2026-12-30
 - 对应实现：`src/`、`pom.xml`、`struts.xml`、`compose.yaml`
 - 需求依据：[需求规格说明 V0.1](../需求/requirements-v0.1.md)
 
@@ -12,7 +12,7 @@
 固定约束如下：
 
 - Java 11 编译目标，Java EE 8 / Servlet 4.0 / `javax.servlet`。
-- Struts 6.13.0 控制层，保持 `javax.servlet` 兼容；JSP/JSTL 视图，JDBC 持久层。
+- Struts 6.13.0 控制层，OGNL 3.3.6 由 `dependencyManagement` 固定，保持 `javax.servlet` 兼容；JSP/JSTL 视图，JDBC 持久层。
 - 数据库要求为 MySQL 8，本轮实测 8.0.46；H2 2.2.224 仅用于快速自动化测试。
 - Maven WAR 部署到 Tomcat 9，本轮实测 9.0.123。
 - Docker Compose 编排 MySQL 与 Tomcat；数据库密码只由本地 `.env` 注入。
@@ -39,8 +39,8 @@ JUnit 5 + H2 → Service、DAO
 | 层 | 主要职责 | 禁止/边界 |
 | --- | --- | --- |
 | Filter | 统一编码、追踪号、安全响应头、登录态、URL 权限、CSRF | 不承载业务状态机 |
-| Action | 读取请求、组装 DTO/表单、调用 Service、决定 JSP Result 或重定向 | 不直接写 SQL，不信任客户端设置视图路径 |
-| Service | 权限细校验、字段/业务校验、事务、状态转换、金额计算 | 不输出 HTML/SQL 细节 |
+| Action | 读取请求、组装 DTO/表单、调用 Service、决定 JSP Result 或重定向 | 不直接写 SQL 或使用 JDBC，不信任客户端设置视图路径 |
+| Service | 权限细校验、字段/业务校验、事务、状态转换、金额计算、登录/注销及业务审计写入 | 不输出 HTML/SQL 细节 |
 | DAO | PreparedStatement 查询和更新、行映射 | 不决定业务权限和流程 |
 | JSP/JSTL | 只读渲染、转义、局部交互增强 | 不写 SQL 或 Java 脚本片段 |
 | Model/DTO | 领域对象、分页、过滤条件、统计结果 | 不包含页面或 JDBC 代码 |
@@ -152,7 +152,7 @@ JUnit 5 + H2 → Service、DAO
 | 性能 | 数据库统计聚合、待审核复合索引、导出上限、原生 MySQL 基准 | 500,000 量级基准中待审核列表显著改善，但优化器选择新索引使全量统计查询退化；需后续采用独立汇总表或受控索引提示 |
 | 可维护性 | 分层包、集中路由、DTO、统一异常和基线脚本 | 传统 JSP 项目组件复用和类型检查能力有限 |
 | 可部署性 | Docker 固定版本、健康检查、命名卷 | Compose 需要本地设置密码；数据库卷首次初始化后不会因 `.env` 改密自动更新 |
-| 兼容性 | Tomcat 9 与 `javax.servlet` 基线检查；Chromium、Firefox、WebKit 三视口自动化 | WebKit 不等同于真实 Safari，三视口不等同于物理真机；不能直接部署到 Tomcat 10+ |
+| 兼容性 | Tomcat 9 与 `javax.servlet` 基线检查；Chromium、Firefox、WebKit、Edge（本地 `msedge` channel）× 三视口 12 项自动化 | WebKit 不等同于真实 Safari，Edge 本机 channel 不等同于跨平台认证，三视口不等同于物理真机；不能直接部署到 Tomcat 10+ |
 
 ## 9. 与代码的追溯关系
 

@@ -20,6 +20,7 @@
         <jsp.api.version>2.3.3</jsp.api.version>
         <!-- Struts 6 keeps Java EE 8 / Servlet 4.0 compatibility on javax.servlet. -->
         <struts.version>6.13.0</struts.version>
+        <ognl.version>3.3.6</ognl.version>
         <log4j.version>2.26.1</log4j.version>
         <junit.version>5.10.2</junit.version>
     </properties>
@@ -30,6 +31,11 @@
                 <groupId>com.google.protobuf</groupId>
                 <artifactId>protobuf-java</artifactId>
                 <version>3.25.5</version>
+            </dependency>
+            <dependency>
+                <groupId>ognl</groupId>
+                <artifactId>ognl</artifactId>
+                <version>${ognl.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

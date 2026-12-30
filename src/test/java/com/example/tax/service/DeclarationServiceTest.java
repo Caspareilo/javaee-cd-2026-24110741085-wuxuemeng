@@ -98,13 +98,42 @@ class DeclarationServiceTest extends DatabaseTestBase {
         assertTrue(resubmitted.getVersion() > returned.getVersion());
     }
 
+    @Test
+    @DisplayName("DECL-05 已退回申报仍占用活动申报名额")
+    void decl05ReturnedCountsAsActiveDuplicate() throws Exception {
+        SessionUser actor = clerk();
+        DeclarationService service = new DeclarationService();
+
+        DeclarationForm form = newForm(null, 2L, 1L);
+        form.setPeriodStart(LocalDate.of(2026, 8, 1));
+        form.setPeriodEnd(LocalDate.of(2026, 8, 31));
+        long duplicate = service.saveDraft(actor, form, "test-trace");
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> service.submit(actor, duplicate, "test-trace"));
+        assertTrue(exception.getMessage().contains("不能重复提交"));
+    }
+
+    @Test
+    @DisplayName("DECL-06 曾退回的申报重新提交后仍可撤回")
+    void decl06ResubmittedDeclarationCanWithdraw() throws Exception {
+        SessionUser actor = clerk();
+        DeclarationService service = new DeclarationService();
+
+        service.submit(actor, 3L, "test-trace");
+        assertEquals(TaxDeclaration.STATUS_PENDING,
+                service.findDetail(3L, actor).getStatus());
+        service.withdraw(actor, 3L, "test-trace");
+        assertEquals(TaxDeclaration.STATUS_WITHDRAWN,
+                service.findDetail(3L, actor).getStatus());
+    }
+
     private DeclarationForm newForm(Long id, Long taxpayerId, Long typeId) {
         DeclarationForm form = new DeclarationForm();
         form.setId(id);
         form.setTaxpayerId(taxpayerId);
         form.setDeclarationTypeId(typeId);
-        form.setPeriodStart(LocalDate.of(2026, 9, 1));
-        form.setPeriodEnd(LocalDate.of(2026, 9, 30));
+        form.setPeriodStart(LocalDate.of(2026, 4, 1));
+        form.setPeriodEnd(LocalDate.of(2026, 4, 30));
         Map<String, String> values = new LinkedHashMap<>();
         values.put("sales_amount", "100000.00");
         values.put("deductible_amount", "20000.00");

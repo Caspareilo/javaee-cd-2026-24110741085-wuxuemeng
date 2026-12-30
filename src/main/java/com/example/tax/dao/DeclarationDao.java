@@ -78,18 +78,18 @@ public class DeclarationDao {
                 "UPDATE tax_declaration SET status = 'WITHDRAWN', version = version + 1, "
                         + "updated_at = CURRENT_TIMESTAMP "
                         + "WHERE id = ? AND (created_by = ? OR ? = 1) AND deleted = 0 "
-                        + "AND status = 'PENDING_REVIEW' "
-                        + "AND NOT EXISTS (SELECT 1 FROM declaration_review r "
-                        + "WHERE r.declaration_id = tax_declaration.id)",
+                        + "AND status = 'PENDING_REVIEW'",
                 id, userId, asAdmin ? 1 : 0);
     }
 
-    public int markReviewed(Connection connection, long id, String toStatus) throws SQLException {
+    public int markReviewed(Connection connection, long id, String toStatus, int version)
+            throws SQLException {
         return Jdbc.update(connection,
                 "UPDATE tax_declaration SET status = ?, last_reviewed_at = CURRENT_TIMESTAMP, "
                         + "version = version + 1, updated_at = CURRENT_TIMESTAMP "
-                        + "WHERE id = ? AND status = 'PENDING_REVIEW' AND deleted = 0",
-                toStatus, id);
+                        + "WHERE id = ? AND status = 'PENDING_REVIEW' AND deleted = 0 "
+                        + "AND version = ?",
+                toStatus, id, version);
     }
 
     public TaxDeclaration findById(Connection connection, long id) throws SQLException {
@@ -140,7 +140,7 @@ public class DeclarationDao {
         StringBuilder sql = new StringBuilder(
                 "SELECT COUNT(*) FROM tax_declaration WHERE deleted = 0 "
                         + "AND taxpayer_id = ? AND declaration_type_id = ? "
-                        + "AND status IN ('PENDING_REVIEW', 'APPROVED') "
+                        + "AND status IN ('DRAFT', 'PENDING_REVIEW', 'RETURNED', 'APPROVED') "
                         + "AND period_start <= ? AND period_end >= ?");
         List<Object> params = new ArrayList<>();
         params.add(taxpayerId);
