@@ -1,7 +1,7 @@
 # AI 协作记录（AI_LOG）
 
 - 作者：吴学孟（24 软工 2 班，24110741085）
-- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2）；2026-12-30 第 2 轮反馈整改（AL-12，基于 `main` 的 `d024734` 新建 `fix/feedback-round2` 分支）
+- 记录范围：2026-12-28 整改（AL-01 至 AL-11；AL-01 至 AL-10 对应初始 7 个提交，AL-11 对应反馈交付 PR #1 `511ec88` 与验证补证 PR #2）；2026-12-30 第 2 轮反馈整改（AL-12，基于 `main` 的 `d024734` 新建 `fix/feedback-round2` 分支，PR #3 已合并为 `b9dd1df`）
 - 课程依据：《Java EE 及高级开发课程设计》教学计划、设计方案（表 3 仓库必备文件、表 9 AI 使用分级规范）、考核内容及评分要点（“AI 使用留痕”A 档标准、表 14 合规判定）、考核大纲、`JAVA EE实验报告要求.docx`
 - **我的基本立场**：AI 是我的“候选方案生成器”和“提速工具”，不是技术决策者，更不是代做者。技术边界由我按课程要求确定，方案取舍由我判断，AI 输出由我逐行审查、修改或拒绝，结论只在我完成编译、测试、页面或数据库验证后才成立。
 - 合规声明：实验一至三未使用 AI 编程助手；自实验四起使用 Codex（实验四至八为 Codex 桌面版 GPT-5；2026-12-28 整改使用 Codex；2026-12-30 第 2 轮反馈整改使用 Freecode 编程代理）。本文件只记录仓库中存在可核实证据的实质性协作（L2），不包含原始敏感提示、密码、令牌、Cookie、Session ID、私钥或私密账号；代码补全、语法查询、报错解释、注释与文档润色、单测骨架等 L1 使用不逐条登记，工具已在 README 声明。
@@ -43,7 +43,7 @@
 | `AI_LOG` 条目与提交时间、内容匹配 | 第 3 节条目总览；第 4 节提交与条目逐条匹配核对表 |
 | 要素完整，含提示要点与修改说明 | 第 1.1 节五步法；第 6 节 AL-01 至 AL-12 每条均含“我的提示与边界”“我的审查、修改与取舍” |
 | 能指出未采纳的 AI 建议及原因 | 每条记录的“我未采纳的 AI 建议及原因”；第 7 节汇总表（18 项） |
-| 实质性协作逐条记录，条数与提交匹配 | 12 条 L2 记录覆盖初始 7 个提交、PR #1 `511ec88`、验证补证 PR #2 及 2026-12-30 的 `fix/feedback-round2` 整改提交，逐条对应见第 4 节 |
+| 实质性协作逐条记录，条数与提交匹配 | 12 条 L2 记录覆盖初始 7 个提交、PR #1 `511ec88`、验证补证 PR #2、2026-12-30 的 `fix/feedback-round2` 整改提交及 PR #3 `b9dd1df`，逐条对应见第 4 节 |
 | README 声明所用 AI 工具（L1 要求） | `README.md`“AI 工具使用声明” |
 
 ## 2. 我的关键决策与取舍
@@ -79,7 +79,7 @@
 | AL-09 | 2026-12-28 10:50 | L2 | Codex | 依赖漏洞查询与版本整改 | `ff44f24` |
 | AL-10 | 2026-12-28 10:50 | L2 | Codex | V1.1 验证证据文档化与边界标注 | `3960cec` |
 | AL-11 | 2026-12-28 15:58 | L2 | Codex | 反馈交付复核、最终 Java 回归与 AI_LOG 补证 | PR #1 `511ec88`；PR #2 |
-| AL-12 | 2026-12-30 | L2 | Freecode | 第 2 轮反馈整改、最终依赖复测与证据对齐 | `fix/feedback-round2` 本轮提交（哈希见 `git log`） |
+| AL-12 | 2026-12-30 | L2 | Freecode | 第 2 轮反馈整改、最终依赖复测与证据对齐 | `e3aa066`、`d30469a`；PR #3 `b9dd1df` |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -94,9 +94,10 @@
 | `3960cec` | 2026-12-28 10:50 | docs(course): document v1.1 verification evidence | AL-10 |
 | PR #1 / `511ec88` | 2026-12-28 15:26 | docs(course): address delivery feedback (#1) | AL-11 |
 | PR #2 | 2026-12-28 15:58 | docs(verification): record final Java regression | AL-11 |
-| `fix/feedback-round2` 本轮提交 | 2026-12-30 | fix(feedback-round2): harden declaration rules, audit layering and verification | AL-12 |
+| `fix/feedback-round2` 本轮提交 | 2026-12-30 | fix(feedback-round2): harden declaration rules, audit layering and verification；docs(feedback): add evaluation response matrix | AL-12 |
+| PR #3 | 2026-12-30 | Merge pull request #3 from Caspareilo/fix/feedback-round2（`b9dd1df`） | AL-12 |
 
-> 说明：本轮在 `fix/feedback-round2` 分支形成真实提交；PR 状态以实际远端/交付结果为准，不把未创建的 PR 写成已存在。历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
+> 说明：本轮在 `fix/feedback-round2` 分支形成真实提交 `e3aa066`、`d30469a`，经 PR #3 合并为 `b9dd1df`；历史提交 `91ba697` 对应 AL-04，不记为 AL-11。
 
 ## 5. 每条记录包含的要素
 
@@ -275,14 +276,14 @@
 - **时间**：2026-12-30
 - **AI 工具**：Freecode（编程代理）
 - **使用级别**：L2 须声明
-- **对应提交**：`fix/feedback-round2` 分支本轮整改提交（提交哈希见 `git log`）；不把尚未创建的 PR 记为已完成。
+- **对应提交**：`e3aa066`、`d30469a`；PR #3 已创建并合并为 `b9dd1df`。
 - **我的目标与判断**：按第 2 版反馈逐项核对并真实修复到可复核终态；不以旧结果、历史 PR 或 WebKit 自动化冒充最终复测、真实 Safari、物理真机或已完成 PR。
 - **我的提示与边界**：保持 Java EE 8 / `javax.servlet` / Tomcat 9 / JDK 11 / MySQL 8；只做真实修复；反馈与仓库不符处按源码、脚本和 schema 如实记录；依赖变更后必须重跑 Java、WAR 构建、基线、原生 MySQL、浏览器矩阵和 OSV；不伪造测试、提交、PR 或 Safari 证据。
 - **AI 给出了什么**：定位并修复注销审计分层、活动重复判断、退回重提后的撤回限制和审核版本条件；新增 DECL-05、DECL-06、REVIEW-05；补齐种子“提交→退回→重提→通过”链并更新统计口径；为 E2E 增加本地 `msedge` channel 形成 12 项目；通过 `dependencyManagement` 将 OGNL 固定到 3.3.6；重新查询 OSV 并同步数据库、测试、安全和 AI 记录文档。核对确认：`scripts/run-mysql-performance.ps1` 已存在、`pom.xml` 已是 Struts 6.13.0、`schema-h2.sql` 已有 `idx_declaration_pending_review`、数据库设计原无第 2.4 节、`tax_declaration` 无 `reviewer_id`（审核人外键在 `declaration_review.reviewer_id`）、历史性能优化提交 `91ba697` 对应 AL-04。
 - **我的审查、修改与取舍**：接受基于源码与真实命令的修复和补证；注销审计下沉到 `AuthService.logout`，Action 仅编排；活动重复覆盖 `DRAFT/PENDING_REVIEW/RETURNED/APPROVED`；撤回仅在状态、创建人和删除标记上约束；审核更新必须在 SQL 中匹配 `version`；种子改为 12 申报/7 审核/14 日志并让 `STAT-01` 对齐；E2E 以最终依赖组合重跑；OGNL 3.3.6 经编译、测试、基线、原生 MySQL、E2E 与 OSV 验证；Struts 公告按公告适用条件与源码检索保留边界；不按过时反馈添加不存在的列或章节。
 - **我未采纳的 AI 建议及原因**：① 按反馈直接把 Struts 描述为旧版本、补造数据库设计“第 2.4 节”或给 `tax_declaration` 添加 `reviewer_id` → 不接受（与仓库事实不符，改为如实核对并在数据库设计列出 15 个外键与真实审核人外键位置）；② 把 WebKit 写成真实 Safari、把 Edge 本机 channel 或三视口写成真机认证 → 不接受（证据边界不成立）；③ 直接在 Java EE 8/Tomcat 9 上升级 Struts 7.5.0 以消掉 Critical 公告 → 不接受（跳出 `javax.servlet` 基线，且公告明确不适用于未使用 HTTP 方法注解的应用；保留适用性说明与后续迁移评估）；④ 把 OSV 剩余 1 条记录写成“依赖清零”或把历史性能提交改写为 AL-11 → 不接受（保留真实扫描记录与 `91ba697` 对应 AL-04）。
 - **我的验证与结论**：2026-12-30 最终依赖组合下：`mvn clean package` 36/36 通过（0 失败、0 错误、0 跳过），WAR 构建成功；`scripts/verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED`；`scripts/verify-mysql.ps1` 在 MySQL 8.0.46 输出 `Native MySQL 8 verification PASSED`，Schema/seed、`db.properties`、`TAX_DB_*`、JVM 优先级均 PASS，Integration 1/1；`scripts/run-e2e.ps1` 输出 `12 passed (1.7m)`，`Cross-browser E2E matrix PASSED.`，`Runtime log sensitive-value check PASSED.`；OSV 查询 24 个依赖（21 Maven + 3 npm）仅命中 `org.apache.struts:struts2-core@6.13.0 => GHSA-c4ww-8wjx-7f4w`，OGNL 3.3.6 无命中。AL-04 的 500,000 行性能基准本轮未重跑；真实 Safari、物理真机与正式第三方渗透测试未执行；不宣称“扫描零记录”。
-- **我的产出与证据**：代码与测试（`AuthService`、`LogoutAction`、`DeclarationDao`、`ReviewService`、`DeclarationServiceTest`、`ReviewServiceTest`、`StatisticsServiceTest`、`pom.xml`）、种子（`db/seed-demo.sql`、`seed-h2.sql`）、浏览器矩阵（`e2e/playwright.config.js`）及文档（README、数据库设计、测试计划、跨浏览器/MySQL/安全/缺陷/变更记录、版本基线、架构/需求/开发文档）；证据：最终命令输出、`target/surefire-reports/*.txt`、`target/tax-business-system.war`、OSV 结果文件、`git log` 中 `fix/feedback-round2` 提交。
+- **我的产出与证据**：代码与测试（`AuthService`、`LogoutAction`、`DeclarationDao`、`ReviewService`、`DeclarationServiceTest`、`ReviewServiceTest`、`StatisticsServiceTest`、`pom.xml`）、种子（`db/seed-demo.sql`、`seed-h2.sql`）、浏览器矩阵（`e2e/playwright.config.js`）及文档（README、数据库设计、测试计划、跨浏览器/MySQL/安全/缺陷/变更记录、版本基线、架构/需求/开发文档、按评语修改情况）；证据：最终命令输出、`target/surefire-reports/*.txt`、`target/tax-business-system.war`、OSV 结果文件、`git log` 中 `fix/feedback-round2` 提交、PR #3 与合并提交 `b9dd1df`。
 
 ## 7. 我未采纳的 AI 建议汇总
 
