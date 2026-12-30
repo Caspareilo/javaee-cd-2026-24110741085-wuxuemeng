@@ -1,5 +1,14 @@
 # 变更记录
 
+## 2026-12-30 — 启动脚本自动 .env 与仓库清理（任务 6）
+
+- `START.bat` 根因：本地 `.env` 不存在，`scripts/start-docker.ps1` 在上游直接报“缺少必填配置 MYSQL_PASSWORD”。
+- `scripts/start-docker.ps1` 新增 `Ensure-LocalEnv`：缺少 `.env` 时按 `.env.docker.example` 自动生成；仅对空白的 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 生成 32 位随机字母数字强密码，不回显、不提交，已有值不覆盖；保留必填校验。脚本保留 UTF-8 BOM 以兼容 Windows PowerShell 5 中文输出。
+- `.env.docker.example`、README、DEPLOY、架构文档与缺陷回归 DEF-010 同步“首次启动自动生成 `.env`、可自定义覆盖”的说明。
+- 清理：删除历史 `.work/mysql-native-*`、`.work/mysql-performance-*` 临时目录与残留临时 mysqld 进程；删除 `e2e/test-results`、多余的 `playwright-report`（如存在）与 `target/`；删除已合并的本地临时分支，保留远程 PR 分支、受保护资料、历史证据与 `.work/mysql8` 缓存；按用户要求不创建 `清理记录.md`。
+- 清理后复测：`mvn -o clean package` 41/41 通过、WAR 构建成功；`verify-baseline.ps1`、`verify-layering.ps1` 通过；`verify-mysql.ps1` 在 MySQL 8.0.46 上通过（schema/seed/优先级/Integration 1/1）；`run-e2e.ps1` 12/12（2.8m，敏感日志检查通过）；`verify-docs-consistency.ps1` 33 项通过（41/41、12/12）。
+- 证据：`docs/测试/evidence/cleanup/`（`startup-env-fix-2026-12-30.log` 已扫描不含密码，另有清理摘要、Maven/MySQL/E2E/文档一致性日志与 surefire 摘要）；清理结果在聊天汇报。
+
 ## 2026-12-30 — 登录失败短时锁定与安全部署边界（任务 5）
 
 - `sys_user`（`db/schema.sql` 与 H2 测试 schema）新增 `failed_login_count INT NOT NULL DEFAULT 0`、`locked_until`；`User`/`UserDao` 增加字段映射、失败更新与成功重置。

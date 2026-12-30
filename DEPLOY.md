@@ -88,19 +88,13 @@ docker info
 
 ### 2. 使用一键 Docker 运行 `.bat`
 
-进入仓库根目录，先复制环境变量模板并自行设置两项数据库密码：
-
-```powershell
-Copy-Item .env.docker.example .env
-```
-
-`.env` 中 `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD` 留空时，启动脚本与 Docker Compose 都会拒绝运行。`.env` 已被忽略，不得提交。
-
-直接双击：
+进入仓库根目录，直接双击：
 
 ```text
 START.bat
 ```
+
+首次运行时若本地没有 `.env`，`scripts/start-docker.ps1` 会按 `.env.docker.example` 自动生成，并为留空的 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 填入随机强密码；密码不会显示在终端，`.env` 已被忽略，不得提交。若需自定义密码，请先复制模板为 `.env` 并填写两项密码后再运行。`.env` 中两项密码不能为空白，否则 Docker Compose 拒绝启动。
 
 也可以双击：
 
@@ -201,7 +195,7 @@ db/seed-demo.sql
 
 ### 6. 修改端口和数据库密码
 
-复制环境变量示例：
+首次运行 `START.bat` 会自动生成包含随机数据库密码的本地 `.env`。如需自定义端口或密码，先复制环境变量示例（若已有 `.env` 则直接编辑）：
 
 ```powershell
 Copy-Item .env.docker.example .env
@@ -217,7 +211,7 @@ MYSQL_PASSWORD=
 MYSQL_ROOT_PASSWORD=
 ```
 
-在本地填写 `MYSQL_PASSWORD` 与 `MYSQL_ROOT_PASSWORD`，两项均为必填值，示例文件不提供可直接使用的默认密码。如需修改页面端口，只改 `APP_PORT`。例如改为 `28082`：
+在本地填写 `MYSQL_PASSWORD` 与 `MYSQL_ROOT_PASSWORD`，两项均为必填值，示例文件不提供可直接使用的默认密码；若留空，启动脚本会为空白项生成随机强密码，已有值不会被覆盖。如需修改页面端口，只改 `APP_PORT`。例如改为 `28082`：
 
 ```dotenv
 APP_PORT=28082
@@ -543,8 +537,8 @@ http://localhost:8080/tax-business-system/auth/login.action
 | `APP_PORT` | `18082` | 宿主机页面端口 |
 | `MYSQL_DATABASE` | `tax_demo` | 数据库名 |
 | `MYSQL_USER` | `tax_app` | 应用数据库账号 |
-| `MYSQL_PASSWORD` | 无默认值，必填 | 应用数据库密码，由用户在本机 `.env` 中自行设置 |
-| `MYSQL_ROOT_PASSWORD` | 无默认值，必填 | MySQL root 密码，由用户在本机 `.env` 中自行设置 |
+| `MYSQL_PASSWORD` | 无默认值，必填 | 应用数据库密码；首次 `START.bat` 自动生成随机密码写入本地 `.env`，也可由用户自行设置 |
+| `MYSQL_ROOT_PASSWORD` | 无默认值，必填 | MySQL root 密码；首次 `START.bat` 自动生成随机密码写入本地 `.env`，也可由用户自行设置 |
 
 ### 本地配置
 
@@ -569,7 +563,7 @@ http://localhost:8080/tax-business-system/auth/login.action
 | `scripts/start-docker.ps1` | 真正的启动、构建、健康检查和浏览器打开逻辑 |
 | `Dockerfile` | Maven 构建 WAR，复制到 Tomcat 9 |
 | `compose.yaml` | MySQL 8 + Tomcat 9 服务编排 |
-| `.env.docker.example` | Docker 端口和数据库配置模板 |
+| `.env.docker.example` | Docker 端口和数据库配置模板；`START.bat` 在本地缺少 `.env` 时据此自动生成 |
 | `struts.xml` | Struts 命名空间、Action 和 JSP Result |
 | `db/schema.sql` | 数据库表结构 |
 | `db/seed-demo.sql` | 演示账号与业务种子数据 |
@@ -598,7 +592,7 @@ docker info
 
 ### 3. 18082 端口被占用
 
-复制 `.env.docker.example` 为 `.env`，修改：
+复制 `.env.docker.example` 为 `.env`（若已运行过 `START.bat`，直接编辑已生成的 `.env`），修改：
 
 ```dotenv
 APP_PORT=28082

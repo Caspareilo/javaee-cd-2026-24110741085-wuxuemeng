@@ -34,6 +34,74 @@ function Read-EnvValue {
     return $DefaultValue
 }
 
+function New-RandomPassword {
+    param([int]$Length = 32)
+
+    $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+    $bytes = [byte[]]::new($Length)
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $rng.GetBytes($bytes)
+    } finally {
+        $rng.Dispose()
+    }
+    $builder = New-Object System.Text.StringBuilder
+    foreach ($b in $bytes) {
+        [void]$builder.Append($chars[$b % $chars.Length])
+    }
+    return $builder.ToString()
+}
+
+function Ensure-LocalEnv {
+    $envFile = Join-Path $projectRoot '.env'
+    $templateFile = Join-Path $projectRoot '.env.docker.example'
+    if (Test-Path -LiteralPath $envFile) {
+        $lines = @(Get-Content -LiteralPath $envFile -Encoding UTF8)
+    } elseif (Test-Path -LiteralPath $templateFile) {
+        $lines = @(Get-Content -LiteralPath $templateFile -Encoding UTF8)
+    } else {
+        $lines = @('APP_PORT=18082', 'MYSQL_DATABASE=tax_demo', 'MYSQL_USER=tax_app', 'MYSQL_PASSWORD=', 'MYSQL_ROOT_PASSWORD=')
+    }
+
+    $secrets = @('MYSQL_PASSWORD', 'MYSQL_ROOT_PASSWORD')
+    $changed = $false
+    $result = New-Object System.Collections.Generic.List[string]
+    $seen = @{}
+    foreach ($line in $lines) {
+        $trimmed = $line.Trim()
+        $matched = $false
+        if ($trimmed -ne '' -and -not $trimmed.StartsWith('#')) {
+            $parts = $trimmed.Split('=', 2)
+            if ($parts.Count -eq 2 -and ($secrets -contains $parts[0].Trim())) {
+                $name = $parts[0].Trim()
+                $value = $parts[1].Trim()
+                if ([string]::IsNullOrWhiteSpace($value)) {
+                    $value = New-RandomPassword
+                    $changed = $true
+                }
+                $result.Add("$name=$value")
+                $seen[$name] = $true
+                $matched = $true
+            }
+        }
+        if (-not $matched) {
+            $result.Add($line)
+        }
+    }
+    foreach ($name in $secrets) {
+        if (-not $seen.ContainsKey($name)) {
+            $result.Add("$name=$(New-RandomPassword)")
+            $changed = $true
+        }
+    }
+
+    if ($changed -or -not (Test-Path -LiteralPath $envFile)) {
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        [IO.File]::WriteAllLines($envFile, $result.ToArray(), $utf8NoBom)
+        Write-Host '已生成本地 .env：模板中空白的数据库密码已填入随机强密码（不显示明文，也不提交到 Git）。' -ForegroundColor Yellow
+    }
+}
+
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     Write-Host '未找到 docker 命令。请先安装并启动 Docker Desktop。' -ForegroundColor Red
     exit 1
@@ -51,11 +119,13 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+Ensure-LocalEnv
+
 foreach ($requiredSecret in @('MYSQL_PASSWORD', 'MYSQL_ROOT_PASSWORD')) {
     $value = Read-EnvValue -Name $requiredSecret -DefaultValue ''
     if ([string]::IsNullOrWhiteSpace($value)) {
         Write-Host "缺少必填配置 $requiredSecret。" -ForegroundColor Red
-        Write-Host '请先复制 .env.docker.example 为 .env，并自行填写两项数据库密码。' -ForegroundColor Yellow
+        Write-Host "无法写入本地 .env。请检查 '$projectRoot' 的写权限，或手动复制 .env.docker.example 为 .env 后填写两项数据库密码。" -ForegroundColor Yellow
         exit 1
     }
 }

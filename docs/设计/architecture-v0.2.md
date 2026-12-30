@@ -91,7 +91,7 @@ JUnit 5 + H2 → Service、DAO
 - 应用镜像由 Maven 3.9.9/Temurin 11 构建，并运行在 Temurin 11 JRE + Tomcat 9.0.123。
 - MySQL 不映射宿主机端口，只加入内部网络。
 - 命名卷 `tax-business-jee-mysql-data` 持久化数据；首次初始化读取 `db/schema.sql` 与 `db/seed-demo.sql`。
-- `.env` 的 `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD` 为必填，Compose 文件与示例不提供可直接使用的默认密码。
+- `.env` 的 `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD` 为必填，Compose 文件与示例不提供可直接使用的默认密码；本地缺少 `.env` 或密码为空时，`scripts/start-docker.ps1` 会按模板自动生成 `.env` 并填入随机强密码（不回显、不提交）。
 
 ### 4.1 非 Docker 部署
 

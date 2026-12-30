@@ -81,13 +81,15 @@
 
 ### 3.1 一键 Docker 启动（推荐）
 
-前置条件是 Docker Desktop。首次运行先在仓库根目录复制环境变量模板：
+前置条件是 Docker Desktop。首次运行无需手工准备密码：本地 `.env` 不存在（或两项数据库密码为空）时，`START.bat` 会按 `.env.docker.example` 自动生成本地 `.env`，并为 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 写入随机强密码；密码不会显示在终端，也不会提交到 Git。
+
+如需自定义数据库密码或端口，可先复制模板再编辑：
 
 ```powershell
 Copy-Item .env.docker.example .env
 ```
 
-编辑本地 `.env`，自行设置 `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD`。这两项没有可用的默认值，留空时 Compose 和启动脚本都会拒绝启动；`.env` 已被 `.gitignore` 忽略，禁止提交。
+`.env` 已被 `.gitignore` 忽略，禁止提交；两项密码不能留空，否则 Docker Compose 会拒绝启动。
 
 然后在项目根目录双击：
 
@@ -101,7 +103,7 @@ START.bat
 docker compose up -d --build
 ```
 
-脚本会先校验本地数据库密码配置，再构建 WAR、启动 MySQL 8 与 Tomcat 9。首次启动自动导入 `db/schema.sql` 和 `db/seed-demo.sql`，等待 Struts 登录页可用后打开浏览器。
+脚本会先准备并校验本地数据库密码配置，再构建 WAR、启动 MySQL 8 与 Tomcat 9。首次启动自动导入 `db/schema.sql` 和 `db/seed-demo.sql`，等待 Struts 登录页可用后打开浏览器。
 
 登录页包含“账号登录 / 注册账号 / 角色说明”三个并列页签。新注册账号默认获得只读访客权限。
 
@@ -111,7 +113,7 @@ docker compose up -d --build
 | 容器 | `tax-jee-mysql`、`tax-jee-app` |
 | 数据库卷 | `tax-business-jee-mysql-data` |
 | 修改端口 | 复制 `.env.docker.example` 为 `.env`，修改 `APP_PORT` |
-| 数据库密码 | 在本地 `.env` 中必填 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` |
+| 数据库密码 | 首次 `START.bat` 自动生成随机密码并写入本地 `.env`；如需自定义，先在本地 `.env` 填写 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` |
 
 18082 是项目的唯一默认页面端口。停止和查看日志分别使用 `docker-stop.bat`、`docker-logs.bat`；`docker compose down` 不会删除数据库卷。
 
