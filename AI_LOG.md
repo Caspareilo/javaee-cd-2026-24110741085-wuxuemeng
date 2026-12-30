@@ -85,6 +85,7 @@
 | AL-15 | 2026-12-30 | L2 | Freecode | 注销审计用例与 Action 分层边界检查 | `3cb7197`；PR #7 |
 | AL-16 | 2026-12-30 | L2 | Freecode | 文档一致性与真实测试数量校验脚本 | `df4726d`、`e4a4156`；PR #8 |
 | AL-17 | 2026-12-30 | L2 | Freecode | 登录失败短时锁定与生产部署安全边界 | `4abc561`；PR #9 |
+| AL-18 | 2026-12-30 | L2 | Freecode | 启动脚本自动准备本地 .env 与仓库清理 | 分支 `chore/repo-cleanup`；PR 记录见 §4 |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -377,6 +378,19 @@
 - **我的产出与证据**：`AuthService.java`、`UserDao.java`、`User.java`、`db/schema.sql`、`src/test/resources/schema-h2.sql`、`AuthServiceTest.java`、`docs/测试/security-test-report.md`、`DEPLOY.md`、`docs/测试/evidence/security/`（`mvn-41-tests-2026-12-30.log`、`login-lockout-summary-2026-12-30.txt`、`verify-mysql-2026-12-30.log`、`e2e-after-lockout-2026-12-30.log`、`docs-consistency-2026-12-30.txt`、`01-login-lockout-41-tests.png`）。
 
 
+### AL-18 启动脚本自动准备本地 .env 与仓库清理
+
+- **时间**：2026-12-30
+- **AI 工具**：Freecode（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：分支 `chore/repo-cleanup`；提交与 PR 记录见 §4 与 `按评语修改情况.md`。
+- **我的目标与判断**：修复 `START.bat` 因本地缺少 `.env` 直接报“缺少必填配置 MYSQL_PASSWORD”的问题，同时保持两项数据库密码必填、不提供可用的仓库默认密码、不把密码写入仓库或文档；按用户要求任务 6 不创建 `清理记录.md`，清理结果直接在聊天中报告。清理前先审计引用与占用进程，只删除已确认的临时目录、合并分支和 Maven 构建产物，保留受保护资料、历史证据与 `.work/mysql8` 缓存。
+- **我的提示与边界**：不把用户聊天中提到的密码写入仓库或脚本；不把真实密码打印到终端、日志或证据；不删除 `实验报告/`、`docs/`、`AI_LOG.md`、`按评语修改情况.md`、`DEPLOY.md`、历史证据与 `.env` 忽略规则；不删除远程 PR 分支；不重写历史或强推；清理后必须重跑全部验证。
+- **AI 给出了什么**：`scripts/start-docker.ps1` 新增 `New-RandomPassword`（RNGCryptoServiceProvider 随机字母数字 32 位）与 `Ensure-LocalEnv`：本地缺少 `.env` 时按 `.env.docker.example` 生成，仅为空白的 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 填入随机强密码并以无 BOM UTF-8 写入；已有非空值不覆盖，生成时不回显密码；保留后续必填校验。同步更新 `.env.docker.example`、README、DEPLOY、架构文档、缺陷回归 DEF-010 说明。清理阶段终止仅指向 `.work/mysql-native-*` 的遗留 mysqld 进程，删除历史 MySQL 临时目录、`e2e/test-results`、多余本地分支，并保留远程分支、受保护目录、历史证据与 `.work/mysql8`。
+- **我的审查、修改与取舍**：启动脚本改为保留 UTF-8 BOM（Windows PowerShell 5 中文兼容）；实际删除本地 `.env` 后执行 `scripts/start-docker.ps1 -NoBrowser` 验证自动生成与 Docker Compose 启动，登录页 200 且输出“系统已启动”；验证日志经扫描不含密码明文。未采纳把聊天中提供的数据库密码写入仓库或生成证据的做法；未把随机密码写入文档或提交；未发布 `清理记录.md`（按用户要求改为聊天汇报）；未删除受保护课程资料、历史证据、远程分支或 `.work/mysql8`。
+- **我的验证与结论**：删除本地 `.env` 后执行 `scripts/start-docker.ps1 -NoBrowser`，自动生成含随机密码的 `.env`，Compose 重建并启动 MySQL 8 与 Tomcat 9，登录页返回 200 且输出“系统已启动：http://localhost:18082”，日志扫描 `containsPasswordWord=False`；清理后 `mvn -o clean package` 输出 `Tests run: 41, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`；`verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED.`；`verify-layering.ps1` 输出 `Layering check PASSED.`；`verify-mysql.ps1` 输出 `Native MySQL 8 verification PASSED.`（8.0.46，Integration 1/1）；`run-e2e.ps1` 输出 `12 passed (2.8m)`、`Cross-browser E2E matrix PASSED.`、`Runtime log sensitive-value check PASSED.`；`verify-docs-consistency.ps1` 输出 `Docs consistency check PASSED. Checks: 33 | Java tests: 41/41 | E2E: 12/12`。
+- **我的产出与证据**：`scripts/start-docker.ps1`、`.env.docker.example`、`README.md`、`DEPLOY.md`、`docs/设计/architecture-v0.2.md`、`docs/测试/defects-regression.md`、`docs/测试/evidence/cleanup/`（`startup-env-fix-2026-12-30.log`、`cleanup-summary-2026-12-30.txt`、`mvn-41-tests-2026-12-30.log`、`verify-mysql-2026-12-30.log`、`e2e-after-cleanup-2026-12-30.log`、`docs-consistency-2026-12-30.txt`、`surefire-summary-2026-12-30.txt`）。
+
 ## 7. 我未采纳的 AI 建议汇总
 
 | 编号 | AI 建议 / 输出 | 我未采纳的原因 | 我的处置 / 替代方案 |
@@ -403,6 +417,8 @@
 | AL-12 | 在 Java EE 8/Tomcat 9 上直接升级 Struts 7.5.0 以消掉公告 | 跳出 `javax.servlet` 基线；公告不适用于未使用 HTTP 方法注解的应用 | 保留 1 条 OSV 记录与适用性说明，迁移需另行评估与全量回归 |
 | AL-12 | 宣称 OSV 依赖清零或把性能提交对应关系改为 AL-11 | 与真实扫描和提交历史不符 | 如实记录 1 条 Struts 公告；`91ba697` 保持对应 AL-04 |
 | AL-17 | 引入 Redis/Spring Security 或把单账号锁定表述为完整防暴力破解 | 保持 Java EE 8/JDBC 技术栈，本地演示不等于生产加固 | 采用数据库字段实现单账号 5 次/10 分钟短时锁定；IP/分布式限流、验证码、HTTPS/HSTS、禁用演示账号等列入部署建议 |
+| AL-18 | 把用户提供的数据库密码写入仓库/脚本/证据，或创建 `清理记录.md` | 密码只能保存在被忽略的本地 `.env`；用户要求改为聊天汇报 | 启动脚本生成本地随机强密码且不回显；文档只说明机制；清理结果直接在聊天汇报 |
+| AL-18 清理结果 | 已删除历史 `.work/mysql-native-*`、`.work/mysql-performance-*` 临时目录、`e2e/test-results` 与已合并本地分支；保留远程 PR 分支、受保护资料、历史证据和 `.work/mysql8`；未创建 `清理记录.md` | `docs/测试/evidence/cleanup/`、聊天汇报 |
 
 ## 8. 我的验证状态与证据边界
 

@@ -1,0 +1,30 @@
+Task 6 repository cleanup evidence - 2026-12-30
+
+Audit before cleanup
+- .work/, e2e/test-results/, playwright-report/, target/, .env are not tracked by Git; .env is ignored.
+- rg audit found references only to source scripts/docs (run-mysql-performance.ps1, verify-mysql.ps1, docs), no tracked file inside deleted temporary directories.
+- Protected paths kept: 实验报告/, docs/, AI_LOG.md, 按评语修改情况.md, DEPLOY.md, historical evidence, .work/mysql8 cache.
+
+Removed
+- .work/mysql-native-* historical temp directories (10), plus 1 leftover directory created by the post-cleanup verify-mysql rerun: 11 total.
+- .work/mysql-performance-* temp directories: 12.
+- 2 leftover mysqld.exe processes whose command line pointed to .work/mysql-native-* temporary data directories were stopped before deleting the locked directories.
+- e2e/test-results (recreated by E2E runs and removed again at the end); playwright-report was not present.
+- target/ removed after saving surefire summary (9 suites, 41 tests, 0 failures/errors/skipped).
+- Merged local branches deleted: docs/record-pr3, fix/feedback-round2, perf/mysql-benchmark-rerun, perf/statistics-index-regression, test/audit-layering, chore/docs-consistency, security/login-lockout-hardening. Remote PR branches kept.
+- No 清理记录.md created; cleanup reported directly in chat.
+
+START.bat fix verification
+- Deleted local ignored .env, ran scripts/start-docker.ps1 -NoBrowser.
+- Output included: 已生成本地 .env：模板中空白的数据库密码已填入随机强密码（不显示明文，也不提交到 Git）。
+- Docker rebuilt and started tax-jee-mysql (healthy) and tax-jee-app; login page returned 200 with 税务业务管理平台; output: 系统已启动：http://localhost:18082
+- Startup log scanned: containsPasswordWord=False; no generated password is printed in log or evidence.
+- Log: docs/测试/evidence/cleanup/startup-env-fix-2026-12-30.log
+
+Post-cleanup validation results
+- mvn -o clean package: Tests run: 41, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS (10.878 s); WAR built.
+- scripts/verify-baseline.ps1: Java EE 8 baseline check PASSED.
+- scripts/verify-layering.ps1: Layering check PASSED. (Action package: no Db.getConnection, PreparedStatement, java.sql.Connection, auditService.record)
+- scripts/verify-mysql.ps1: Native MySQL 8 verification PASSED. Version: 8.0.46 | Schema/seed: PASS | db.properties: PASS | TAX_DB_*: PASS | JVM > environment > file: PASS | Integration: 1/1
+- scripts/run-e2e.ps1: 12 passed (2.8m); Cross-browser E2E matrix PASSED.; Runtime log sensitive-value check PASSED.
+- scripts/verify-docs-consistency.ps1: Docs consistency check PASSED. Checks: 33 | Java tests: 41/41 | E2E: 12/12
