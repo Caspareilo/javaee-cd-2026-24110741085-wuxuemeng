@@ -94,7 +94,7 @@ docker info
 START.bat
 ```
 
-首次运行时若本地没有 `.env`，`scripts/start-docker.ps1` 会按 `.env.docker.example` 自动生成，并为留空的 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 填入随机强密码；密码不会显示在终端，`.env` 已被忽略，不得提交。若需自定义密码，请先复制模板为 `.env` 并填写两项密码后再运行。`.env` 中两项密码不能为空白，否则 Docker Compose 拒绝启动。
+首次运行时若本地没有 `.env`，`scripts/start-docker.ps1` 会按 `.env.docker.example` 自动生成，并为留空的 `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 填入随机强密码（若已存在旧 `tax-jee-mysql` 容器则沿用其数据库密码）；密码不会显示在终端，`.env` 已被忽略，不得提交。启动后脚本会幂等检查并补齐旧数据卷缺少的 `sys_user` 登录锁定列与 `tax_declaration.idx_declaration_pending_review` 索引。若需自定义密码，请先复制模板为 `.env` 并填写两项密码后再运行。`.env` 中两项密码不能为空白，否则 Docker Compose 拒绝启动。
 
 也可以双击：
 

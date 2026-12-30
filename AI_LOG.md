@@ -86,6 +86,7 @@
 | AL-16 | 2026-12-30 | L2 | Freecode | 文档一致性与真实测试数量校验脚本 | `df4726d`、`e4a4156`；PR #8 |
 | AL-17 | 2026-12-30 | L2 | Freecode | 登录失败短时锁定与生产部署安全边界 | `4abc561`；PR #9 |
 | AL-18 | 2026-12-30 | L2 | Freecode | 启动脚本自动准备本地 .env 与仓库清理 | `5dbdd10`；PR #10 |
+| AL-19 | 2026-12-30 | L2 | Freecode | 修复旧 Docker 数据卷导致的登录/工作台 500 | 分支 `fix/startup-legacy-volume-compat` |
 
 ## 4. 提交、PR 与条目匹配核对
 
@@ -393,6 +394,20 @@
 - **我的验证与结论**：删除本地 `.env` 后执行 `scripts/start-docker.ps1 -NoBrowser`，自动生成含随机密码的 `.env`，Compose 重建并启动 MySQL 8 与 Tomcat 9，登录页返回 200 且输出“系统已启动：http://localhost:18082”，日志扫描 `containsPasswordWord=False`；清理后 `mvn -o clean package` 输出 `Tests run: 41, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`；`verify-baseline.ps1` 输出 `Java EE 8 baseline check PASSED.`；`verify-layering.ps1` 输出 `Layering check PASSED.`；`verify-mysql.ps1` 输出 `Native MySQL 8 verification PASSED.`（8.0.46，Integration 1/1）；`run-e2e.ps1` 输出 `12 passed (2.8m)`、`Cross-browser E2E matrix PASSED.`、`Runtime log sensitive-value check PASSED.`；`verify-docs-consistency.ps1` 输出 `Docs consistency check PASSED. Checks: 33 | Java tests: 41/41 | E2E: 12/12`。
 - **我的产出与证据**：`scripts/start-docker.ps1`、`.env.docker.example`、`README.md`、`DEPLOY.md`、`docs/设计/architecture-v0.2.md`、`docs/测试/defects-regression.md`、`docs/测试/evidence/cleanup/`（`startup-env-fix-2026-12-30.log`、`cleanup-summary-2026-12-30.txt`、`mvn-41-tests-2026-12-30.log`、`verify-mysql-2026-12-30.log`、`e2e-after-cleanup-2026-12-30.log`、`docs-consistency-2026-12-30.txt`、`surefire-summary-2026-12-30.txt`）。
 
+### AL-19 修复旧 Docker 数据卷导致的登录/工作台 500
+
+- **时间**：2026-12-30
+- **AI 工具**：Freecode（编程代理）
+- **使用级别**：L2 须声明
+- **对应提交 / PR**：分支 `fix/startup-legacy-volume-compat`；提交与 PR 记录见 §4 与 `按评语修改情况.md`。
+- **我的目标与判断**：响应用户截图“500 系统异常”，定位并修复本机 500；不删除旧数据卷、不丢失账套数据，同时让启动脚本兼容旧数据卷，避免其他旧卷再次触发同类错误。
+- **我的提示与边界**：不输出或提交任何数据库密码；修复使用本地忽略的 `.env` 中已有密码，密码经 stdin/variable 传入，不写入文档/证据；不使用 `docker compose down -v` 删除数据；不修改 Java EE 8 技术栈。
+- **AI 给出了什么**：确认根因为旧数据卷（2026-11-02 创建）密码与自动生成的本地 `.env` 不一致且结构落后：`sys_user` 缺 `failed_login_count`/`locked_until`，`tax_declaration` 缺 `idx_declaration_pending_review`。先用临时 `--skip-grant-tables --skip-networking` MySQL 容器无损同步 `root`/`tax_app` 密码并补齐列与索引；再在 `scripts/start-docker.ps1` 增加 `Ensure-DatabaseSchema`（启动后等待 MySQL、幂等补列与索引）以及 `Ensure-LocalEnv` 复用现有 `tax-jee-mysql` 容器密码，避免旧卷与新随机密码错配。
+- **我的审查、修改与取舍**：实际数据库校验列与索引存在；真实 POST 登录 `admin/Admin@123` 跳转 `/dashboard.action` 返回 200；重跑 `scripts/start-docker.ps1 -NoBrowser` 成功且无错误日志；保存启动日志前扫描确认无密码明文。
+- **我未采纳的 AI 建议及原因**：未采纳删除旧数据卷重建（会丢失旧演示数据）；未用写死密码或把密码写入文档/证据。
+- **我的验证与结论**：登录页 200；登录后工作台 200（含工作台/退出登录内容，无 500）；`docker compose logs --since=30s app` 无 ERROR/Access denied；旧卷表列与索引均存在。详细记录见 `docs/测试/evidence/cleanup/legacy-volume-repair-2026-12-30.txt`。
+- **我的产出与证据**：`scripts/start-docker.ps1`；`docs/测试/evidence/cleanup/startup-legacy-volume-fix-2026-12-30.log`；`docs/测试/evidence/cleanup/legacy-volume-repair-2026-12-30.txt`。
+
 ## 7. 我未采纳的 AI 建议汇总
 
 | 编号 | AI 建议 / 输出 | 我未采纳的原因 | 我的处置 / 替代方案 |
@@ -421,6 +436,7 @@
 | AL-17 | 引入 Redis/Spring Security 或把单账号锁定表述为完整防暴力破解 | 保持 Java EE 8/JDBC 技术栈，本地演示不等于生产加固 | 采用数据库字段实现单账号 5 次/10 分钟短时锁定；IP/分布式限流、验证码、HTTPS/HSTS、禁用演示账号等列入部署建议 |
 | AL-18 | 把用户提供的数据库密码写入仓库/脚本/证据，或创建 `清理记录.md` | 密码只能保存在被忽略的本地 `.env`；用户要求改为聊天汇报 | 启动脚本生成本地随机强密码且不回显；文档只说明机制；清理结果直接在聊天汇报 |
 | AL-18 清理结果 | 已删除历史 `.work/mysql-native-*`、`.work/mysql-performance-*` 临时目录、`e2e/test-results` 与已合并本地分支；保留远程 PR 分支、受保护资料、历史证据和 `.work/mysql8`；未创建 `清理记录.md` | `docs/测试/evidence/cleanup/`、聊天汇报 |
+| AL-19 旧卷 500 修复 | 旧数据卷密码已与本地 `.env` 同步，补齐 `sys_user` 锁定列与 `idx_declaration_pending_review` 索引；真实登录后工作台返回 200；启动脚本已兼容旧卷 | `docs/测试/evidence/cleanup/legacy-volume-repair-2026-12-30.txt`、聊天汇报 |
 
 ## 8. 我的验证状态与证据边界
 

@@ -89,7 +89,7 @@
 Copy-Item .env.docker.example .env
 ```
 
-`.env` 已被 `.gitignore` 忽略，禁止提交；两项密码不能留空，否则 Docker Compose 会拒绝启动。
+`.env` 已被 `.gitignore` 忽略，禁止提交；两项密码不能留空，否则 Docker Compose 会拒绝启动。若已有旧版 `tax-jee-mysql` 容器/数据卷，启动脚本会优先沿用旧容器密码，并在启动后自动补齐旧数据库缺少的登录锁定列与统计索引。
 
 然后在项目根目录双击：
 

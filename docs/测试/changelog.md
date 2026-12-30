@@ -1,5 +1,12 @@
 # 变更记录
 
+## 2026-12-30 — 修复旧 Docker 数据卷 500（AL-19）
+
+- 现象：登录页/工作台 500；应用日志为旧数据卷 `tax_app` 密码与自动生成 `.env` 不一致，且旧卷缺少 `sys_user.failed_login_count`、`locked_until` 与 `tax_declaration.idx_declaration_pending_review`。
+- 无损修复现有旧卷：临时 MySQL 容器挂载原卷同步账号密码为本地 `.env` 值，并补齐两列与缺失索引；不删除数据卷。
+- `scripts/start-docker.ps1`：`Ensure-LocalEnv` 在缺少 `.env` 且已有 `tax-jee-mysql` 容器时沿用其数据库密码；新增 `Ensure-DatabaseSchema` 启动后幂等补齐缺失列与索引。
+- 验证：`START` 流程复跑成功；`admin/Admin@123` 登录后跳转 `/dashboard.action` 返回 200；证据见 `docs/测试/evidence/cleanup/`（日志已扫描不含密码）。
+
 ## 2026-12-30 — 启动脚本自动 .env 与仓库清理（任务 6）
 
 - `START.bat` 根因：本地 `.env` 不存在，`scripts/start-docker.ps1` 在上游直接报“缺少必填配置 MYSQL_PASSWORD”。

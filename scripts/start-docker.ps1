@@ -63,8 +63,19 @@ function Ensure-LocalEnv {
         $lines = @('APP_PORT=18082', 'MYSQL_DATABASE=tax_demo', 'MYSQL_USER=tax_app', 'MYSQL_PASSWORD=', 'MYSQL_ROOT_PASSWORD=')
     }
 
+    $inherited = @{}
+    $inspectLines = docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' tax-jee-mysql 2>$null
+    if ($LASTEXITCODE -eq 0 -and $inspectLines) {
+        foreach ($entry in @($inspectLines)) {
+            if ($entry -match '^(MYSQL_PASSWORD|MYSQL_ROOT_PASSWORD)=(.*)$' -and -not [string]::IsNullOrWhiteSpace($matches[2])) {
+                $inherited[$matches[1]] = $matches[2].Trim()
+            }
+        }
+    }
+
     $secrets = @('MYSQL_PASSWORD', 'MYSQL_ROOT_PASSWORD')
     $changed = $false
+    $reusedExisting = $false
     $result = New-Object System.Collections.Generic.List[string]
     $seen = @{}
     foreach ($line in $lines) {
@@ -76,7 +87,12 @@ function Ensure-LocalEnv {
                 $name = $parts[0].Trim()
                 $value = $parts[1].Trim()
                 if ([string]::IsNullOrWhiteSpace($value)) {
-                    $value = New-RandomPassword
+                    if ($inherited.ContainsKey($name) -and -not [string]::IsNullOrWhiteSpace($inherited[$name])) {
+                        $value = $inherited[$name]
+                        $reusedExisting = $true
+                    } else {
+                        $value = New-RandomPassword
+                    }
                     $changed = $true
                 }
                 $result.Add("$name=$value")
@@ -90,7 +106,14 @@ function Ensure-LocalEnv {
     }
     foreach ($name in $secrets) {
         if (-not $seen.ContainsKey($name)) {
-            $result.Add("$name=$(New-RandomPassword)")
+            $value = ''
+            if ($inherited.ContainsKey($name) -and -not [string]::IsNullOrWhiteSpace($inherited[$name])) {
+                $value = $inherited[$name]
+                $reusedExisting = $true
+            } else {
+                $value = New-RandomPassword
+            }
+            $result.Add("$name=$value")
             $changed = $true
         }
     }
@@ -98,7 +121,61 @@ function Ensure-LocalEnv {
     if ($changed -or -not (Test-Path -LiteralPath $envFile)) {
         $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
         [IO.File]::WriteAllLines($envFile, $result.ToArray(), $utf8NoBom)
-        Write-Host '已生成本地 .env：模板中空白的数据库密码已填入随机强密码（不显示明文，也不提交到 Git）。' -ForegroundColor Yellow
+        if ($reusedExisting) {
+            Write-Host '已生成本地 .env：沿用现有数据库容器的数据库密码（不显示明文，也不提交到 Git）。' -ForegroundColor Yellow
+        } else {
+            Write-Host '已生成本地 .env：模板中空白的数据库密码已填入随机强密码（不显示明文，也不提交到 Git）。' -ForegroundColor Yellow
+        }
+    }
+}
+
+function Ensure-DatabaseSchema {
+    $mysqlUser = Read-EnvValue -Name 'MYSQL_USER' -DefaultValue 'tax_app'
+    $mysqlPassword = Read-EnvValue -Name 'MYSQL_PASSWORD' -DefaultValue ''
+    $mysqlDatabase = Read-EnvValue -Name 'MYSQL_DATABASE' -DefaultValue 'tax_demo'
+    $sql = "SELECT column_name FROM information_schema.columns WHERE table_schema='$mysqlDatabase' AND table_name='sys_user' AND column_name IN ('failed_login_count','locked_until');"
+    $columns = $null
+    for ($attempt = 0; $attempt -lt 45; $attempt++) {
+        $output = docker compose exec -T -e "MYSQL_PWD=$mysqlPassword" mysql mysql -h 127.0.0.1 -u $mysqlUser -D $mysqlDatabase -N -B -e $sql 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            $columns = @($output | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ -ne '' })
+            break
+        }
+        Start-Sleep -Seconds 2
+    }
+    if ($null -eq $columns) {
+        Write-Host '无法连接 MySQL 校验表结构，请查看 docker compose logs mysql。' -ForegroundColor Red
+        exit 1
+    }
+    foreach ($column in @('failed_login_count', 'locked_until')) {
+        if ($columns -notcontains $column) {
+            if ($column -eq 'failed_login_count') {
+                $alter = 'ALTER TABLE sys_user ADD COLUMN failed_login_count INT NOT NULL DEFAULT 0'
+            } else {
+                $alter = 'ALTER TABLE sys_user ADD COLUMN locked_until DATETIME NULL'
+            }
+            Write-Host "检测到旧数据库缺少列 $column，正在补齐表结构..."
+            docker compose exec -T -e "MYSQL_PWD=$mysqlPassword" mysql mysql -h 127.0.0.1 -u $mysqlUser -D $mysqlDatabase -e $alter
+            if ($LASTEXITCODE -ne 0) {
+                Write-Host "补列 $column 失败，请备份并人工检查数据库结构。" -ForegroundColor Red
+                exit 1
+            }
+        }
+    }
+
+    $indexSql = "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema='$mysqlDatabase' AND table_name='tax_declaration' AND index_name='idx_declaration_pending_review';"
+    $indexCount = docker compose exec -T -e "MYSQL_PWD=$mysqlPassword" mysql mysql -h 127.0.0.1 -u $mysqlUser -D $mysqlDatabase -N -B -e $indexSql 2>$null
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($indexCount)) {
+        Write-Host '无法校验 tax_declaration 索引状态。' -ForegroundColor Red
+        exit 1
+    }
+    if ((($indexCount | Out-String).Trim()) -eq '0') {
+        Write-Host '检测到旧数据库缺少索引 idx_declaration_pending_review，正在补齐...'
+        docker compose exec -T -e "MYSQL_PWD=$mysqlPassword" mysql mysql -h 127.0.0.1 -u $mysqlUser -D $mysqlDatabase -e 'ALTER TABLE tax_declaration ADD KEY idx_declaration_pending_review (deleted, status, submitted_at, id)'
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host '补索引 idx_declaration_pending_review 失败，请备份并人工检查数据库结构。' -ForegroundColor Red
+            exit 1
+        }
     }
 }
 
@@ -142,6 +219,8 @@ if ($LASTEXITCODE -ne 0) {
     docker compose ps
     exit 1
 }
+
+Ensure-DatabaseSchema
 
 Write-Host '容器已创建，正在等待 Struts 登录页响应...'
 $healthy = $false
