@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-30 — 文档一致性检查（任务 4）
+
+- 新增 `scripts/verify-docs-consistency.ps1`（33 项检查）：POM 固定 Struts 6.13.0/OGNL 3.3.6、surefire 实际 38/38 与 9 份终态文档一致、test-plan 含 `Tests run: 38`、E2E 12/12、两份种子含 `TD20261003-000012` 完整审核链、README 链接与文件存在、终态文档无 Struts 6.1.0、`run-mysql-performance.ps1` 与 `verify-layering.ps1` 存在；不误报历史 33/33、9/9、30/30、36/36 条目。
+- 首次实跑发现跨浏览器报告与 MySQL 原生验证文档缺少 38/38 终态说明，补齐后 33 项全部 PASS。
+- README、测试计划同步脚本说明与证据路径 `docs/测试/evidence/consistency/`。
+
 ## 2026-12-30 — 注销审计与分层检查（任务 3）
 
 - `AuthServiceTest` 新增 AUTH-07：`AuthService.logout(user, traceId)` 写入 LOGOUT 审计（operation_type、operator_id、result、summary），summary 不含密码/token/cookie；新增 AUTH-08：`logout(null, traceId)` 不写审计。
